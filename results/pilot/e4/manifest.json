@@ -60,7 +60,8 @@
       "marimo": "0.13.15",
       "wandb": "0.19.11"
     },
-    "source_commit": "ebdd474b81a46adb0f67e301e0a7d4e79a104531",
+    "source_commit": "43a0328ab4ab19ec8edd50eb0a112bcfec5e0b3c",
+    "source_local_commit": "ebdd474b81a46adb0f67e301e0a7d4e79a104531",
     "source_changes": ""
   },
   "dataset_audit": {
