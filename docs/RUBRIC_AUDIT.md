@@ -1,5 +1,7 @@
 # Kiểm tra rubric HCMUS
 
+Audit dưới đây ghi nhận thời điểm bàn giao TV1. Trạng thái pilot E2/E4 và tracking ở mốc D11 được cập nhật trong [bàn giao TV2](TV2_D11.md).
+
 Phạm vi cá nhân là Track B (TV1). Kết quả ở đây đánh giá bằng chứng của nhánh bàn giao. Mỗi hàng đánh giá theo yêu cầu của [rubric chính thức](https://hcmus-cs-ta.github.io/lab-book/data-mining/projects/clustering-paper/).
 
 | Yêu cầu | Điểm | Owner | Bằng chứng và cách kiểm tra | Kết quả | Trạng thái |

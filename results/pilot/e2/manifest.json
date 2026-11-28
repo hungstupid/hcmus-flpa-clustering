@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "plan": {
+    "experiment_id": "e2",
+    "experiment_type": "quality",
+    "profile": "pilot",
+    "algorithms": [
+      "lpa",
+      "retention_lpa",
+      "flpa",
+      "leiden"
+    ],
+    "cases": [
+      {
+        "case_id": "sbm-10000-d10-mu0.1",
+        "dataset": "sbm",
+        "n_nodes": 10000,
+        "average_degree": 10,
+        "mixing_mu": 0.1,
+        "n_communities": 100
+      },
+      {
+        "case_id": "sbm-10000-d10-mu0.3",
+        "dataset": "sbm",
+        "n_nodes": 10000,
+        "average_degree": 10,
+        "mixing_mu": 0.3,
+        "n_communities": 100
+      },
+      {
+        "case_id": "sbm-10000-d10-mu0.4",
+        "dataset": "sbm",
+        "n_nodes": 10000,
+        "average_degree": 10,
+        "mixing_mu": 0.4,
+        "n_communities": 100
+      },
+      {
+        "case_id": "sbm-10000-d10-mu0.5",
+        "dataset": "sbm",
+        "n_nodes": 10000,
+        "average_degree": 10,
+        "mixing_mu": 0.5,
+        "n_communities": 100
+      },
+      {
+        "case_id": "sbm-10000-d10-mu0.6",
+        "dataset": "sbm",
+        "n_nodes": 10000,
+        "average_degree": 10,
+        "mixing_mu": 0.6,
+        "n_communities": 100
+      }
+    ],
+    "seed_pairs": [
+      [
+        61001,
+        71001
+      ],
+      [
+        61002,
+        71002
+      ],
+      [
+        61003,
+        71003
+      ]
+    ],
+    "timeout_seconds": 90
+  },
+  "environment": {
+    "utc_time": "2026-11-28T12:19:27.265952+00:00",
+    "os": "Windows-10-10.0.26300-SP0",
+    "arch": "AMD64",
+    "logical_cpus": 16,
+    "cpu_model": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics",
+    "memory_bytes": "29860155392",
+    "thread_environment": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    },
+    "python": "3.11.7",
+    "packages": {
+      "numpy": "2.0.2",
+      "scipy": "1.13.1",
+      "scikit-learn": "1.6.1",
+      "networkx": "3.2.1",
+      "pandas": "2.2.3",
+      "igraph": "0.11.9",
+      "leidenalg": "0.10.2",
+      "matplotlib": "3.9.4",
+      "marimo": "0.13.15",
+      "wandb": "0.19.11"
+    },
+    "source_commit": "ebdd474b81a46adb0f67e301e0a7d4e79a104531",
+    "source_changes": ""
+  },
+  "counts": {
+    "ok": 60
+  },
+  "sha256": {
+    "figures\\quality.pdf": "dbe210d01124ea1a8f36fab0fca805b179f9dd95beaaa00f76187dd0b46de096",
+    "figures\\quality.png": "f7d9c7f2d1449b9c28a87500fa954aa7ae02576bdcd9b90b507248b298dc4f81",
+    "paired.csv": "aaae8712bd55f66af0e544ff5d2c82cac3c222b0de91e9aec34c57dde82f816e",
+    "raw.csv": "ff261a4c39b4efe38d4325a1f7e6217b1af55497bf6737f9655fb9026e9cba09",
+    "summary.csv": "4a056fefb898d55be7ee078735527eafb6953a69e13dd2841f462c8547fccc9d"
+  }
+}
