@@ -85,8 +85,8 @@
     "ok": 12
   },
   "sha256": {
-    "figures\\email_quality.pdf": "57ffd77f824dab3b81514930f2c560bcb8b90793407fc83bbe6439ad32d150b9",
-    "figures\\email_quality.png": "090d8503c15f5b1a573455516c7182ed8fa42bcbcf75b76d371274775ed6674b",
+    "figures/email_quality.pdf": "57ffd77f824dab3b81514930f2c560bcb8b90793407fc83bbe6439ad32d150b9",
+    "figures/email_quality.png": "090d8503c15f5b1a573455516c7182ed8fa42bcbcf75b76d371274775ed6674b",
     "paired.csv": "ff0b2bd2d395954c7cf0a032409fbd209d8b604816d5a941b005fcff8073c288",
     "raw.csv": "2d232f87f71e19d79a1409dd2c50723e395a93bff8f7d5260eb91bd928daad19",
     "summary.csv": "742451fb7469eef8fc118d4ce4a3071414a36537187793214c7e0a03bcc2558e"

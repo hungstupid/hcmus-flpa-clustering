@@ -100,8 +100,8 @@
     "ok": 60
   },
   "sha256": {
-    "figures\\quality.pdf": "dbe210d01124ea1a8f36fab0fca805b179f9dd95beaaa00f76187dd0b46de096",
-    "figures\\quality.png": "f7d9c7f2d1449b9c28a87500fa954aa7ae02576bdcd9b90b507248b298dc4f81",
+    "figures/quality.pdf": "dbe210d01124ea1a8f36fab0fca805b179f9dd95beaaa00f76187dd0b46de096",
+    "figures/quality.png": "f7d9c7f2d1449b9c28a87500fa954aa7ae02576bdcd9b90b507248b298dc4f81",
     "paired.csv": "aaae8712bd55f66af0e544ff5d2c82cac3c222b0de91e9aec34c57dde82f816e",
     "raw.csv": "ff261a4c39b4efe38d4325a1f7e6217b1af55497bf6737f9655fb9026e9cba09",
     "summary.csv": "4a056fefb898d55be7ee078735527eafb6953a69e13dd2841f462c8547fccc9d"

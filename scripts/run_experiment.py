@@ -61,7 +61,7 @@ def main():
     save_figures(plan["experiment_type"], summary, output / "figures")
     manifest["counts"] = {key: int(value) for key, value in raw.status.value_counts().items()}
     manifest["sha256"] = {
-        str(path.relative_to(output)): hashlib.sha256(path.read_bytes()).hexdigest()
+        path.relative_to(output).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in sorted(output.rglob("*")) if path.is_file()
     }
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
