@@ -60,6 +60,37 @@ def ablation_figure(summary) -> Figure:
     return fig
 
 
+def quality_figure(summary) -> Figure:
+    """Plot recovery and modularity against the target SBM mixing parameter."""
+    fig = Figure(figsize=(10, 3.5), layout="constrained")
+    for ax, (metric, label) in zip(fig.subplots(1, 3), [("nmi", "NMI"), ("ari", "ARI"), ("modularity", "Q")]):
+        for algorithm in ("leiden", "lpa", "retention_lpa", "flpa"):
+            if algorithm in summary.algorithm.values:
+                _series(ax, summary, "mixing_mu", metric, algorithm)
+        ax.set(xlabel="Mixing μ", ylabel=label)
+        ax.set_xticks(sorted(summary.mixing_mu.unique()))
+        if metric == "nmi":
+            ax.legend(frameon=False, fontsize=8)
+    return fig
+
+
+def email_quality_figure(summary) -> Figure:
+    """Compare department agreement and topology scores on the same email graph."""
+    fig = Figure(figsize=(9, 4.4), layout="constrained")
+    algorithms = [name for name in ("lpa", "retention_lpa", "flpa", "leiden") if name in summary.algorithm.values]
+    ordered = summary.set_index("algorithm").loc[algorithms]
+    labels = [STYLES[name][0] for name in algorithms]
+    colors = [STYLES[name][1] for name in algorithms]
+    metrics = [("nmi", "NMI"), ("ari", "ARI"), ("acc", "ACC (Hungarian)"), ("modularity", "Modularity Q")]
+    for ax, (metric, label) in zip(fig.subplots(2, 2).flat, metrics):
+        ax.barh(labels, ordered[f"{metric}_mean"], xerr=ordered[f"{metric}_sd"].fillna(0), color=colors, capsize=3)
+        ax.set_xlabel(label)
+        ax.invert_yaxis()
+        ax.grid(axis="x", alpha=0.25)
+        ax.spines[["top", "right"]].set_visible(False)
+    return fig
+
+
 def save_figures(experiment_type: str, summary, destination: Path) -> None:
     """Write separate vector PDF and PNG copies of applicable figures."""
     destination.mkdir(parents=True, exist_ok=True)
@@ -69,6 +100,10 @@ def save_figures(experiment_type: str, summary, destination: Path) -> None:
             figures["work"] = runtime_figure(summary, metric="node_visits")
     elif experiment_type == "ablation":
         figures = {"ablation": ablation_figure(summary)}
+    elif experiment_type == "quality":
+        figures = {"quality": quality_figure(summary)}
+    elif experiment_type == "email_quality":
+        figures = {"email_quality": email_quality_figure(summary)}
     else:
         raise ValueError(f"unknown figure type: {experiment_type}")
     for name, figure in figures.items():

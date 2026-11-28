@@ -28,6 +28,12 @@ def verify(directory: Path) -> dict:
     assert len(raw) == len(expected) and set(raw.run_id) == expected, "missing or duplicate trials"
     assert raw.groupby(["case_id", "graph_seed"]).graph_sha256.nunique().eq(1).all(), "unpaired graphs"
     assert raw.graph_sha256.str.fullmatch(r"[0-9a-f]{64}").all(), "invalid graph hashes"
+    email = raw[raw.dataset == "email_eu_core"]
+    if not email.empty:
+        audit = manifest["dataset_audit"]
+        for key in ("graph_sha256", "n_nodes", "n_edges", "n_isolates", "n_communities_true"):
+            assert email[key].eq(audit[key]).all(), f"email-Eu-core audit mismatch for {key}"
+        assert email.graph_preparation_seconds.isna().all(), "fixed graph preparation timed per trial"
 
     successful = raw[raw.status == "ok"]
     failed = raw[raw.status != "ok"]

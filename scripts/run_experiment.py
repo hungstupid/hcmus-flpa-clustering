@@ -11,6 +11,7 @@ from pathlib import Path
 import pandas as pd
 
 from flpa.baselines import AUTHOR_COMMIT
+from flpa.data import load_email_eu_core
 from flpa.experiments import RAW_COLUMNS, environment, iter_runs, load_plan, paired_summary, summarize
 from flpa.plotting import save_figures
 
@@ -21,6 +22,9 @@ def main():
     parser.add_argument("--profile", choices=("smoke", "pilot", "main", "reference"), default="smoke")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--author-reference", type=Path, help="separate C reference binary for E1")
+    root = Path(__file__).resolve().parents[1]
+    parser.add_argument("--email-cache", type=Path, default=root / "data" / "cache" / "email-eu-core",
+                        help="directory containing the pinned SNAP input files for E4")
     args = parser.parse_args()
 
     plan = load_plan(args.config, args.profile)
@@ -32,14 +36,19 @@ def main():
         if actual != AUTHOR_COMMIT:
             parser.error(f"expected the author reference at {AUTHOR_COMMIT}")
         plan["author_commit"] = actual
+    email_dataset = email_audit = None
+    if any(case["dataset"] == "email_eu_core" for case in plan["cases"]):
+        email_dataset, email_audit = load_email_eu_core(args.email_cache)
     output = args.output
     output.mkdir(parents=True, exist_ok=False)
-    manifest = {"schema_version": 1, "plan": plan, "environment": environment(Path(__file__).resolve().parents[1])}
+    manifest = {"schema_version": 1, "plan": plan, "environment": environment(root)}
+    if email_audit is not None:
+        manifest["dataset_audit"] = email_audit
     total = len(plan["cases"]) * len(plan["seed_pairs"]) * len(plan["algorithms"])
     with (output / "raw.csv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=RAW_COLUMNS)
         writer.writeheader()
-        for index, row in enumerate(iter_runs(plan, reference=reference), 1):
+        for index, row in enumerate(iter_runs(plan, reference=reference, email_dataset=email_dataset), 1):
             writer.writerow(row)
             file.flush()
             if index % 12 == 0 or index == total or row["status"] != "ok":

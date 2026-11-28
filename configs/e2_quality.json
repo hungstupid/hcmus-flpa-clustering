@@ -1,0 +1,17 @@
+{
+  "experiment_id": "e2",
+  "experiment_type": "quality",
+  "algorithms": ["lpa", "retention_lpa", "flpa", "leiden"],
+  "timeout_seconds": 90,
+  "graph_seed_start": 61001,
+  "algorithm_seed_start": 71001,
+  "scenarios": [
+    {"dataset": "sbm", "sizes": [100000], "average_degree": 10,
+     "n_communities": 100, "mixing_values": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]}
+  ],
+  "profiles": {
+    "smoke": {"repeats": 1, "sizes": [1000], "mixing_values": [0.3, 0.5]},
+    "pilot": {"repeats": 3, "sizes": [10000], "mixing_values": [0.1, 0.3, 0.4, 0.5, 0.6]},
+    "main": {"repeats": 10}
+  }
+}

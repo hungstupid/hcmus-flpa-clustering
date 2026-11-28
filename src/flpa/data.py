@@ -1,11 +1,23 @@
-"""Sparse synthetic graphs for E1 and E3 with separate evaluation labels."""
+"""Sparse synthetic and empirical graphs with separate evaluation labels."""
 
+import gzip
 from dataclasses import dataclass
+from hashlib import sha256
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Optional, Tuple
+from urllib.request import urlopen
 
 import numpy as np
 
 from .graph import Graph
+
+
+EMAIL_EU_CORE_URL = "https://snap.stanford.edu/data/"
+EMAIL_EU_CORE_FILES = {
+    "email-Eu-core.txt.gz": "4b47acdb80197b085fe63c819c357ae488131ee904ed93d1b219a68b0f9e245f",
+    "email-Eu-core-department-labels.txt.gz": "e5abe5b4581a480032a63adcf2576c161785f45692642c6ebb0b1276f0f33669",
+}
 
 
 @dataclass(frozen=True)
@@ -14,6 +26,60 @@ class Dataset:
 
     graph: Graph
     truth: Optional[Tuple[int, ...]] = None
+
+
+def _snap_file(cache: Path, filename: str, expected: str) -> bytes:
+    path = cache / filename
+    if path.is_file():
+        content = path.read_bytes()
+        if sha256(content).hexdigest() == expected:
+            return content
+        raise ValueError(f"unexpected SHA-256 for cached SNAP file: {path}")
+    with urlopen(EMAIL_EU_CORE_URL + filename, timeout=30) as response:
+        content = response.read()
+    if sha256(content).hexdigest() != expected:
+        raise ValueError(f"unexpected SHA-256 for SNAP download: {filename}")
+    cache.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=cache, delete=False) as temporary:
+        temporary.write(content)
+    staged = Path(temporary.name)
+    try:
+        staged.replace(path)
+    finally:
+        staged.unlink(missing_ok=True)
+    return content
+
+
+def load_email_eu_core(cache: Path) -> Tuple[Dataset, dict]:
+    """Load the pinned SNAP files and return the simple graph and preprocessing audit.
+
+    ``cache`` holds the original gzip files, downloaded on cache miss. An
+    undirected edge represents contact in either direction. Keep all labeled
+    vertices and align one department label per vertex for evaluation only.
+    """
+    edge_file, label_file = EMAIL_EU_CORE_FILES
+    contacts = [tuple(map(int, line.split())) for line in gzip.decompress(
+        _snap_file(cache, edge_file, EMAIL_EU_CORE_FILES[edge_file])).splitlines() if line.strip()]
+    label_rows = [tuple(map(int, line.split())) for line in gzip.decompress(
+        _snap_file(cache, label_file, EMAIL_EU_CORE_FILES[label_file])).splitlines() if line.strip()]
+    departments = dict(label_rows)
+    if len(label_rows) != 1005 or set(departments) != set(range(1005)) or set(departments.values()) != set(range(42)):
+        raise ValueError("SNAP department file must cover 1,005 distinct nodes in 42 departments")
+    if len(contacts) != 25571 or any(u not in departments or v not in departments for u, v in contacts):
+        raise ValueError("SNAP contact file must contain 25,571 rows with labeled endpoints")
+    nonloops = [(u, v) for u, v in contacts if u != v]
+    nodes = sorted(departments)
+    graph = Graph.from_edges(nodes, nonloops)
+    dataset = Dataset(graph, tuple(departments[node] for node in graph.node_ids))
+    audit = {
+        "source": EMAIL_EU_CORE_URL + "email-Eu-core.html",
+        "source_sha256": EMAIL_EU_CORE_FILES,
+        "directed_contact_rows": len(contacts),
+        "self_loop_rows_removed": len(contacts) - len(nonloops),
+        "contact_rows_merged": len(nonloops) - graph.n_edges,
+        **graph_statistics(dataset),
+    }
+    return dataset, audit
 
 
 def sbm(n_nodes: int, degree: float, blocks: int, mu: float, seed: int) -> Dataset:
