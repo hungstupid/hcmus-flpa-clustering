@@ -2,7 +2,7 @@
 # requires-python = ">=3.9,<3.13"
 # dependencies = [
 #   "marimo==0.13.15", "numpy==2.0.2", "scipy==1.13.1", "scikit-learn==1.6.1",
-#   "pandas==2.2.3", "matplotlib==3.9.4", "igraph==0.11.9", "leidenalg==0.10.2",
+#   "pandas==2.2.3", "matplotlib==3.9.4", "igraph==0.11.9", "leidenalg==0.10.2", "certifi==2026.11.20",
 # ]
 # ///
 
