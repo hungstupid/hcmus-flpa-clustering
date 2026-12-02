@@ -33,8 +33,8 @@ def _():
 
 @app.cell
 def _(mo, os, root):
-    bundles = {"pilot": root / "results" / "pilot" / "e4", "main": root / "results" / "e4"}
-    choices = [profile for profile, directory in bundles.items() if (directory / "raw.csv").is_file()]
+    bundles = {"main": root / "results" / "e4", "pilot": root / "results" / "pilot" / "e4"}
+    choices = [profile for profile, directory in bundles.items() if (directory / "manifest.json").is_file()]
     choices.append("smoke")
     mode = mo.ui.dropdown(choices, value=os.environ.get("FLPA_NOTEBOOK_MODE", choices[0]), label="Chế độ")
     mo.vstack([mo.md("""
@@ -45,7 +45,7 @@ def _(mo, os, root):
     kể cả người cô lập. Các thuật toán chỉ nhận topology. Mạng này khác các
     mạng thực nghiệm ở Table 2 và các mạng xã hội nhỏ ở Figure 4 của bài báo.
     [Dữ liệu SNAP](https://snap.stanford.edu/data/email-Eu-core.html)
-    """), mode, mo.md("`pilot` đọc CSV đã đo. `smoke` tải hoặc dùng cache SNAP và chạy một seed.")])
+    """), mode, mo.md("`main` và `pilot` đọc CSV đã đo. `smoke` tải hoặc dùng cache SNAP và chạy một seed.")])
     return bundles, mode
 
 
@@ -86,7 +86,7 @@ def _(email_quality_figure, mo, plan, raw, summary):
         mo.md(f"## Kết quả {plan['profile']}\n\n**{(raw.status == 'ok').sum()}/{len(raw)}** lượt hoàn thành. "
               "Mọi seed dùng cùng đồ thị, nên SD chỉ phản ánh biến thiên theo seed thuật toán."),
         email_quality_figure(summary),
-        mo.ui.table(summary[columns].round(4), selection=None),
+        mo.ui.table(summary[columns].round(4), selection=None, show_column_summaries=False),
         mo.md("""
         Nhãn phòng ban là đại diện cho tổ chức hành chính. Cộng đồng trao
         đổi email có thể gộp nhiều phòng ban hoặc tách thành các nhóm nhỏ.

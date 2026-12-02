@@ -1,0 +1,28 @@
+\subsection{E2 — khôi phục cộng đồng trên SBM}
+\label{sec:e2}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.94\textwidth]{quality.pdf}
+\caption{E2 trên SBM 100.000 đỉnh. Điểm là trung bình các lượt hoàn thành, vạch biểu diễn $\pm$ một SD mẫu. NMI và ARI so với nhãn planted. $Q$ chấm cấu trúc cạnh của chính phân hoạch.}
+\label{fig:e2}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{Đối chiếu NMI quanh vùng suy giảm của Figure~4 trái. Phần trăm lấy chênh lệch chia cho NMI paper. Khi NMI tham chiếu làm tròn về 0, bảng chỉ trình bày chênh lệch tuyệt đối.}
+\label{tab:e2paper}
+\EtwoPaperTable
+\end{table*}
+
+Hình~\ref{fig:e2} trình bày NMI, ARI và $Q$ theo độ trộn. Mỗi $\mu$ có 10 hiện thực SBM dùng chung cho mọi thuật toán. E2 hoàn thành 320/320 lượt. Bảng~\ref{tab:e2paper} tập trung vào ba mức chuyển tiếp, còn bảng CSV trong repo cung cấp so sánh đủ 32 điểm. NMI tham chiếu lấy từ toạ độ các đường trung bình trong PDF, hiệu chuẩn bằng mốc NMI bằng 0 và 1 rồi làm tròn đến 0,001. Chênh lệch phần trăm ở gần 0 rất nhạy với sai số đọc. Khi diễn giải các điểm này, chúng tôi dựa vào chênh lệch tuyệt đối và số cụm dự đoán.
+
+Ở $\mu=0.3$, FLPA và LPA đạt NMI trung bình 0,989 và 0,990, gần trùng các điểm đọc từ Figure~4. ARI cũng cao, lần lượt 0,985 và 0,988. Retention-LPA đạt NMI 0,561 trên cùng các đồ thị nhưng ARI chỉ khoảng 0,004. NMI giữ được thông tin về khối cài sẵn khi nhiều cụm nhỏ nằm bên trong một khối. ARI chấm cặp đỉnh, nên điểm giảm mạnh khi các cặp cùng khối bị tách sang nhiều cụm. Sự chênh lệch giữa hai chỉ số cho thấy cần kiểm tra độ phân mảnh để diễn giải NMI.
+
+Tại $\mu=0.4$, NMI của FLPA là $0.730\pm0.391$, thấp hơn khoảng 10,3\% so với điểm paper 0,814. LPA đạt $0.764\pm0.403$ so với 0,754 trong paper. Cả FLPA và LPA đều gộp các đỉnh có cạnh vào một cụm trong 2/10 lượt, trên các cặp seed khác nhau. Tám lượt còn lại mỗi phương pháp có NMI trên 0,75. Trung bình ở vùng chuyển tiếp vì vậy nhạy với tần suất gộp cụm trong mẫu 10 lượt. Giữ đúng cùng topology cho từng cặp giúp so sánh hai thuật toán, còn thiết kế hiện tại chưa phân tách được ảnh hưởng của generator và seed thuật toán.
+
+Với $\mu=0.5$, NMI trung bình của LPA và FLPA đều khoảng 0,0001 trên SBM 100.000 đỉnh, phù hợp với xu hướng mất khả năng khôi phục trong Figure~4. LPA gộp tất cả đỉnh có cạnh ở 10/10 lượt và FLPA làm vậy ở 9/10 lượt. Trong pilot 10.000 đỉnh ở cùng bậc và $\mu$, FLPA đạt NMI 0,910. Sự tương phản giữa hai quy mô cho thấy kết quả pilot chưa đủ để xác định ngưỡng cho Figure~4. Ở mức này, Leiden đạt $0.501\pm0.076$ so với khoảng 0,439 trong paper. Retention-LPA đạt NMI 0,525 nhưng ARI 0,002 và trung bình 30.862 cụm, trong khi SBM chứa 100 khối.
+
+Tại $\mu=0.6$, Leiden đạt $Q=0.303$ nhưng NMI chỉ 0,021. Nghiệm modularity còn thể hiện cấu trúc cạnh, trong khi mức khớp với 100 khối cài sẵn đã thấp. Một chỉ số topology như $Q$ vì vậy không đủ để xác định liệu thuật toán có khôi phục cấu trúc planted ở độ trộn cao hay không.
+
+Bài báo dùng 2.000 lượt cho đa số kết quả và triển khai bằng igraph C. Giao thức của nhóm khớp số đỉnh, số khối, bậc đích và lưới $\mu$ nhưng dùng bộ sinh SBM Bernoulli, RNG và ngân sách lặp đã công bố riêng. Leiden trong nhóm dùng hai vòng tối ưu modularity. So sánh với C trên cùng đồ thị trong E1 giữ được topology và làm rõ mức khác nhau giữa hai backend. E2 so sánh chất lượng ở cùng thông số sinh đồ thị dựa trên Figure~4, nơi không có bảng từng seed để ghép trực tiếp.

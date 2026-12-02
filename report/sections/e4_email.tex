@@ -1,0 +1,29 @@
+\subsection{E4 — cộng đồng trong email-Eu-core}
+\label{sec:e4}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.82\textwidth]{email_quality.pdf}
+\caption{E4. NMI, ARI và ACC đo mức tương ứng với nhãn phòng ban. Modularity đo cấu trúc cạnh. Thanh sai số là một SD mẫu theo seed thuật toán trên cùng topology.}
+\label{fig:e4}
+\end{figure*}
+
+\par\medskip\noindent
+\begin{minipage}{\columnwidth}
+\centering
+\makeatletter
+\def\@captype{table}
+\makeatother
+\caption{E4 trên 1.005 người và 42 phòng ban. Các điểm chất lượng là trung bình $\pm$ SD mẫu.}
+\label{tab:e4}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\EfourTable}
+\end{minipage}
+\par\medskip
+
+Hình~\ref{fig:e4} và Bảng~\ref{tab:e4} đánh giá mức độ thu hồi nhãn phòng ban từ topology email. Nhãn phòng ban phản ánh cơ cấu hành chính. Các dự án liên phòng ban hoặc nhóm làm việc nhỏ có thể tạo những cộng đồng trao đổi khác với cách phân chia đó. Việc lấy hợp cạnh hai chiều chỉ ghi nhận đã liên hệ và làm mất vai trò gửi/nhận cùng cường độ trao đổi. Vì lý do đó, NMI, ARI và ACC cần được đọc cùng $Q$ và số cụm khi đánh giá chất lượng trên mạng này.
+
+E4 hoàn thành 40/40 lượt. FLPA và Retention-LPA cho một cụm gồm mọi đỉnh có cạnh trong cả 10 seed, bên cạnh 19 cụm đơn của đỉnh cô lập. NMI là 0,033, ARI khoảng $-0.0007$ và $Q=0$. LPA gộp toàn bộ đỉnh có cạnh ở 9/10 lượt và có NMI $0.044\pm0.035$. Mọi lượt lan truyền nhãn đều qua hậu kiểm maximality. Trường hợp FLPA cho thấy ổn định đa số cục bộ vẫn có thể đi cùng kết quả gộp các phòng ban.
+
+Leiden thu được trung bình 26,8 cụm, NMI $0.586\pm0.013$, ARI 0,326, ACC 0,437 và $Q=0.416$. Kết quả phù hợp hơn với phòng ban trong phạm vi đồ thị này, dù mức khớp còn hạn chế. FLPA dùng trung bình 7,2 ms mỗi lượt và Leiden 8,8 ms theo cửa sổ đo đã mô tả. Chênh lệch cỡ mili giây trên một đồ thị nhỏ cần được xem cùng SD trong CSV. Với bài toán khám phá nhóm liên lạc, người phân tích có thể dùng kết quả để đối chiếu các nhóm trao đổi với cơ cấu phòng ban. Một cụm duy nhất của FLPA ở đây cung cấp ít thông tin cho tác vụ đó. Các kết quả dùng một mạng và một quy tắc vô hướng hóa, vì vậy phạm vi khái quát phụ thuộc vào kiểu dữ liệu và cách biểu diễn cạnh.

@@ -16,7 +16,7 @@ Repo gồm hai thực nghiệm tái hiện E1/E2, ablation E3 và đánh giá tr
 ## Chạy nhanh
 
 ```bash
-git clone --branch feat/tv2-quality-datasets https://github.com/hungstupid/hcmus-flpa-clustering.git
+git clone https://github.com/hungstupid/hcmus-flpa-clustering.git
 cd hcmus-flpa-clustering
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -30,36 +30,40 @@ python scripts/run_experiment.py configs/e4_email_eu_core.json --profile pilot -
 python scripts/verify_results.py results/local/e1-smoke results/local/e2-pilot results/local/e3-smoke results/local/e4-pilot
 ```
 
-Dùng Python 3.12 để khớp môi trường benchmark. `--profile main` chạy cấu hình đủ 10 cặp seed mỗi case. [Giao thức và định nghĩa metric](docs/EXPERIMENT_PROTOCOL.md) · [Lệnh tái lập, bản C và report](docs/REPRODUCIBILITY.md)
+Dùng các phiên bản thư viện trong `requirements.txt`. `--profile main` dùng 10 lượt mỗi cấu hình, với seed đồ thị cố định ở E4. [Giao thức và định nghĩa metric](docs/EXPERIMENT_PROTOCOL.md) · [Lệnh tái lập, bản C và report](docs/REPRODUCIBILITY.md)
 
 ## Kết quả và notebook
 
 | Thực nghiệm | Phạm vi | Bằng chứng |
 |---|---|---|
 | E1 | ER, BA, SBM, 5 kích thước đến 100.000 đỉnh và 4 thuật toán | [Raw CSV](results/e1/raw.csv) · [Summary](results/e1/summary.csv) · [Speedup ghép cặp](results/e1/paired.csv) · [Thời gian](results/e1/figures/runtime.pdf) · [Lượt đỉnh](results/e1/figures/work.pdf) |
-| E2 pilot | SBM 10.000 đỉnh, 100 khối, 5 mức μ và 3 cặp seed | [Raw CSV](results/pilot/e2/raw.csv) · [Summary](results/pilot/e2/summary.csv) · [Biểu đồ](results/pilot/e2/figures/quality.pdf) |
+| E2 | SBM 100.000 đỉnh, 100 khối, 8 mức μ từ 0,1 đến 0,8 | [Raw CSV](results/e2/raw.csv) · [Mean và SD](results/e2/summary.csv) · [Figure 4](results/comparison/e2_figure4.csv) · [Biểu đồ](results/e2/figures/quality.pdf) |
 | E3 | SBM 5.000 đỉnh với μ ∈ {0,30, 0,45, 0,60}, FIFO, LIFO và FIFO enqueue-all | [Raw CSV](results/e3/raw.csv) · [Summary](results/e3/summary.csv) · [Chênh lệch ghép cặp](results/e3/paired.csv) · [Biểu đồ](results/e3/figures/ablation.pdf) |
-| E4 pilot | email-Eu-core, 1.005 đỉnh, 42 phòng ban và 3 seed thuật toán | [Kiểm tra dữ liệu](results/pilot/e4/manifest.json) · [Raw CSV](results/pilot/e4/raw.csv) · [Summary](results/pilot/e4/summary.csv) · [Biểu đồ](results/pilot/e4/figures/email_quality.pdf) |
+| E4 | email-Eu-core, 1.005 đỉnh, 42 phòng ban, 10 seed thuật toán | [Kiểm tra dữ liệu](results/e4/manifest.json) · [Raw CSV](results/e4/raw.csv) · [Mean và SD](results/e4/summary.csv) · [Biểu đồ](results/e4/figures/email_quality.pdf) |
 | Đối chiếu E1 | Đọc xấp xỉ Figure 1 và chạy nhánh C gốc trên cùng các đồ thị | [Bảng Figure 1](results/comparison/e1_figure1.csv) · [Bảng C/Python](results/comparison/e1_author_same_graph.csv) · [Raw C](results/author/e1/raw.csv) |
 
 E1 tái hiện một phần Figure 1 và có 600/600 lượt hoàn thành. Đối chiếu C trên cùng topology có 54/54 lượt hoàn thành. Ở 100.000 đỉnh, trung bình tỷ lệ LPA/FLPA trên cùng cặp seed lần lượt là 1,58× trên ER, 1,30× trên BA và 1,40× trên SBM. Retention-LPA chạy nhanh hơn ở kích thước này, đồng thời tạo khoảng 27.000–31.000 cụm.
 
+E2 hoàn thành 320/320 lượt. NMI trung bình của FLPA là 0,989 tại μ = 0,3, 0,730 tại μ = 0,4 và gần 0 tại μ = 0,5. Bảng đối chiếu Figure 4 lưu 32 điểm NMI và sai lệch.
+
 E3 có 90/90 lượt hoàn thành và qua maximality. Ở μ = 0,60, LIFO chạy lâu gấp 4,82 lần FIFO theo trung bình tỷ lệ ghép cặp và trả một cụm trong 10/10 lượt. FIFO và enqueue-all đều trả một cụm trong 9/10 lượt. Bỏ lọc láng giềng làm tăng lượt xử lý ở cả ba mức μ. [Khoảng tin cậy theo cặp](results/comparison/e3_paired_ci.csv)
+
+E4 hoàn thành 40/40 lượt. FLPA gộp các đỉnh có cạnh ở cả 10 lần và đạt NMI 0,033 với phòng ban. Leiden đạt NMI 0,586 và ARI 0,326 trên cùng đồ thị.
 
 Notebook chế độ `main` tái tổng hợp từ CSV. Chế độ `smoke` chạy lại thuật toán trên đồ thị nhỏ. Để đo lại toàn bộ, chạy runner với `--profile main` và thư mục đầu ra mới. W&B lưu bảng trials, summary, paired và artifact trong run offline. Công bố W&B cần đăng nhập và sync vào entity của nhóm. [Hướng dẫn sync](docs/REPRODUCIBILITY.md#weights--biases)
 
 | Experiment | Notebook | Molab công khai | W&B URL |
 |---|---|---|---|
 | E1 | [01_runtime.py](notebooks/01_runtime.py) | [Preview E1 với kết quả](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/5da52fb1cd1221963384488a1f81fa83dca5a65a/notebooks/01_runtime.py) | BLOCKED · [record offline](results/e1/tracking.json) |
-| E2 | [02_quality.py](notebooks/02_quality.py) | Chờ nhánh TV2 lên GitHub | [Record pilot offline](results/pilot/e2/tracking.json) |
+| E2 | [02_quality.py](notebooks/02_quality.py) | Snapshot đã chạy cục bộ | [Record offline](results/e2/tracking.json) |
 | E3 | [03_ablation.py](notebooks/03_ablation.py) | [Preview E3 với kết quả](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/5da52fb1cd1221963384488a1f81fa83dca5a65a/notebooks/03_ablation.py) | BLOCKED · [record offline](results/e3/tracking.json) |
-| E4 | [04_email_eu_core.py](notebooks/04_email_eu_core.py) | Chờ nhánh TV2 lên GitHub | [Record pilot offline](results/pilot/e4/tracking.json) |
+| E4 | [04_email_eu_core.py](notebooks/04_email_eu_core.py) | Snapshot đã chạy cục bộ | [Record offline](results/e4/tracking.json) |
 
 Project W&B dự kiến `hcmus-flpa-clustering`. Link project public chờ thông tin entity và xác thực W&B.
 
 ## Báo cáo và nghiệm thu
 
-- [Bản nháp IEEE tiếng Việt của TV1](report/Report-draft.pdf) dài 8 trang tính cả tài liệu tham khảo, có phương pháp và số liệu E1/E3. `Report.pdf` cấp nhóm chờ tích hợp E2/E4.
+- [Bản nháp IEEE tích hợp D18](report/Report-draft.pdf) có phần phương pháp, giao thức đánh giá và kết quả E1–E4.
 - [Biên bản nghiệm thu Track B](docs/TRACK_B_FINAL_AUDIT.md).
 - [Ma trận 100 điểm](docs/RUBRIC_MATRIX.md) và [audit của từng tiêu chí](docs/RUBRIC_AUDIT.md).
 - [Câu hỏi và đáp án vấn đáp](docs/VIVA_PREPARATION.md).

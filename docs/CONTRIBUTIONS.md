@@ -25,17 +25,18 @@ Phân vai theo các phần việc đã bàn giao trên Git. Hưng phụ trách T
 
 ## File tích hợp và kiểm tra
 
-- Thêm cấu hình E2/E4 vào `configs/`, notebook riêng vào `notebooks/`, raw/summary/paired/manifest và hình vào `results/e2/` và `results/e4/`. E2 cần bảng NMI so với Figure 4 và sai lệch. E4 cần nguồn, quy tắc chuẩn hoá, thứ tự nhãn, kết quả NMI/ARI/ACC và phân tích.
-- Tích hợp LaTeX vào `report/sections/experiments.tex`, cập nhật abstract, kết luận và các đoạn phê bình dựa trên số liệu TV2. Build và xem bản nhóm, rồi đưa `Report.pdf` ở root khi đủ 10–15 trang nội dung.
-- Thêm link Molab và W&B cho E2/E4 vào README. Dùng cùng project W&B của nhóm.
+- TV2 bàn giao cấu hình, notebook, CSV, manifest và hình cho [E2](../results/e2/) và [E4](../results/e4/). [Bảng E2 đối chiếu Figure 4](../results/comparison/e2_figure4.csv)
+- Bản tích hợp D18 ghép giao thức và các kết quả E1–E4 vào LaTeX. Cả nhóm đọc soát trước khi chốt `Report.pdf` cấp root ở D25.
+- README liên kết các notebook và record tracking. Khi đã xác thực, cả nhóm dùng cùng entity và project W&B công khai.
 
 ```bash
 python -m pytest -q
 python scripts/verify_results.py results/e1 results/e3 results/author/e1
 python scripts/compare_results.py --output results/local/comparison
+python scripts/compare_results.py --e2 results/e2 --output results/local/comparison
 python scripts/ablation_intervals.py --output results/local/comparison/e3_paired_ci.csv
 python scripts/report_tables.py
 (cd report && latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex)
 ```
 
-Mã, thí nghiệm và bản nháp TV1 có thể tích hợp ngay. E2, E4 và bản nộp chung chờ TV2. Xác thực W&B và phiên Molab Server là các phụ thuộc bên ngoài. [Biên bản nghiệm thu](TRACK_B_FINAL_AUDIT.md)
+Số liệu và bản nháp tích hợp nằm trên nhánh TV2. W&B public và kiểm tra Molab Server cần xác thực. [Biên bản nghiệm thu TV1](TRACK_B_FINAL_AUDIT.md)

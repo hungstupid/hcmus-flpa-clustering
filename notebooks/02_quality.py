@@ -31,8 +31,8 @@ def _():
 
 @app.cell
 def _(mo, os, root):
-    bundles = {"pilot": root / "results" / "pilot" / "e2", "main": root / "results" / "e2"}
-    choices = [profile for profile, directory in bundles.items() if (directory / "raw.csv").is_file()]
+    bundles = {"main": root / "results" / "e2", "pilot": root / "results" / "pilot" / "e2"}
+    choices = [profile for profile, directory in bundles.items() if (directory / "manifest.json").is_file()]
     choices.append("smoke")
     mode = mo.ui.dropdown(choices, value=os.environ.get("FLPA_NOTEBOOK_MODE", choices[0]), label="Chế độ")
     mo.vstack([mo.md("""
@@ -43,7 +43,7 @@ def _(mo, os, root):
     quanh vùng chuyển tiếp. Mỗi thuật toán nhận cùng topology và seed trong
     một lượt, còn nhãn planted chỉ được dùng khi chấm điểm.
     [Traag và Šubelj, Figure 4](https://lovro.fri.uni-lj.si/papers/flpa.pdf#page=7)
-    """), mode, mo.md("`pilot` đọc CSV đã đo. `smoke` chạy lại bốn thuật toán trên SBM 1.000 đỉnh.")])
+    """), mode, mo.md("`main` và `pilot` đọc CSV đã đo. `smoke` chạy bốn thuật toán trên SBM 1.000 đỉnh.")])
     return bundles, mode
 
 
@@ -66,9 +66,9 @@ def _(mo, pd, plan, quality_figure, raw, summary):
     mo.vstack([
         mo.md(f"## Kết quả {plan['profile']}\n\n**{(raw.status == 'ok').sum()}/{len(raw)}** lượt hoàn thành. "
               "Thanh sai số là một SD mẫu khi có ít nhất hai lượt hoàn thành."),
-        mo.ui.table(pd.DataFrame(plan["cases"]), selection=None),
+        mo.ui.table(pd.DataFrame(plan["cases"]), selection=None, show_column_summaries=False),
         quality_figure(summary),
-        mo.ui.table(summary[columns].round(4), page_size=12, selection=None),
+        mo.ui.table(summary[columns].round(4), page_size=12, selection=None, show_column_summaries=False),
     ])
     return
 
@@ -89,8 +89,26 @@ def _(mo, paired_summary, raw):
         """),
         mo.ui.table(pairs[["mixing_mu", "algorithm", "n_paired_ok", "nmi_delta_mean", "ari_delta_mean",
                            "acc_delta_mean", "n_predicted_clusters_delta_mean"]].round(4),
-                    page_size=9, selection=None),
+                    page_size=9, selection=None, show_column_summaries=False),
     ])
+    return
+
+
+@app.cell
+def _(mo, pd, plan, root):
+    comparison_path = root / "results" / "comparison" / "e2_figure4.csv"
+    if plan["profile"] == "main" and comparison_path.is_file():
+        comparison = pd.read_csv(comparison_path)
+        mo.vstack([
+            mo.md("""
+            ## Đối chiếu Figure 4 trái
+
+            Các điểm paper được số hoá từ đường NMI trung bình trong PDF.
+            Chênh lệch là NMI của nhóm trừ NMI paper. Nếu điểm tham chiếu làm
+            tròn về 0, chỉ đọc chênh lệch tuyệt đối theo đơn vị NMI.
+            """),
+            mo.ui.table(comparison.round(4), page_size=12, selection=None, show_column_summaries=False),
+        ])
     return
 
 
