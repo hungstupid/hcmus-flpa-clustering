@@ -58,4 +58,8 @@
 
 **26. Vì sao E4 giữ 19 đỉnh cô lập?** Các đỉnh có nhãn phòng ban trong dữ liệu SNAP và thuộc mẫu đánh giá. Giữ chúng cho phép các thuật toán dùng cùng tập đỉnh. FLPA trả 19 cụm đơn và một cụm cho các đỉnh có cạnh ở cả 10 lượt. NMI 0,033 còn chịu ảnh hưởng của các cụm đơn đó. Leiden đạt NMI 0,586, đồng thời còn khác nhãn phòng ban về cấu trúc.
 
+**27. Đối chứng LIFO căn thứ tự trả lời câu hỏi nào?** Cả hai lịch xét những đỉnh chờ từ đầu theo cùng thứ tự tương đối. Sau khi đưa lại một đỉnh, LIFO ưu tiên đỉnh đó. Tại μ = 0,60 cả hai biến thể LIFO vẫn trả một cụm 10/10. Kết quả kiểm soát được hướng đọc hoán vị ban đầu.
+
+**28. Vì sao NMI của E4 tăng khi chỉ giữ cạnh hai chiều?** Số đỉnh cô lập tăng từ 19 lên 229 và chúng nhận nhãn riêng. NMI FLPA toàn mạng là 0,330, nhưng trên tập đỉnh có cạnh chung chỉ còn 0,084 với ARI khoảng 0,008. Lấy mẫu ngẫu nhiên cùng số cạnh giúp kiểm tra ảnh hưởng của tiêu chí giữ cạnh so với chỉ giảm mật độ.
+
 Đọc thêm [giao thức experiment](EXPERIMENT_PROTOCOL.md), [mã thuật toán](../src/flpa/algorithms.py) và [bản nháp báo cáo](../report/Report-draft.pdf).

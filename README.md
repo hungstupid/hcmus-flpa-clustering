@@ -50,20 +50,29 @@ E3 có 90/90 lượt hoàn thành và qua maximality. Ở μ = 0,60, LIFO chạy
 
 E4 hoàn thành 40/40 lượt. FLPA gộp các đỉnh có cạnh ở cả 10 lần và đạt NMI 0,033 với phòng ban. Leiden đạt NMI 0,586 và ARI 0,326 trên cùng đồ thị.
 
+## Kiểm soát và độ nhạy
+
+| Đối chứng | Kết quả | Chi tiết |
+|---|---|---|
+| E1 · Giữ bậc từng đỉnh khi đổi cạnh | Đỉnh bậc cao chiếm 34,6% tổng bậc, 37,5% lượt đọc phiếu trên BA và 36,7% sau đổi cạnh. | [20 phép đo](results/robustness/e1/) |
+| E2 · Cùng 10 topology tại μ = 0,40, hai seed mới | NMI 0,873 với Python và 0,885 với C. Một topology có thể đổi từ gộp cụm sang phục hồi tốt chỉ khi đổi seed. | [40 lượt](results/robustness/e2/) |
+| E3 · Căn cùng thứ tự đỉnh chờ ban đầu | LIFO căn thứ tự vẫn cho một cụm ở 10/10 lượt tại μ = 0,60 và xử lý 4,43 lần số lượt đỉnh của FIFO. | [90 lượt](results/robustness/e3/) |
+| E4 · Cạnh tương hỗ và đối chứng cùng số cạnh | NMI FLPA trên đồ thị tương hỗ là 0,330 trên toàn mạng và 0,084 trên tập đỉnh có cạnh chung. | [120 lượt](results/robustness/e4/) · [Thành phần cụm](results/robustness/e4/composition.csv) |
+
 Chế độ notebook `main` tái tổng hợp từ CSV. Chế độ `smoke` chạy lại thuật toán trên cấu hình nhỏ hoặc một seed trên mạng email. Để đo lại toàn bộ, chạy runner với `--profile main` và thư mục đầu ra mới. W&B lưu bảng trials, summary, paired và artifact trong run offline. Công bố W&B cần đăng nhập và sync vào entity của nhóm. [Hướng dẫn sync](docs/REPRODUCIBILITY.md#weights--biases)
 
 | Experiment | Notebook | Molab công khai | W&B URL |
 |---|---|---|---|
-| E1 | [01_runtime.py](notebooks/01_runtime.py) | [Preview E1 với kết quả](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/5da52fb1cd1221963384488a1f81fa83dca5a65a/notebooks/01_runtime.py) | [Record offline](results/e1/tracking.json) |
-| E2 | [02_quality.py](notebooks/02_quality.py) | [Preview E2](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/783e8ee8cc6ae23c5db309558e77d58eb0fbf758/notebooks/02_quality.py) | [Record offline](results/e2/tracking.json) |
-| E3 | [03_ablation.py](notebooks/03_ablation.py) | [Preview E3 với kết quả](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/5da52fb1cd1221963384488a1f81fa83dca5a65a/notebooks/03_ablation.py) | [Record offline](results/e3/tracking.json) |
-| E4 | [04_email_eu_core.py](notebooks/04_email_eu_core.py) | [Preview E4](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/783e8ee8cc6ae23c5db309558e77d58eb0fbf758/notebooks/04_email_eu_core.py) | [Record offline](results/e4/tracking.json) |
+| E1 | [01_runtime.py](notebooks/01_runtime.py) | [Preview E1 với kết quả](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cd456e465a3e41f2529d19090dede83dab88f490/notebooks/01_runtime.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cd456e465a3e41f2529d19090dede83dab88f490/notebooks/01_runtime.py/wasm) | [Record offline](results/e1/tracking.json) |
+| E2 | [02_quality.py](notebooks/02_quality.py) | [Preview E2](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cd456e465a3e41f2529d19090dede83dab88f490/notebooks/02_quality.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cd456e465a3e41f2529d19090dede83dab88f490/notebooks/02_quality.py/wasm) | [Record offline](results/e2/tracking.json) |
+| E3 | [03_ablation.py](notebooks/03_ablation.py) | [Preview E3 với kết quả](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cd456e465a3e41f2529d19090dede83dab88f490/notebooks/03_ablation.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cd456e465a3e41f2529d19090dede83dab88f490/notebooks/03_ablation.py/wasm) | [Record offline](results/e3/tracking.json) |
+| E4 | [04_email_eu_core.py](notebooks/04_email_eu_core.py) | [Preview E4](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cd456e465a3e41f2529d19090dede83dab88f490/notebooks/04_email_eu_core.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cd456e465a3e41f2529d19090dede83dab88f490/notebooks/04_email_eu_core.py/wasm) | [Record offline](results/e4/tracking.json) |
 
-Bốn link Molab đã kiểm ở chế độ preview công khai. Chạy trên Molab Server cần đăng nhập. Project W&B dự kiến `hcmus-flpa-clustering`. Chín bundle đã sẵn sàng đồng bộ. URL public chờ thông tin entity và xác thực W&B.
+Molab có preview công khai và chế độ WebAssembly chạy `main` để tái tổng hợp trực tiếp từ CSV. Chế độ `smoke` chạy với CPython và các thư viện ghim trong `requirements.txt`. Project W&B dự kiến `hcmus-flpa-clustering`. Chín bundle chính và bốn bundle đối chứng đã sẵn sàng đồng bộ. URL public chờ thông tin entity và xác thực W&B.
 
 ## Báo cáo và nghiệm thu
 
-- [Báo cáo IEEE E1–E4](Report.pdf) có 10 trang nội dung và một trang tài liệu tham khảo. [Mã LaTeX](report/main.tex).
+- [Báo cáo IEEE E1–E4](Report.pdf) có 11 trang nội dung và một trang tài liệu tham khảo. [Mã LaTeX](report/main.tex).
 - [Biên bản nghiệm thu Track B](docs/TRACK_B_FINAL_AUDIT.md).
 - [Ma trận 100 điểm](docs/RUBRIC_MATRIX.md) và [nghiệm thu bản tích hợp](docs/RUBRIC_AUDIT.md).
 - [Câu hỏi và đáp án vấn đáp](docs/VIVA_PREPARATION.md).

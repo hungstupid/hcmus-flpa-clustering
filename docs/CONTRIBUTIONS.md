@@ -26,7 +26,7 @@ Phân vai theo các phần việc đã bàn giao trên Git. Hưng phụ trách T
 ## File tích hợp và kiểm tra
 
 - TV2 bàn giao cấu hình, notebook, CSV, manifest và hình cho [E2](../results/e2/) và [E4](../results/e4/). [Bảng E2 đối chiếu Figure 4](../results/comparison/e2_figure4.csv)
-- TV1 đã chốt [báo cáo IEEE](../Report.pdf) cấp root từ LaTeX tích hợp và kiểm tra 10 trang nội dung.
+- TV1 đã chốt [báo cáo IEEE](../Report.pdf) cấp root từ LaTeX tích hợp và kiểm tra quy cách và số trang nội dung.
 - README liên kết các notebook và record tracking. Khi đã xác thực, cả nhóm dùng cùng entity và project W&B công khai.
 
 ```bash
@@ -39,4 +39,4 @@ python scripts/report_tables.py
 (cd report && latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex)
 ```
 
-Bản tích hợp đã kiểm hai Track. W&B public và Molab Server cần xác thực. [Nghiệm thu bản tích hợp](RUBRIC_AUDIT.md) · [Biên bản TV1 trước tích hợp](TRACK_B_FINAL_AUDIT.md)
+Bản tích hợp đã kiểm hai Track. Các đối chứng bổ sung và link Molab chạy main nằm trong README. W&B public cần xác thực. [Nghiệm thu bản tích hợp](RUBRIC_AUDIT.md) · [Biên bản TV1 trước tích hợp](TRACK_B_FINAL_AUDIT.md)

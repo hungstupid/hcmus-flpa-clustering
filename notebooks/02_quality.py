@@ -1,8 +1,21 @@
 # /// script
 # requires-python = ">=3.9,<3.13"
 # dependencies = [
-#   "marimo==0.13.15", "numpy==2.0.2", "scipy==1.13.1", "scikit-learn==1.6.1",
-#   "networkx==3.2.1", "pandas==2.2.3", "matplotlib==3.9.4", "igraph==0.11.9", "leidenalg==0.10.2", "certifi==2026.11.20",
+#   "marimo==0.13.15; sys_platform != 'emscripten'",
+#   "numpy==2.0.2; sys_platform != 'emscripten'",
+#   "scipy==1.13.1; sys_platform != 'emscripten'",
+#   "scikit-learn==1.6.1; sys_platform != 'emscripten'",
+#   "networkx==3.2.1; sys_platform != 'emscripten'",
+#   "pandas==2.2.3; sys_platform != 'emscripten'",
+#   "matplotlib==3.9.4; sys_platform != 'emscripten'",
+#   "igraph==0.11.9; sys_platform != 'emscripten'",
+#   "leidenalg==0.10.2; sys_platform != 'emscripten'",
+#   "certifi==2026.11.20; sys_platform != 'emscripten'",
+#   "numpy; sys_platform == 'emscripten'",
+#   "scipy; sys_platform == 'emscripten'",
+#   "scikit-learn; sys_platform == 'emscripten'",
+#   "pandas; sys_platform == 'emscripten'",
+#   "matplotlib; sys_platform == 'emscripten'",
 # ]
 # ///
 
@@ -13,7 +26,7 @@ app = marimo.App(width="medium", app_title="FLPA · E2 chất lượng trên SBM
 
 
 @app.cell
-def _():
+async def _():
     import os
     import sys
     from pathlib import Path
@@ -21,55 +34,58 @@ def _():
     import marimo as mo
     import pandas as pd
 
-    # A notebook opened on its own needs the same code and data as the checkout.
+    browser_runtime = sys.platform == "emscripten"
     root = Path(__file__).resolve().parent.parent
     workspace = None
     if not (root / "src/flpa/experiments.py").is_file():
-        import ssl
+        from hashlib import sha256
         from io import BytesIO
         from tempfile import TemporaryDirectory
-        from urllib.request import urlopen
         from zipfile import ZipFile
 
-        import certifi
+        revision = "9d735d35869235564a1cacbc51bd9046fbae8597"
+        url = f"https://raw.githubusercontent.com/hungstupid/hcmus-flpa-clustering/{revision}/data/notebook_bundle.zip"
+        if browser_runtime:
+            from pyodide.http import pyfetch
 
-        revision = "75ccff754f9caaaf48818f21a8bf15d24b50d1a4"
-        url = f"https://codeload.github.com/hungstupid/hcmus-flpa-clustering/zip/{revision}"
-        prefix = f"hcmus-flpa-clustering-{revision}/"
+            response = await pyfetch(url)
+            if not response.ok:
+                raise RuntimeError(f"Notebook bundle download failed: HTTP {response.status}")
+            payload = await response.bytes()
+        else:
+            import ssl
+            from urllib.request import urlopen
+
+            import certifi
+
+            tls = ssl.create_default_context(cafile=certifi.where())
+            with urlopen(url, timeout=30, context=tls) as response:
+                payload = response.read()
+        if sha256(payload).hexdigest() != "b5b31e0a4add0bfc7f1f633debc73b5ecb73c32160ad161b21245d3fc7171e1c":
+            raise RuntimeError("Notebook bundle checksum mismatch")
         workspace = TemporaryDirectory(prefix="flpa-e2-")
         root = Path(workspace.name)
-        wanted = {
-            "configs/e2_quality.json",
-            "results/e2/manifest.json",
-            "results/e2/raw.csv",
-            "results/pilot/e2/manifest.json",
-            "results/pilot/e2/raw.csv",
-            "results/comparison/e2_figure4.csv",
-        }
-        tls = ssl.create_default_context(cafile=certifi.where())
-        with urlopen(url, timeout=30, context=tls) as response, ZipFile(BytesIO(response.read())) as archive:
-            for entry in archive.namelist():
-                if not entry.startswith(prefix):
-                    continue
-                relative = Path(entry[len(prefix):])
-                if relative.as_posix() in wanted or (relative.parent == Path("src/flpa") and relative.suffix == ".py"):
-                    output = root / relative
-                    output.parent.mkdir(parents=True, exist_ok=True)
-                    output.write_bytes(archive.read(entry))
+        with ZipFile(BytesIO(payload)) as archive:
+            for member in archive.namelist():
+                target = root / member
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(archive.read(member))
     sys.path.insert(0, str(root / "src"))
     from flpa.experiments import iter_runs, load_plan, paired_summary, summarize
     from flpa.plotting import quality_figure
 
-    return iter_runs, load_plan, mo, os, paired_summary, pd, quality_figure, root, summarize, workspace
+    return iter_runs, load_plan, mo, os, paired_summary, pd, quality_figure, root, summarize, workspace, browser_runtime
 
 
 @app.cell
-def _(mo, os, root, workspace):
+def _(browser_runtime, mo, os, root, workspace):
     data_root = type(root)(workspace.name) if workspace else root
     bundles = {"main": data_root / "results" / "e2", "pilot": data_root / "results" / "pilot" / "e2"}
     choices = [profile for profile, directory in bundles.items() if (directory / "manifest.json").is_file()]
-    choices.append("smoke")
-    mode = mo.ui.dropdown(choices, value=os.environ.get("FLPA_NOTEBOOK_MODE", choices[0]), label="Chế độ")
+    if not browser_runtime:
+        choices.append("smoke")
+    default = os.environ.get("FLPA_NOTEBOOK_MODE", choices[0])
+    mode = mo.ui.dropdown(choices, value=default if default in choices else choices[0], label="Chế độ")
     mo.vstack([mo.md("""
     # E2 · Khôi phục cộng đồng khi tăng độ trộn
 
@@ -146,6 +162,21 @@ def _(mo, pd, plan, root):
             mo.ui.table(comparison.round(4), page_size=12, selection=None, show_column_summaries=False),
         ])
     view
+    return
+
+
+@app.cell
+def _(browser_runtime, mo, mode, pd, root):
+    _extra = None
+    if mode.value == "main":
+        _summary = pd.read_csv(root / "results/robustness/e2/summary.csv")
+        _extra = mo.vstack([
+            mo.md("## Độ nhạy theo seed tại μ = 0,40\n\nHai seed mới trên mỗi topology E2 cũ. Bản Python và C ghép theo topology và seed số, với bộ sinh ngẫu nhiên riêng."),
+            mo.ui.table(_summary.round(5), page_size=12, selection=None, show_column_summaries=False),
+        ])
+        if browser_runtime:
+            _extra = mo.vstack([_extra, mo.md("Bản trình duyệt tái tổng hợp CSV. Chạy smoke bằng CPython hoặc Molab Server.")])
+    _extra
     return
 
 

@@ -132,9 +132,11 @@ def _run_sweeps(graph, labels, rng, work, *, retain):
             return
 
 
-def _run_queue(graph, labels, rng, work, *, lifo, enqueue_all):
+def _run_queue(graph, labels, rng, work, *, lifo, enqueue_all, align_initial_order=False):
     order = list(range(graph.n_nodes))
     rng.shuffle(order)
+    if align_initial_order:
+        order.reverse()
     queue = deque(order)
     queued = bytearray(b"\x01") * graph.n_nodes
     pop = queue.pop if lifo else queue.popleft
@@ -161,7 +163,7 @@ def _run_queue(graph, labels, rng, work, *, lifo, enqueue_all):
                 work.requeues += 1
 
 
-PYTHON_ALGORITHMS = ("lpa", "retention_lpa", "flpa", "flpa_lifo", "flpa_all")
+PYTHON_ALGORITHMS = ("lpa", "retention_lpa", "flpa", "flpa_lifo", "flpa_all", "flpa_lifo_aligned")
 
 
 def detect_communities(
@@ -174,8 +176,8 @@ def detect_communities(
 ) -> DetectionResult:
     """Cluster a graph with a private RNG and optional cooperative budgets.
 
-    Select ``lpa``, ``retention_lpa``, ``flpa``, ``flpa_lifo``, ``flpa_all`` or
-    ``leiden``. The Python time budget is checked every 256 visits. The Leiden
+    Select ``lpa``, ``retention_lpa``, ``flpa``, ``flpa_lifo``, ``flpa_all``,
+    ``flpa_lifo_aligned`` or ``leiden``. The Python time budget is checked every 256 visits. The Leiden
     adapter needs the experiment runner if a hard wall-clock timeout is required.
     """
     if timeout is not None and (not isfinite(timeout) or timeout <= 0):
@@ -202,7 +204,9 @@ def detect_communities(
         else:
             _run_queue(
                 graph, labels, rng, work,
-                lifo=algorithm == "flpa_lifo", enqueue_all=algorithm == "flpa_all",
+                lifo=algorithm in ("flpa_lifo", "flpa_lifo_aligned"),
+                enqueue_all=algorithm == "flpa_all",
+                align_initial_order=algorithm == "flpa_lifo_aligned",
             )
     except _Stopped as stopped:
         status = str(stopped)

@@ -9,3 +9,7 @@ E1, E2 và E3 sinh đồ thị từ config và seed. E4 tải hai file gzip từ
 ## Điểm đối chiếu Figure 4 trái
 
 `figure4_left_reference.csv` chứa 32 NMI trung bình ước lượng từ các đường vector trong panel SBM bậc 10 ở trang 7. Với toạ độ PDF y, trục NMI từ 0 đến 1 tương ứng y từ 421,9746 đến 360,1078 pt. Giá trị được nội suy tuyến tính và làm tròn đến 0,001. Màu đường gốc phân biệt LPA và FLPA khi marker chồng nhau. Các điểm đọc được bằng 0 chỉ dùng để tính chênh lệch tuyệt đối. [Figure 4](https://lovro.fri.uni-lj.si/papers/flpa.pdf#page=7)
+
+## Bundle notebook
+
+`notebook_bundle.zip` chứa source, JSON config và CSV cần thiết để chạy bốn notebook khi mở riêng. Các notebook ghim commit chứa bundle và kiểm SHA-256 trước khi đọc. Tái tạo bằng `python scripts/package_notebooks.py`. Các lần đo gốc và đối chứng có manifest riêng trong `results/`.

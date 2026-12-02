@@ -1,0 +1,86 @@
+{
+  "plan": {
+    "experiment_id": "e2",
+    "profile": "seed_sensitivity",
+    "experiment_type": "quality",
+    "case": {
+      "case_id": "sbm-100000-d10-mu0.4",
+      "dataset": "sbm",
+      "n_nodes": 100000,
+      "average_degree": 10,
+      "mixing_mu": 0.4,
+      "n_communities": 100
+    },
+    "author_commit": "b89649877e15a2a4d3ca199c9190fe3dc181c643",
+    "timeout_seconds": 90,
+    "graph_seeds": [
+      61001,
+      61002,
+      61003,
+      61004,
+      61005,
+      61006,
+      61007,
+      61008,
+      61009,
+      61010
+    ],
+    "algorithm_seeds": [
+      72001,
+      72002,
+      72003,
+      72004,
+      72005,
+      72006,
+      72007,
+      72008,
+      72009,
+      72010,
+      72011,
+      72012,
+      72013,
+      72014,
+      72015,
+      72016,
+      72017,
+      72018,
+      72019,
+      72020
+    ]
+  },
+  "environment": {
+    "utc_time": "2026-12-02T14:20:41.298901+00:00",
+    "os": "macOS-14.6.1-arm64-arm-64bit",
+    "arch": "arm64",
+    "logical_cpus": 8,
+    "cpu_model": "Apple M1",
+    "memory_bytes": "8589934592",
+    "thread_environment": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    },
+    "python": "3.12.15",
+    "packages": {
+      "numpy": "2.0.2",
+      "scipy": "1.13.1",
+      "scikit-learn": "1.6.1",
+      "networkx": "3.2.1",
+      "pandas": "2.2.3",
+      "igraph": "0.11.9",
+      "leidenalg": "0.10.2",
+      "matplotlib": "3.9.4",
+      "marimo": "0.13.15",
+      "wandb": "0.19.11"
+    },
+    "source_commit": "03e3a247bd77dd01439b6d780a5ae37e87be5a74",
+    "source_changes": ""
+  },
+  "counts": {
+    "ok": 40
+  },
+  "sha256": {
+    "paired.csv": "db1c5c9c0dd3e65307e4d3e0d4c7db3e43b469c9a445f13cce8e371cab4bbc1e",
+    "raw.csv": "7342230234950454b0fb03160ec736541e94c49ecc056de123d4db5bb2e8cab7",
+    "summary.csv": "176e2b84ce36ebaf7a928c0c7af73cf9112adaa2a9b3709d636da5c09bc2ecc2"
+  }
+}

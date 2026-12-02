@@ -1,8 +1,19 @@
 # /// script
 # requires-python = ">=3.9,<3.13"
 # dependencies = [
-#   "marimo==0.13.15", "numpy==2.0.2", "scipy==1.13.1", "scikit-learn==1.6.1",
-#   "networkx==3.2.1", "pandas==2.2.3", "matplotlib==3.9.4",
+#   "marimo==0.13.15; sys_platform != 'emscripten'",
+#   "numpy==2.0.2; sys_platform != 'emscripten'",
+#   "scipy==1.13.1; sys_platform != 'emscripten'",
+#   "scikit-learn==1.6.1; sys_platform != 'emscripten'",
+#   "networkx==3.2.1; sys_platform != 'emscripten'",
+#   "pandas==2.2.3; sys_platform != 'emscripten'",
+#   "matplotlib==3.9.4; sys_platform != 'emscripten'",
+#   "certifi==2026.11.20; sys_platform != 'emscripten'",
+#   "numpy; sys_platform == 'emscripten'",
+#   "scipy; sys_platform == 'emscripten'",
+#   "scikit-learn; sys_platform == 'emscripten'",
+#   "pandas; sys_platform == 'emscripten'",
+#   "matplotlib; sys_platform == 'emscripten'",
 # ]
 # ///
 
@@ -13,7 +24,7 @@ app = marimo.App(width="medium", app_title="FLPA · E3 ablation")
 
 
 @app.cell
-def _():
+async def _():
     import os
     import sys
     from pathlib import Path
@@ -21,39 +32,47 @@ def _():
     import marimo as mo
     import pandas as pd
 
-    # The GitHub mirror can start with the notebook file alone.
+    browser_runtime = sys.platform == "emscripten"
     root = Path(__file__).resolve().parent.parent
+    workspace = None
     if not (root / "src/flpa/experiments.py").is_file():
+        from hashlib import sha256
         from io import BytesIO
         from tempfile import TemporaryDirectory
-        from urllib.request import urlopen
         from zipfile import ZipFile
 
-        revision = "e8fd935c2d58c1a8b8e6eba091b32df1841b016f"
-        url = f"https://codeload.github.com/hungstupid/hcmus-flpa-clustering/zip/{revision}"
+        revision = "9d735d35869235564a1cacbc51bd9046fbae8597"
+        url = f"https://raw.githubusercontent.com/hungstupid/hcmus-flpa-clustering/{revision}/data/notebook_bundle.zip"
+        if browser_runtime:
+            from pyodide.http import pyfetch
+
+            response = await pyfetch(url)
+            if not response.ok:
+                raise RuntimeError(f"Notebook bundle download failed: HTTP {response.status}")
+            payload = await response.bytes()
+        else:
+            import ssl
+            from urllib.request import urlopen
+
+            import certifi
+
+            tls = ssl.create_default_context(cafile=certifi.where())
+            with urlopen(url, timeout=30, context=tls) as response:
+                payload = response.read()
+        if sha256(payload).hexdigest() != "b5b31e0a4add0bfc7f1f633debc73b5ecb73c32160ad161b21245d3fc7171e1c":
+            raise RuntimeError("Notebook bundle checksum mismatch")
         workspace = TemporaryDirectory(prefix="flpa-e3-")
         root = Path(workspace.name)
-        prefix = f"hcmus-flpa-clustering-{revision}/"
-        wanted = {
-            "configs/e3_ablation.json", "results/e3/raw.csv",
-            *(f"results/comparison/{name}" for name in ("e3_paired_ci.csv",)),
-        }
-        with urlopen(url, timeout=30) as response, ZipFile(BytesIO(response.read())) as archive:
-            for entry in archive.namelist():
-                relative = entry[len(prefix):]
-                if entry.startswith(prefix) and (
-                    relative in wanted or Path(relative).parent == Path("src/flpa") and relative.endswith(".py")
-                ):
-                    output = root / relative
-                    output.parent.mkdir(parents=True, exist_ok=True)
-                    output.write_bytes(archive.read(entry))
-    else:
-        workspace = None
+        with ZipFile(BytesIO(payload)) as archive:
+            for member in archive.namelist():
+                target = root / member
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(archive.read(member))
     sys.path.insert(0, str(root / "src"))
     from flpa.experiments import iter_runs, load_plan, paired_summary, summarize
     from flpa.plotting import ablation_figure
 
-    return ablation_figure, iter_runs, load_plan, mo, os, paired_summary, pd, root, summarize, workspace
+    return ablation_figure, iter_runs, load_plan, mo, os, paired_summary, pd, root, summarize, workspace, browser_runtime
 
 
 @app.cell
@@ -74,11 +93,12 @@ def _(mo):
 
 
 @app.cell
-def _(mo, os, root, workspace):
+def _(browser_runtime, mo, os, root, workspace):
     # Keep downloaded dependencies available during reactive execution.
     bundle = (type(root)(workspace.name) if workspace else root) / "results" / "e3"
     default = os.environ.get("FLPA_NOTEBOOK_MODE", "main" if (bundle / "raw.csv").is_file() else "smoke")
-    mode = mo.ui.dropdown(["main", "smoke"], value=default, label="Chế độ")
+    choices = ["main"] if browser_runtime else ["main", "smoke"]
+    mode = mo.ui.dropdown(choices, value=default if default in choices else choices[0], label="Chế độ")
     mo.vstack([mode, mo.md("`main` đọc 90 lượt đã đo. `smoke` chạy ba biến thể trên một đồ thị 1.000 đỉnh.")])
     return bundle, mode
 
@@ -182,6 +202,21 @@ def _(mo, pairs, raw):
     Đổi `smoke` thành `main` để tái đo tất cả μ. Kiểm tra CSV và SHA-256
     bằng `python scripts/verify_results.py results/local/e3-smoke`.
     """)
+    return
+
+
+@app.cell
+def _(browser_runtime, mo, mode, pd, root):
+    _extra = None
+    if mode.value == "main":
+        _summary = pd.read_csv(root / "results/robustness/e3/summary.csv")
+        _extra = mo.vstack([
+            mo.md("## Đối chứng thứ tự đỉnh ban đầu\n\nLIFO căn thứ tự đảo deque lúc khởi tạo để hai lịch có cùng thứ tự đỉnh chờ ban đầu. LIFO vẫn lấy đỉnh vừa đưa lại trước."),
+            mo.ui.table(_summary.round(5), page_size=12, selection=None, show_column_summaries=False),
+        ])
+        if browser_runtime:
+            _extra = mo.vstack([_extra, mo.md("Bản trình duyệt tái tổng hợp CSV. Chạy smoke bằng CPython hoặc Molab Server.")])
+    _extra
     return
 
 

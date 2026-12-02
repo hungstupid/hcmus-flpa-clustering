@@ -67,6 +67,20 @@ python scripts/compare_results.py --reference results/local/author-e1 --output r
 
 Các dòng đối chiếu dùng những topology và seed đầu cùng E1. Clone nhánh đầy đủ để CMake xác định phiên bản qua lịch sử tag. Wrapper kiểm phiên bản git nhúng trong thư viện. Phương pháp đọc Figure 1 nằm trong [data/README.md](../data/README.md).
 
+## Đối chứng và độ nhạy
+
+Các đối chứng ghi vào `results/robustness/` và giữ riêng các lần đo gốc. Chạy lại vào thư mục mới. Dùng binary igraph C đã build ở phần trên cho E2.
+
+```bash
+python scripts/e1_hub_work.py --output results/local/e1-hub-work
+python scripts/e2_seed_sensitivity.py --author-reference "$reference_dir/cli/flpa-author-reference" --output results/local/e2-seed-sensitivity
+python scripts/run_experiment.py configs/e3_order_control.json --profile main --output results/local/e3-order-control
+python scripts/verify_results.py --config configs/e3_order_control.json --regenerate-graphs --replay results/local/e3-order-control
+python scripts/e4_representation.py --output results/local/e4-representation
+```
+
+E1 lấy cùng 10 topology BA lịch sử và giữ nguyên bậc từng đỉnh khi đổi cạnh. E2 dùng hai seed mới trên mỗi topology tại μ = 0,40, với Python và C. E3 giữ cùng thứ tự tương đối cho các đỉnh chờ từ đầu. Kết luận đối chứng dùng bộ đếm, do các lần đo bổ sung có thể chạy đồng thời. E4 so sánh đồ thị hợp, đồ thị tương hỗ và 10 đồ thị lấy mẫu có số cạnh bằng đồ thị tương hỗ. Cột `active_*` chấm trên cùng tập đỉnh bậc dương trong hai đối chứng của từng cặp.
+
 ## Notebook marimo và Molab
 
 ```bash
@@ -93,13 +107,16 @@ Molab hiển thị code và output từ snapshot trong `notebooks/__marimo__/ses
 Để tạo lại snapshot dành cho preview, dùng marimo 0.25.2 trong môi trường
 xuất riêng có các dependency tính toán và chạy `marimo export session --force-overwrite --no-sandbox` với từng file.
 Khi mở từng file notebook riêng lẻ, ô đầu tải code, config và CSV cần thiết
-từ một commit GitHub cố định. Đã kiểm tra cả bốn notebook ở `main` và
-`smoke` trên CPython 3.12. Molab Server yêu cầu đăng nhập. WebAssembly
-dùng bộ thư viện riêng và xung đột với pin NumPy của benchmark. [Tài liệu Molab](https://docs.marimo.io/guides/molab/)
+từ bundle ZIP ghim cả commit GitHub và SHA-256. Đã kiểm tra cả bốn notebook ở `main` và
+`smoke` trên CPython 3.12. Molab có link preview và link **Chạy main** bằng WebAssembly trong README.
+WebAssembly dùng các gói của Pyodide để tái tổng hợp CSV. Chế độ `smoke`
+với dependency benchmark ghim phiên bản chạy trên CPython. Với lần cập nhật
+bundle, dùng `python scripts/package_notebooks.py`, push bundle, rồi cập nhật
+commit và digest trong các notebook trước khi xuất session snapshot. [Tài liệu Molab](https://docs.marimo.io/guides/molab/)
 
 ## Weights & Biases
 
-Năm run cũ hiện có trên checkout gốc của TV1. Đã dựng thêm bốn run offline E2/E4 từ CSV đã kiểm để có thể sync cùng project, gồm hai main và hai pilot. Các run dựng lại có provenance `historical_csv_import`. Mỗi run có bảng `trials`, `summary`
+Năm run cũ hiện có trên checkout gốc của TV1. Đã dựng thêm bốn run offline E2/E4 từ CSV đã kiểm để sync cùng project, gồm hai main và hai pilot. Bốn run đối chứng có staging ở `results/local/wandb-robustness`. Các run dựng lại có provenance `historical_csv_import`. Mỗi run có bảng `trials`, `summary`
 và `paired`. Bảng trial giữ runtime, metrics, trạng thái, seed, backend
 và SHA topology. Artifact giữ manifest, CSV và hình. Giữ nguyên các file
 trong `wandb/data/artifacts/staging/` khi đồng bộ.
@@ -114,13 +131,14 @@ wandb sync --entity "$WANDB_ENTITY" --project hcmus-flpa-clustering \
   wandb/offline-run-*-gorc0xer wandb/offline-run-*-0oiin4k8 wandb/offline-run-*-ykbd3quh
 ```
 
-Với bốn bản import E2/E4, dùng checkout tích hợp đã tạo staging. Thư mục
-mặc định khi chuẩn bị bản này là `results/local/wandb-stage`.
+Với bốn bản import E2/E4 và bốn bản đối chứng, dùng checkout tích hợp đã
+tạo staging. Mỗi staging có thư mục `data` và `cache` riêng.
 
 ```bash
-stage="$PWD/results/local/wandb-stage"
-WANDB_DATA_DIR="$stage/data" WANDB_CACHE_DIR="$stage/cache" \
-  wandb sync --entity "$WANDB_ENTITY" --project hcmus-flpa-clustering "$stage"/wandb/offline-run-*
+for stage in "$PWD/results/local/wandb-stage" "$PWD/results/local/wandb-robustness"; do
+  WANDB_DATA_DIR="$stage/data" WANDB_CACHE_DIR="$stage/cache" \
+    wandb sync --entity "$WANDB_ENTITY" --project hcmus-flpa-clustering "$stage"/wandb/offline-run-* || break
+done
 ```
 
 Nếu bản clone thiếu file offline hoặc artifact staging, xác minh ledger và
@@ -135,6 +153,15 @@ for bundle in results/e1 results/e2 results/e3 results/e4 results/author/e1 resu
   name=${bundle#results/}
   python -m flpa.tracking "$bundle" --historical --mode online --entity "$WANDB_ENTITY" \
     --record "$tracking_dir/${name//\//-}.json" || break
+done
+```
+
+Chạy thêm vòng lặp dưới đây cho các đối chứng nếu staging chưa có.
+
+```bash
+for exp in e1 e2 e3 e4; do
+  python -m flpa.tracking "results/robustness/$exp" --historical --mode online --entity "$WANDB_ENTITY" \
+    --record "$tracking_dir/$exp-robustness.json" || break
 done
 ```
 
@@ -163,4 +190,4 @@ python scripts/report_tables.py
 cp report/build/main.pdf Report.pdf
 ```
 
-TeX Live cần `IEEEtran`, `vntex`, `algpseudocode`, TikZ và BibTeX. Báo cáo nhóm ở root có 10 trang nội dung và một trang tài liệu tham khảo. So sánh E2 theo giá trị số vì CSV lịch sử được sinh trên Windows và có sai khác ở chữ số cuối khi đọc và ghi số thực trên macOS.
+TeX Live cần `IEEEtran`, `vntex`, `algpseudocode`, TikZ và BibTeX. Báo cáo nhóm ở root có 11 trang nội dung và một trang tài liệu tham khảo. So sánh E2 theo giá trị số vì CSV lịch sử được sinh trên Windows và có sai khác ở chữ số cuối khi đọc và ghi số thực trên macOS.

@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "plan": {
+    "experiment_id": "e3_order_control",
+    "experiment_type": "ablation",
+    "profile": "main",
+    "algorithms": [
+      "flpa",
+      "flpa_lifo",
+      "flpa_lifo_aligned"
+    ],
+    "cases": [
+      {
+        "case_id": "sbm-5000-d10-mu0.3",
+        "dataset": "sbm",
+        "n_nodes": 5000,
+        "average_degree": 10,
+        "mixing_mu": 0.3,
+        "n_communities": 100
+      },
+      {
+        "case_id": "sbm-5000-d10-mu0.45",
+        "dataset": "sbm",
+        "n_nodes": 5000,
+        "average_degree": 10,
+        "mixing_mu": 0.45,
+        "n_communities": 100
+      },
+      {
+        "case_id": "sbm-5000-d10-mu0.6",
+        "dataset": "sbm",
+        "n_nodes": 5000,
+        "average_degree": 10,
+        "mixing_mu": 0.6,
+        "n_communities": 100
+      }
+    ],
+    "seed_pairs": [
+      [
+        41001,
+        51001
+      ],
+      [
+        41002,
+        51002
+      ],
+      [
+        41003,
+        51003
+      ],
+      [
+        41004,
+        51004
+      ],
+      [
+        41005,
+        51005
+      ],
+      [
+        41006,
+        51006
+      ],
+      [
+        41007,
+        51007
+      ],
+      [
+        41008,
+        51008
+      ],
+      [
+        41009,
+        51009
+      ],
+      [
+        41010,
+        51010
+      ]
+    ],
+    "timeout_seconds": 30
+  },
+  "environment": {
+    "utc_time": "2026-12-02T14:22:21.942456+00:00",
+    "os": "macOS-14.6.1-arm64-arm-64bit",
+    "arch": "arm64",
+    "logical_cpus": 8,
+    "cpu_model": "Apple M1",
+    "memory_bytes": "8589934592",
+    "thread_environment": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    },
+    "python": "3.12.15",
+    "packages": {
+      "numpy": "2.0.2",
+      "scipy": "1.13.1",
+      "scikit-learn": "1.6.1",
+      "networkx": "3.2.1",
+      "pandas": "2.2.3",
+      "igraph": "0.11.9",
+      "leidenalg": "0.10.2",
+      "matplotlib": "3.9.4",
+      "marimo": "0.13.15",
+      "wandb": "0.19.11"
+    },
+    "source_commit": "d7c4234d7c9a14075bbf18d01ef26554b27f88c1",
+    "source_changes": ""
+  },
+  "counts": {
+    "ok": 90
+  },
+  "sha256": {
+    "figures/ablation.pdf": "eca930d95fcc99efb10df4d9850b769bbf50a67652c69004928f1d1c0f102d52",
+    "figures/ablation.png": "37b54756680463bf9f07db5927970cbe2f0c8c8908244932136834ee76a70800",
+    "paired.csv": "91172ee08354b89d96810d5394f06cfb5f65302789ad4ec1a040a83297e1acc4",
+    "raw.csv": "6aebe18cea979d6199d761c3a1d7550fad601f73b71ffae5bf961c444c0f608e",
+    "summary.csv": "9761154c8fb1bde4999054958999cf1c59c4d5dc0bb4872b741525cce14f7c7d"
+  }
+}

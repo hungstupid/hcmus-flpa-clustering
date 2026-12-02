@@ -1,0 +1,106 @@
+{
+  "plan": {
+    "experiment_id": "e1",
+    "profile": "hub_work",
+    "experiment_type": "runtime",
+    "case": {
+      "case_id": "ba-5000-d10",
+      "dataset": "ba",
+      "n_nodes": 5000,
+      "average_degree": 10,
+      "mixing_mu": null,
+      "n_communities": null
+    },
+    "seed_pairs": [
+      [
+        31001,
+        21001
+      ],
+      [
+        31002,
+        21002
+      ],
+      [
+        31003,
+        21003
+      ],
+      [
+        31004,
+        21004
+      ],
+      [
+        31005,
+        21005
+      ],
+      [
+        31006,
+        21006
+      ],
+      [
+        31007,
+        21007
+      ],
+      [
+        31008,
+        21008
+      ],
+      [
+        31009,
+        21009
+      ],
+      [
+        31010,
+        21010
+      ]
+    ],
+    "rewiring_seeds": [
+      93001,
+      93002,
+      93003,
+      93004,
+      93005,
+      93006,
+      93007,
+      93008,
+      93009,
+      93010
+    ],
+    "swaps_per_edge": 2,
+    "maximum_attempts_per_edge": 20
+  },
+  "environment": {
+    "utc_time": "2026-12-02T14:24:07.432719+00:00",
+    "os": "macOS-14.6.1-arm64-arm-64bit",
+    "arch": "arm64",
+    "logical_cpus": 8,
+    "cpu_model": "Apple M1",
+    "memory_bytes": "8589934592",
+    "thread_environment": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    },
+    "python": "3.12.15",
+    "packages": {
+      "numpy": "2.0.2",
+      "scipy": "1.13.1",
+      "scikit-learn": "1.6.1",
+      "networkx": "3.2.1",
+      "pandas": "2.2.3",
+      "igraph": "0.11.9",
+      "leidenalg": "0.10.2",
+      "matplotlib": "3.9.4",
+      "marimo": "0.13.15",
+      "wandb": "0.19.11"
+    },
+    "source_commit": "6c4d32a22df5a0b5405f191da5773a369265bb1e",
+    "source_changes": ""
+  },
+  "counts": {
+    "ok": 20
+  },
+  "sha256": {
+    "paired.csv": "cf72ca78c5bb1d07c6b064ca239ceaaac58a547e7c2f387b329e2b1987dc66d4",
+    "raw.csv": "da5ad9087a83d6f0e3f2eb2dabdcafca874eddffd85251f3222b02ae41a7a8e6",
+    "summary.csv": "ce37e6c6c869ba41d1087040202bbec1a19cc2229d857922638c009070ba2bb4"
+  }
+}
