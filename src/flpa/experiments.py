@@ -1,7 +1,6 @@
 """Benchmark configurations, execution and paired summaries."""
 
 import json
-import multiprocessing as mp
 import os
 import platform
 import subprocess
@@ -92,6 +91,8 @@ def _leiden_worker(graph, seed, pipe):
 
 
 def _run_leiden_with_timeout(graph, seed, timeout):
+    import multiprocessing as mp
+
     context = mp.get_context("spawn")
     receiver, sender = context.Pipe(duplex=False)
     process = context.Process(target=_leiden_worker, args=(graph, seed, sender))
@@ -123,8 +124,8 @@ def _run_leiden_with_timeout(graph, seed, timeout):
             process.close()
 
 
-def run_trial(graph, truth, algorithm, algorithm_seed, timeout, *, reference=None) -> dict:
-    """Run one algorithm and preserve status even when results cannot be scored."""
+def run_trial(graph, truth, algorithm, algorithm_seed, timeout, *, reference=None, include_labels=False) -> dict:
+    """Run one algorithm and optionally retain membership for further evaluation."""
     try:
         if reference is not None:
             result = run_author_reference(reference, graph, algorithm, algorithm_seed, timeout)
@@ -144,6 +145,8 @@ def run_trial(graph, truth, algorithm, algorithm_seed, timeout, *, reference=Non
                 scores.update(status="invariant_failed", error="final label is not maximal")
                 return scores
         scores.update(evaluate_partition(graph, result.labels, truth))
+        if include_labels:
+            scores["labels"] = result.labels
         return scores
     except Exception as exc:
         backend = "leidenalg+igraph" if algorithm == "leiden" else "python"

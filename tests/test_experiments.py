@@ -117,3 +117,14 @@ def test_verifier_rejects_changed_seed_even_with_updated_checksum(tmp_path):
     write_manifest()
     with pytest.raises(AssertionError, match="algorithm_seed"):
         verify(tmp_path, config=CONFIG)
+
+
+def test_trial_retains_membership_only_when_requested():
+    from flpa import Graph
+    from flpa.experiments import run_trial
+
+    graph = Graph.from_edges([0, 1], [(0, 1)])
+    assert "labels" not in run_trial(graph, None, "flpa", 123, 5)
+    result = run_trial(graph, None, "flpa", 123, 5, include_labels=True)
+    assert result["status"] == "ok"
+    assert len(set(result["labels"])) == 1
