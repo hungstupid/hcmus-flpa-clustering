@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare E1 with digitized Figure 1 and the paired author implementation."""
+"""Compare E1 or E2 with the published figures and track comparable trials."""
 
 import argparse
 from pathlib import Path
@@ -47,11 +47,35 @@ def compare(python_results: Path, author_results: Path, paper_values: Path, outp
     pd.DataFrame(rows).to_csv(output / "e1_author_same_graph.csv", index=False)
 
 
+def compare_e2(results: Path, paper_values: Path, output: Path) -> None:
+    """Join the E2 main sweep to all Figure 4 points and write signed deviations."""
+    keys = ["mixing_mu", "algorithm"]
+    summary = pd.read_csv(results / "summary.csv")
+    expected_size = summary.n_nodes.eq(100_000) & summary.target_average_degree.eq(10)
+    if not (summary.dataset.eq("sbm") & expected_size).all():
+        raise ValueError("Figure 4 comparison requires the main SBM at 100,000 nodes and degree 10")
+    summary = summary[keys + ["n_attempted", "n_ok", "nmi_mean", "nmi_sd"]]
+    comparison = pd.read_csv(paper_values).merge(summary, on=keys, how="outer", indicator=True, validate="one_to_one")
+    if not comparison["_merge"].eq("both").all():
+        raise ValueError("Figure 4 points and benchmark cases differ")
+    comparison = comparison.drop(columns="_merge").sort_values(keys)
+    reference = comparison.paper_nmi_approx
+    comparison["nmi_delta"] = comparison.nmi_mean - reference
+    comparison["relative_deviation_pct"] = 100 * comparison.nmi_delta / reference.where(reference > 0)
+    output.mkdir(parents=True, exist_ok=True)
+    comparison.to_csv(output / "e2_figure4.csv", index=False, lineterminator="\n")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--python", type=Path, default=Path("results/e1"))
     parser.add_argument("--reference", type=Path, default=Path("results/author/e1"))
     parser.add_argument("--paper", type=Path, default=Path("data/figure1_reference.csv"))
     parser.add_argument("--output", type=Path, default=Path("results/comparison"))
+    parser.add_argument("--e2", type=Path, help="compare only this E2 bundle against Figure 4")
+    parser.add_argument("--paper-figure4", type=Path, default=Path("data/figure4_left_reference.csv"))
     args = parser.parse_args()
-    compare(args.python, args.reference, args.paper, args.output)
+    if args.e2 is not None:
+        compare_e2(args.e2, args.paper_figure4, args.output)
+    else:
+        compare(args.python, args.reference, args.paper, args.output)

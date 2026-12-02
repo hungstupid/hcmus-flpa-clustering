@@ -1,4 +1,4 @@
-# Giao thức E1 và E3
+# Giao thức thực nghiệm
 
 ## Mục tiêu và phân vai
 
@@ -21,6 +21,8 @@ Hai đầu của cùng một hoán vị ban đầu trở thành vị trí ưu ti
 - Đồ thị vô hướng, không trọng số, không self-loop. Dùng tuple danh sách láng giềng đối xứng và sắp xếp nội bộ. ID bên ngoài nằm trong `Graph.node_ids`, kể cả đỉnh cô lập. Cạnh lặp hoặc đảo chiều được gộp. Nhãn thật là tuple riêng trong `Dataset.truth`, cùng thứ tự nội bộ và chỉ dùng để chấm.
 - Cùng mỗi case, mọi thuật toán nhận đúng topology được tạo một lần cho mỗi cặp seed, được kiểm qua SHA-256. `mixing_mu_realized` lưu số cạnh nối khác khối chia tổng số cạnh. `n_isolates`, `n_edges` và `average_degree` kiểm tra điều kiện hữu hạn.
 - E1 bắt đầu graph seed từ 31001 và algorithm seed từ 21001. E3 lần lượt từ 41001 và 51001. Tăng riêng mỗi dãy một đơn vị mỗi lần lặp. Pilot có ba cặp đầu. Main có mười cặp. Pilot kiểm tra giao thức, kết quả của nó lưu riêng. Thiết kế một lần chạy mỗi cặp không tách được phương sai theo hai nguồn ngẫu nhiên. Runner xoay thứ tự thuật toán theo chỉ số lặp để giãn ảnh hưởng vị trí.
+- E2 tái hiện Figure 4 trái trên SBM 100.000 đỉnh, 100 khối đều, bậc kỳ vọng 10 và μ từ 0,1 đến 0,8 theo bước 0,1. Mỗi μ có 10 cặp seed, từ graph seed 61001 và algorithm seed 71001. Pilot D11 dùng 10.000 đỉnh, năm mức μ và ba cặp seed. [Giao thức pilot](TV2_D11.md)
+- E4 dùng hợp cạnh email hai chiều, bỏ self-loop, gộp cạnh lặp và giữ toàn bộ 1.005 ID được gán phòng ban, gồm cả isolate. Các ID sắp tăng dần. Loader xác minh hai file nén theo SHA-256 và ghi lại số bản ghi xử lý trong manifest. Topology cố định có mã `graph_seed=0`. Độ lệch chuẩn giữa 10 seed thuật toán 91001–91010 chỉ mô tả biến thiên trên đồ thị này. [Nguồn SNAP](https://snap.stanford.edu/data/email-Eu-core.html)
 
 ## Đo thời gian và điều kiện dừng
 
@@ -28,7 +30,7 @@ Chạy tuần tự trên một máy. `perf_counter` đo wall time của Python t
 
 `update_visits` đếm lượt đỉnh đi qua vòng xử lý, kể cả isolate. `check_visits` là lượt kiểm tra maximality nội bộ của LPA, có dừng sớm khi gặp đỉnh vi phạm. `node_visits` là tổng hai loại. `label_updates` đếm thay đổi nhãn ID. `neighbor_examinations` là tổng số láng giềng đọc trong chấm nhãn và quét để đưa lại vào hàng đợi. `requeues` loại lượt enqueue ban đầu. Với FLPA hoàn thành, `update_visits = n_nodes + requeues`. Các bộ đếm vắng mặt ở Leiden và backend C được lưu NA.
 
-E1 đặt timeout 90 giây. Timeout Python kiểm tra lúc bắt đầu và sau mỗi 256 lượt đỉnh, rồi xác nhận thời gian cuối. Ngưỡng an toàn API `max_visits` trả `visit_limit`. Runner chỉ tính chất lượng khi `status = ok`. Completion rate dùng tất cả lần thử. Các thống kê mô tả dùng những lần `ok` và SD mẫu với mẫu số n−1. SD vắng khi chỉ có một mẫu. Tỷ lệ ghép cặp là `runtime(comp)/runtime(FIFO)` cho mỗi graph và algorithm seed, sau đó lấy trung bình và SD. Tỷ số trung bình trên các cặp hoàn thành được xuất riêng. E3 bổ sung CI Student t 95% cho trung bình tỷ lệ và chênh lệch NMI/ARI/ACC theo cặp. CI giả định các cặp seed độc lập và trung bình mẫu gần chuẩn. Với 10 cặp, nhiều chỉ số và chất lượng rất lệch tại μ = 0,60, dùng CI như mô tả thăm dò.
+E1/E2 đặt timeout 90 giây. E3/E4 đặt timeout 30 giây. Timeout Python kiểm tra lúc bắt đầu và sau mỗi 256 lượt đỉnh, rồi xác nhận thời gian cuối. Ngưỡng an toàn API `max_visits` trả `visit_limit`. Runner chỉ tính chất lượng khi `status = ok`. Completion rate dùng tất cả lần thử. Các thống kê mô tả dùng những lần `ok` và SD mẫu với mẫu số n−1. SD vắng khi chỉ có một mẫu. Tỷ lệ ghép cặp là `runtime(comp)/runtime(FIFO)` cho mỗi graph và algorithm seed, sau đó lấy trung bình và SD. Tỷ số trung bình trên các cặp hoàn thành được xuất riêng. E3 bổ sung CI Student t 95% cho trung bình tỷ lệ và chênh lệch NMI/ARI/ACC theo cặp. CI giả định các cặp seed độc lập và trung bình mẫu gần chuẩn. Với 10 cặp, nhiều chỉ số và chất lượng rất lệch tại μ = 0,60, dùng CI như mô tả thăm dò.
 
 ## Metrics và đối chiếu
 
@@ -37,5 +39,7 @@ NMI sử dụng chuẩn hoá trung bình số học theo lối Danon và cs. ARI
 So sánh E1 theo ba mức. Figure 1 là chuẩn đã công bố. Đọc xấp xỉ các điểm trung bình có thể nhận ra trên panel trùng kích thước, ghi độ chính xác hữu hạn và không suy ra SD từ điểm bị cắt. Chạy thêm nhánh igraph `flpa` do tác giả cung cấp, commit `b89649877e15a2a4d3ca199c9190fe3dc181c643`, trên ba cặp seed đầu ở n = 10.000 và 100.000. Timer bao quanh toàn bộ lời gọi igraph, gồm cả đánh lại chỉ số nhãn trong thư viện. Dùng các biến thể `IGRAPH_LPA_DOMINANCE`, `IGRAPH_LPA_RETENTION`, `IGRAPH_LPA_FAST`. Giữ riêng CSV tham chiếu và kết quả Python. RNG, thứ tự cạnh, compiler, nền phần cứng và cách kiểm tra hội tụ có thể khác. Độ lệch tương đối tính trên trung bình có sẵn theo (Python−tham chiếu)/tham chiếu. Số giây trong E1 là wall time theo từng backend. So sánh lịch xử lý chủ yếu dựa vào cùng backend và số công việc đo được. Paper không đặc tả đầy đủ cửa sổ đo để chuẩn hoá tuyệt đối.
 
 ## Đầu ra
+
+E2 đối chiếu NMI trung bình với 32 điểm đọc từ đường vector của Figure 4 trái. Cột sai lệch tuyệt đối là NMI nhóm trừ NMI paper. Cột phần trăm chia sai lệch này cho NMI paper, để trống khi giá trị tham chiếu làm tròn về 0. E4 dùng NMI, ARI và ACC để đo độ khớp phòng ban, đồng thời đọc modularity và số cụm để mô tả cấu trúc liên lạc. [Tọa độ Figure 4 và nguồn dữ liệu](../data/README.md)
 
 Mỗi bundle chứa `raw.csv`, `summary.csv`, `paired.csv`, hình từ summary và `manifest.json`. Manifest có cấu hình đã mở rộng, commit, trạng thái source, phiên bản phần mềm, nền phần cứng, thời gian UTC và SHA-256 từng kết quả. Raw CSV giữ cả run không hoàn thành. `verify_results.py` kiểm schema, trường nhận dạng từng trial, vòng luân phiên, cặp đồ thị, giới hạn, bộ đếm và thống kê. `--config` đối chiếu manifest với kế hoạch nguồn. `--regenerate-graphs` tái sinh hash và thống kê topology. `--replay` chạy lại trial Python, kiểm trạng thái, chất lượng và bộ đếm với CSV. W&B lấy dữ liệu sau khi đo, log theo bundle với `run_id` cho từng lượt và artifact CSV/hình/manifest.
