@@ -59,6 +59,41 @@ def tv2_tables(root: Path) -> str:
     )
 
 
+def robustness_tables(root: Path) -> str:
+    """Render the controlled LIFO and email sensitivity summaries."""
+    evidence = root / "results/robustness"
+    order = pd.read_csv(evidence / "e3/raw.csv").assign(
+        collapsed=lambda rows: rows.n_predicted_clusters.eq(1)
+    )
+    order = order.groupby(["mixing_mu", "algorithm"], as_index=False).agg(
+        node_visits=("node_visits", "mean"), nmi=("nmi", "mean"), collapsed=("collapsed", "sum"),
+    )
+    labels = {**NAMES, "flpa_lifo_aligned": "LIFO cùng thứ tự"}
+    order_rows = [
+        [number(row.mixing_mu, 2), labels[row.algorithm], number(row.node_visits, 0),
+         number(row.nmi, 3), str(row.collapsed)]
+        for row in order.itertuples()
+    ]
+
+    email = pd.read_csv(evidence / "e4/summary.csv")
+    email = email[email.algorithm.isin(["flpa", "leiden"])]
+    names = {"union": "Hợp hai chiều", "reciprocal": "Cạnh tương hỗ", "matched_union": "Hợp lấy mẫu"}
+    email_rows = [
+        [names[row.representation], labels[row.algorithm], *(
+            number(getattr(row, metric + "_mean"), 3)
+            for metric in ("nmi", "ari", "acc", "active_nmi", "active_ari", "active_acc")
+        )]
+        for row in email.sort_values("representation", ascending=False, kind="stable").itertuples()
+    ]
+    return (
+        table("EthreeOrderTable", "rlrrr",
+              [r"$\mu$", "Lịch", "Lượt đỉnh", "NMI", "Một cụm"], order_rows)
+        + table("EfourSensitivityTable", "llrrrrrr",
+                ["Biểu diễn", "Thuật toán", "NMI", "ARI", "ACC", r"NMI$^*$", r"ARI$^*$", r"ACC$^*$"],
+                email_rows)
+    )
+
+
 def main():
     root = Path(__file__).resolve().parents[1]
     e1 = pd.read_csv(root / "results/e1/summary.csv")
@@ -97,6 +132,7 @@ def main():
     latex += table("PaperTable", "llrrr", ["Họ", "Thuật toán", "Paper (s)", "Python (s)", r"$\Delta$ (\%)"], paper_rows)
     latex += table("AuthorTable", "llrrrr", ["Họ", "Thuật toán", "Cặp", "C (s)", "Python (s)", r"$\Delta$ (\%)"], same_graph_rows)
     latex += tv2_tables(root)
+    latex += robustness_tables(root)
     (root / "report/tables.tex").write_text(latex, encoding="utf-8")
 
 

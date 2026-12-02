@@ -149,3 +149,40 @@ Phân tích clique và star trong bài báo minh hoạ vì sao một lượt x�
 và vòng kiểm tra bổ sung có chi phí khác nhau~\cite{flpa}. Công thức
 phụ thuộc vào các đỉnh thực sự được ghé lại, nên quan sát gần tuyến tính
 trên một họ đồ thị không cho cận tuyến tính cho mọi đồ thị.
+
+\subsection{Ba cấu trúc có thể kiểm tra bằng tay}
+\label{sec:exact-examples}
+
+\paragraph{Clique}
+Trong $K_n$, nếu hai lớp nhãn có kích thước $a\le b$ khác nhãn, một
+đỉnh ở lớp kích thước $a$ thấy $a-1$ phiếu cho nhãn của mình và $b$
+phiếu cho nhãn còn lại. Nó chưa maximal. Vì vậy mọi đầu ra maximal
+trên clique gồm đúng một cụm. Đếm phiếu cho cả $n$ đỉnh đọc đúng
+$n(n-1)=2m$ mục láng giềng cho một lượt. FLPA còn có chi phí quét
+đưa lại láng giềng và LPA còn có lượt xác nhận điều kiện dừng.
+Khi đỉnh đầu tiên bốc nhãn của đúng đỉnh được xét kế tiếp, đỉnh
+thứ hai có thể gặp hoà và đổi sang nhãn thứ ba. Vì vậy số lượt
+vượt qua lượt đầu phụ thuộc vào phá hoà dù phân hoạch maximal
+cuối cùng đã được xác định.
+
+\paragraph{Star}
+Mỗi lá phải có nhãn của tâm, vì tâm là láng giềng duy nhất của lá.
+Nếu tâm được xét đầu tiên, các lá chưa xét sẽ lần lượt sao chép
+nhãn của tâm. Nếu tâm được xét sau ít nhất hai lá, nhãn hiện tại
+đã có ít nhất hai phiếu còn nhãn khác ở các lá chưa xét đều là
+singleton. Trường hợp còn lại là tâm được xét thứ hai rồi đổi nhãn
+trong thế hoà. FLPA chỉ phải đưa lại lá đã xét. Sau khi lá đó đổi
+nhãn, tâm đã mang cùng nhãn nên không bị đưa lại. Do đó hàng đợi
+FIFO ở đây cần nhiều nhất $n+1$ lượt lấy đỉnh. Các nhánh của phân
+tích này giải thích vì sao một lượt xử lý cộng vài lần xét lại có
+thể thay hai lượt quét toàn bộ.
+
+\paragraph{Cycle}
+Trên $C_n$, mỗi đỉnh có hai láng giềng. Nhãn hiện tại maximal khi và
+chỉ khi ít nhất một trong hai láng giềng có cùng nhãn. Một dải nhãn
+liên tiếp dài một đỉnh luôn vi phạm, còn dải từ hai đỉnh trở lên
+có thể ổn định. Chẳng hạn trên $C_6$, các vector nhãn
+$(a,a,b,b,c,c)$ và $(a,a,a,a,a,a)$ đều maximal. Trường hợp này
+giải thích vì sao bảo đảm nhãn cực đại và việc chọn cộng đồng duy
+nhất là hai câu hỏi riêng. Vị trí tie ở biên có thể thay đổi quỹ
+đạo và kết quả dù thứ tự nào cũng dùng cùng quy tắc đếm phiếu.

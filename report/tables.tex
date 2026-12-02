@@ -99,3 +99,32 @@ LPA & $0.044\pm0.035$ & $0.000\pm0.003$ & $0.124\pm0.023$ & $0.008\pm0.025$ \\
 Retention-LPA & $0.033\pm0.000$ & $-0.001\pm0.000$ & $0.116\pm0.000$ & $0.000\pm0.000$ \\
 \bottomrule
 \end{tabular}}
+\newcommand{\EthreeOrderTable}{%
+\begin{tabular}{rlrrr}
+\toprule
+$\mu$ & Lịch & Lượt đỉnh & NMI & Một cụm \\
+\midrule
+$0.30$ & FLPA FIFO & $18293$ & $0.990$ & 0 \\
+$0.30$ & FLPA LIFO & $43296$ & $0.994$ & 0 \\
+$0.30$ & LIFO cùng thứ tự & $43327$ & $0.995$ & 0 \\
+$0.45$ & FLPA FIFO & $26258$ & $0.961$ & 0 \\
+$0.45$ & FLPA LIFO & $111890$ & $0.967$ & 0 \\
+$0.45$ & LIFO cùng thứ tự & $111833$ & $0.968$ & 0 \\
+$0.60$ & FLPA FIFO & $53534$ & $0.073$ & 9 \\
+$0.60$ & FLPA LIFO & $222809$ & $0.000$ & 10 \\
+$0.60$ & LIFO cùng thứ tự & $237139$ & $0.000$ & 10 \\
+\bottomrule
+\end{tabular}}
+\newcommand{\EfourSensitivityTable}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Biểu diễn & Thuật toán & NMI & ARI & ACC & NMI$^*$ & ARI$^*$ & ACC$^*$ \\
+\midrule
+Hợp hai chiều & FLPA FIFO & $0.033$ & $-0.001$ & $0.116$ & $0.000$ & $0.000$ & $0.102$ \\
+Hợp hai chiều & Leiden & $0.586$ & $0.326$ & $0.437$ & $0.637$ & $0.353$ & $0.454$ \\
+Cạnh tương hỗ & FLPA FIFO & $0.330$ & $0.005$ & $0.150$ & $0.084$ & $0.008$ & $0.151$ \\
+Cạnh tương hỗ & Leiden & $0.589$ & $0.263$ & $0.350$ & $0.591$ & $0.316$ & $0.419$ \\
+Hợp lấy mẫu & FLPA FIFO & $0.137$ & $-0.000$ & $0.126$ & $0.003$ & $-0.000$ & $0.104$ \\
+Hợp lấy mẫu & Leiden & $0.576$ & $0.309$ & $0.416$ & $0.604$ & $0.339$ & $0.438$ \\
+\bottomrule
+\end{tabular}}
