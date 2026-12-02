@@ -2,7 +2,7 @@
 
 ## Môi trường
 
-Chọn Python 3.12 để khớp môi trường đo. Bộ tests đã chạy với Python 3.9.25 và 3.12.15. Venv và file W&B sinh ra ở máy cục bộ nằm ngoài Git. Có thể chạy tests, đo số liệu, thực thi notebook và đọc báo cáo hoàn toàn cục bộ.
+Dùng Python 3.12 để khớp môi trường đã nghiệm thu và các phiên bản thư viện cố định. Benchmark lịch sử dùng Python 3.12.15. Venv và file W&B sinh ra ở máy cục bộ nằm ngoài Git. Có thể chạy tests, đo số liệu, thực thi notebook và đọc báo cáo hoàn toàn cục bộ.
 
 ```bash
 git clone --branch feat/tv1-algorithms-benchmarks https://github.com/hungstupid/hcmus-flpa-clustering.git
@@ -23,7 +23,9 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python scripts/run_experiment.py configs/e1_runtime.json --profile smoke --output results/local/e1-smoke
 python scripts/run_experiment.py configs/e3_ablation.json --profile smoke --output results/local/e3-smoke
 python scripts/verify_results.py results/local/e1-smoke results/local/e3-smoke
-python scripts/verify_results.py results/e1 results/e3 results/pilot/e1 results/pilot/e3 results/author/e1
+python scripts/verify_results.py --config configs/e1_runtime.json --regenerate-graphs results/e1 results/author/e1
+python scripts/verify_results.py --config configs/e3_ablation.json --regenerate-graphs --replay results/e3
+python scripts/verify_results.py results/pilot/e1 results/pilot/e3
 ```
 
 Mỗi đường dẫn đầu ra cho runner cần là thư mục mới. Đổi profile sang `pilot` hoặc `main` và đổi đường dẫn đầu ra để tăng kích thước. Benchmark chính E1 có 600 lượt trên ba họ, gồm graph 100.000 đỉnh. E3 có 90 lượt và nhẹ hơn. Hash graph, metrics và bộ đếm cần tái lập trong cùng môi trường. Wall time và SD thay đổi theo máy, nhiệt và tải nền. Cùng thuật toán, dùng một seed cho nhiều graph giữ cặp so sánh giữa họ. Để ước lượng phương sai theo từng nguồn ngẫu nhiên cần thiết kế lồng nhau.
@@ -51,7 +53,7 @@ python scripts/verify_results.py results/local/author-e1
 python scripts/compare_results.py --reference results/local/author-e1 --output results/local/comparison
 ```
 
-Các dòng đối chiếu dùng những topology và seed đầu cùng E1. Wrapper kiểm phiên bản git nhúng trong thư viện. Phương pháp đọc Figure 1 nằm trong [data/README.md](../data/README.md).
+Các dòng đối chiếu dùng những topology và seed đầu cùng E1. Clone nhánh đầy đủ để CMake xác định phiên bản qua lịch sử tag. Wrapper kiểm phiên bản git nhúng trong thư viện. Phương pháp đọc Figure 1 nằm trong [data/README.md](../data/README.md).
 
 ## Notebook marimo và Molab
 
@@ -69,32 +71,59 @@ FLPA_NOTEBOOK_MODE=smoke marimo export html notebooks/01_runtime.py -o /tmp/flpa
 FLPA_NOTEBOOK_MODE=smoke marimo export html notebooks/03_ablation.py -o /tmp/flpa-e3-smoke.html
 ```
 
-Molab có thể xem notebook qua GitHub mirror công khai. Snapshot trong `notebooks/__marimo__/session/` lưu output đã chạy để hiển thị ngay trong preview. Khi cập nhật số liệu, dùng marimo 0.25.2 trong môi trường xuất riêng để chạy `marimo export session` rồi cập nhật snapshot và kiểm link bằng phiên không đăng nhập. Đọc [tài liệu Molab](https://docs.marimo.io/guides/publishing/github/).
+Molab hiển thị code và output từ snapshot trong `notebooks/__marimo__/session/`.
+Để tạo lại snapshot dành cho preview, dùng marimo 0.25.2 trong môi trường
+xuất riêng có các dependency tính toán và chạy `marimo export session --force-overwrite --no-sandbox` với từng file.
+Ở chế độ Server, nếu notebook được mở riêng, ô đầu tải code, config và CSV
+từ một SHA GitHub cố định vào thư mục tạm. Cách mở riêng đã được kiểm tra
+cục bộ với cả `main` lẫn `smoke`. Molab yêu cầu đăng nhập để mở Server.
+WebAssembly trên link hiện tại xung đột phiên bản NumPy của Pyodide với pin benchmark. Kiểm Run All ở Server để nghiệm thu đầy đủ. [Tài liệu Molab](https://docs.marimo.io/guides/molab/)
 
 ## Weights & Biases
 
-Chạy lại bước log từ CSV đã kiểm mà không cần đo lại. Mỗi bundle tạo một W&B run và bảng `trials`, `summary`, `paired`. Dòng `trials` giữ tên, seed, backend, runtime, metrics, trạng thái và fingerprint. `manifest.json` mang cấu hình và SHA source. Artifact chứa CSV và hình. Lưu record `tracking.json` cho ID và chế độ. `url` là `null` khi offline.
+Năm run cũ hiện có trên checkout gốc của TV1. Các file `.wandb` và
+artifact staging đã được kiểm cục bộ. Mỗi run có bảng `trials`, `summary`
+và `paired`. Bảng trial giữ runtime, metrics, trạng thái, seed, backend
+và SHA topology. Artifact giữ manifest, CSV và hình. Giữ nguyên các file
+trong `wandb/data/artifacts/staging/` khi đồng bộ.
+
+Đăng nhập trên máy có run cũ bằng `wandb login` và chọn entity được nhóm
+cấp quyền ghi. Điền entity đã chọn vào `WANDB_ENTITY` trước khi chạy.
 
 ```bash
-mkdir -p wandb/cache wandb/data
-export WANDB_DIR=. WANDB_CACHE_DIR=./wandb/cache WANDB_DATA_DIR=./wandb/data
-python -m flpa.tracking results/e1 --mode offline
-python -m flpa.tracking results/e3 --mode offline
+export WANDB_ENTITY='entity-cua-nhom'
+wandb sync --entity "$WANDB_ENTITY" --project hcmus-flpa-clustering \
+  wandb/offline-run-*-in46iezx wandb/offline-run-*-fyw36tv6 \
+  wandb/offline-run-*-gorc0xer wandb/offline-run-*-0oiin4k8 wandb/offline-run-*-ykbd3quh
 ```
 
-Để công bố, đăng nhập `wandb login` trên máy có các thư mục offline, đặt `WANDB_ENTITY` thành tài khoản hoặc team được phép ghi, rồi sync vào cùng project. Giữ cache/data artifact tại đường dẫn đã dùng khi log. Dùng tuỳ chọn `--id` để giữ ID run nếu đồng bộ từng thư mục. W&B API key chỉ nhập vào CLI.
+Nếu bản clone thiếu file offline hoặc artifact staging, xác minh ledger và
+import dữ liệu lịch sử. `--historical` ghi rõ nguồn đo cũ trong config.
+Lệnh lưu URL được W&B trả về ở thư mục riêng khi online. Dùng một thư mục
+mới mỗi lần tạo bản ghi.
 
 ```bash
-wandb login
-wandb sync --entity "$WANDB_ENTITY" --project hcmus-flpa-clustering wandb/offline-run-*
+tracking_dir=$(mktemp -d)
+for bundle in results/e1 results/e3 results/author/e1 results/pilot/e1 results/pilot/e3; do
+  python scripts/verify_results.py "$bundle" || break
+  name=${bundle#results/}
+  python -m flpa.tracking "$bundle" --historical --mode online --entity "$WANDB_ENTITY" \
+    --record "$tracking_dir/${name//\//-}.json" || break
+done
 ```
 
-Trong project W&B, mở phần Settings và đặt visibility Public. Kiểm tra project và các run bằng một phiên chưa đăng nhập rồi cập nhật bảng README. Có thể tái log online từ CSV bằng `python -m flpa.tracking results/e1 --mode online` nếu máy sync thiếu file offline. [Tài liệu CLI W&B](https://github.com/wandb/wandb)
+Có thể dùng `--mode offline` để kiểm staging mà chưa đăng nhập. Sau khi
+sync hoặc import, đặt visibility Public trong W&B, mở project và run bằng
+phiên chưa đăng nhập, kiểm bảng và artifact, rồi cập nhật README. [Tài liệu W&B Sync](https://docs.wandb.ai/models/ref/cli/wandb-sync)
 
 ## Build báo cáo IEEE
 
 ```bash
-python scripts/compare_results.py
+python scripts/compare_results.py --output results/local/comparison
+python scripts/ablation_intervals.py --output results/local/comparison/e3_paired_ci.csv
+for name in e1_figure1 e1_author_same_graph e3_paired_ci; do
+  cmp "results/comparison/$name.csv" "results/local/comparison/$name.csv"
+done
 python scripts/report_tables.py
 cd report
 latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex

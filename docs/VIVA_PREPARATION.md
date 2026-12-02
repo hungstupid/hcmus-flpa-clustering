@@ -26,7 +26,7 @@
 
 **11. Có thể chứng minh FLPA luôn chạy O(m) không?** Chi phí một lượt xét đỉnh tỷ lệ với bậc. Queue push/pop hằng số, nhưng chính một đỉnh có thể trở lại nhiều lần. Tổng cần cộng bậc của từng đỉnh được lấy ra, cộng bậc ở những lần quét để enqueue. LPA cũng phụ thuộc số sweep. Gần tuyến tính quan sát trên một tập đồ thị là phát hiện thực nghiệm.
 
-**12. Vì sao retention có bảo đảm hữu hạn đơn giản hơn?** Xét số cạnh đồng nhãn. Mỗi lần retention đổi nhãn, số này tăng ít nhất 1 và tối đa bằng m. Trong LPA và FLPA, đổi trong thế hoà có thể giữ nguyên số cạnh đồng nhãn. Bảo đảm maximality của FLPA là phát biểu về trạng thái khi queue cạn.
+**12. Vì sao retention có bảo đảm hữu hạn đơn giản hơn?** Xét số cạnh đồng nhãn. Mỗi lần retention đổi nhãn, số này tăng ít nhất 1 và tối đa bằng m. Trong LPA và FLPA, đổi trong thế hoà có thể giữ nguyên số cạnh đồng nhãn. Bảo đảm maximality của FLPA là phát biểu về trạng thái khi queue cạn. Nó xác nhận ổn định khi đổi một nhãn. Tối đa hoá toàn cục số cạnh đồng nhãn có thể đạt bằng một nhãn duy nhất và không đo độ khôi phục.
 
 **13. `node_visits`, `label_updates` và `requeues` khác gì?** `node_visits` đếm xử lý đỉnh và kiểm tra dừng nội bộ. `label_updates` đếm đổi ID nhãn thực tế. `requeues` đếm đỉnh thêm lại sau khởi tạo. Một đỉnh có thể được xét mà giữ nhãn. Với FLPA hoàn thành, số lượt lấy đỉnh bằng số đỉnh ban đầu cộng số requeue.
 
@@ -38,9 +38,9 @@
 
 **16. Vì sao Q cao có thể đi cùng NMI hoặc ACC thấp?** Q so sánh tỷ lệ cạnh nội cụm với kỳ vọng từ bậc. NMI và ACC so với nhãn gốc. Một cách gộp nhiều phòng ban hợp tác thường xuyên có thể thoả tiêu chí topology và vẫn lệch khỏi nhãn tổ chức. Leiden được chọn vì bài báo gốc dùng Leiden tối ưu modularity, và backend hiện tại ghi rõ độ phân giải 1.
 
-**17. Figure 1 và Figure 4 khác câu hỏi nào?** Figure 1 hỏi thời gian theo cỡ hoặc mức trộn. Figure 4 trái hỏi phục hồi khối theo μ trên 100.000 đỉnh, dùng NMI. E1 lấy ba panel tăng kích thước và E2 dành cho Figure 4 trái. E3 thay hàng đợi trên 5.000 đỉnh, cung cấp bằng chứng theo mục tiêu ablation và ở quy mô riêng.
+**17. Figure 1 và Figure 4 khác câu hỏi nào?** Figure 1 hỏi thời gian theo cỡ hoặc mức trộn. Figure 4 trái hỏi phục hồi khối theo μ trên 100.000 đỉnh, dùng NMI. E1 tái hiện một phần Figure 1: ER, BA và SBM ở μ = 0,60, với ba kích thước trùng. E2 dành cho Figure 4 trái. E3 thay hàng đợi trên 5.000 đỉnh, cung cấp bằng chứng theo mục tiêu ablation và ở quy mô riêng.
 
-**18. Diễn giải E3 như thế nào để tránh kết luận quá mức?** Ở μ = 0,30 và 0,45, LIFO tốn thêm thời gian và tăng nhẹ chất lượng so với FIFO. Ở μ = 0,60, LIFO quy về một cụm cả 10 lượt và vẫn maximal. Lịch ưu tiên đỉnh vừa được đưa lại là cơ chế có thể làm nhãn lan nhanh trong một vùng. Để xác nhận cơ chế cần lưu trace hoặc thiết kế thêm đối chứng, vì hiện tại chỉ có phép đo kết quả và tổng công việc.
+**18. Diễn giải E3 như thế nào để tránh kết luận quá mức?** Ở μ = 0,30 và 0,45, LIFO tốn thêm thời gian và tăng nhẹ chất lượng so với FIFO. Ở μ = 0,60, LIFO trả một cụm 10/10, FIFO và enqueue-all đều 9/10. Tất cả đều maximal. Lịch ưu tiên đỉnh vừa được đưa lại là cơ chế có thể làm nhãn lan nhanh trong một vùng. Để xác nhận cơ chế cần lưu trace hoặc thiết kế thêm đối chứng, vì hiện tại chỉ có phép đo kết quả và tổng công việc.
 
 **19. Enqueue-all trả lời được câu hỏi gì?** Thay riêng quy tắc đưa lại nhưng giữ FIFO, để kiểm tra tác động của chọn lọc láng giềng. Trên ba mức μ đã chạy, mọi láng giềng làm tăng số lượt, nhất là ở μ = 0,60. Nhiều lượt đánh giá lại còn đổi quỹ đạo phá hoà, nên cùng bất biến cuối có thể dẫn đến chất lượng khác.
 
@@ -48,7 +48,7 @@
 
 **21. Lý do chính cho sai lệch với Figure 1 là gì?** Số graph, đồ thị thực tế, phiên bản code, thứ tự kề, RNG, phần cứng và chi phí bộ đếm có thể khác. Figure 1 có 2.000 lần lặp theo mô tả và các giá trị đọc từ hình có sai số đọc. Đối chiếu cùng đồ thị với nhánh C giữ topology chung để thu hẹp một nguồn sai khác. Cùng giá trị seed ở hai backend vẫn có thể cho hai chuỗi RNG khác nhau.
 
-**22. Tại sao 10 lượt và SD?** Mười cặp đủ ghi nhận mức biến thiên ban đầu và phù hợp ngân sách thời gian máy này. SD mẫu mô tả mức phân tán giữa lượt, không phải khoảng tin cậy. Cần nhiều cặp hoặc thiết kế nhiều seed thuật toán lồng trong graph seed để phân tích nguồn biến động.
+**22. Tại sao 10 lượt và SD?** Mười cặp đủ ghi nhận mức biến thiên ban đầu và phù hợp ngân sách thời gian máy này. SD mẫu mô tả mức phân tán giữa lượt, không phải khoảng tin cậy. CI Student t ghép cặp 95% của tỷ lệ LIFO/FIFO tại μ = 0,60 là 4,17–5,47. CI của ΔNMI chứa 0 và bị ảnh hưởng bởi ít ngoại lệ. Cần nhiều cặp hoặc thiết kế nhiều seed thuật toán lồng trong graph seed để phân tích nguồn biến động.
 
 **23. Bằng chứng tái lập gồm những gì?** Cấu hình JSON mở rộng trong manifest, phiên bản phần mềm và commit, SHA-256 đồ thị, raw có mọi trạng thái dừng, bảng tính lại được, notebook smoke thực thi thật và danh sách kiểm tra từ clean clone. Gọi `verify_results.py` để kiểm schema, thông tin ghép cặp và hash file. Khi chạy lại trên máy khác, số liệu xác định như cấu trúc và các bộ đếm có thể đối chiếu trước thời gian đo.
 
