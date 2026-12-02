@@ -89,7 +89,7 @@ def _(load_plan, mo, mode, pd, root):
     mo.vstack([
         mo.md(f"## Cấu hình\n\n**{len(plan['cases'])}** case, **{len(plan['seed_pairs'])}** cặp seed/case, "
               f"**{plan['timeout_seconds']} giây/lượt**. So sánh kết quả theo đúng từng cặp seed."),
-        mo.ui.table(pd.DataFrame(plan["cases"]), selection=None),
+        mo.ui.table(pd.DataFrame(plan["cases"]), selection=None, show_column_summaries=False),
     ])
     return (plan,)
 
@@ -113,7 +113,7 @@ def _(ablation_figure, mo, raw, summary):
         mo.md(f"## Công việc, chất lượng và hội tụ\n\n**{(raw.status == 'ok').sum()}/{len(raw)}** lượt hoàn thành. "
               "Mỗi nhãn cuối của đỉnh có láng giềng được kiểm tra lại ngoài timer."),
         ablation_figure(summary),
-        mo.ui.table(summary[columns].round(4), page_size=9, selection=None),
+        mo.ui.table(summary[columns].round(4), page_size=9, selection=None, show_column_summaries=False),
     ])
     return
 
@@ -125,7 +125,7 @@ def _(mo, pairs):
               "Delta dương ở `node_visits` nghĩa là biến thể xử lý nhiều đỉnh hơn."),
         mo.ui.table(pairs[["mixing_mu", "algorithm", "n_paired_ok", "speedup_mean", "speedup_sd",
                            "node_visits_delta_mean", "nmi_delta_mean", "ari_delta_mean"]].round(4),
-                    page_size=6, selection=None),
+                    page_size=6, selection=None, show_column_summaries=False),
     ])
     return
 
@@ -140,7 +140,7 @@ def _(mo, pd, plan, root):
                   "10 cặp và không hiệu chỉnh đa so sánh. Ở μ = 0,60, phần lớn lượt "
                   "trả một cụm nên khoảng cho chất lượng chỉ mang tính thăm dò."),
             mo.ui.table(ci[["mixing_mu", "algorithm", "measure", "mean", "ci95_low", "ci95_high"]].round(4),
-                        page_size=8, selection=None),
+                        page_size=8, selection=None, show_column_summaries=False),
         ])
     view
     return

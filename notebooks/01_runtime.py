@@ -90,7 +90,7 @@ def _(load_plan, mo, mode, pd, root):
     mo.vstack([
         mo.md(f"## Cấu hình\n\n**{len(plan['cases'])}** case, **{len(plan['seed_pairs'])}** cặp seed/case. "
               f"Giới hạn **{plan['timeout_seconds']} giây/lượt**. Thời gian tạo đồ thị và chấm điểm được đo ngoài timer thuật toán."),
-        mo.ui.table(pd.DataFrame(plan["cases"]), page_size=5, selection=None),
+        mo.ui.table(pd.DataFrame(plan["cases"]), page_size=5, selection=None, show_column_summaries=False),
     ])
     return (plan,)
 
@@ -114,7 +114,7 @@ def _(mo, raw, summary):
     mo.vstack([
         mo.md(f"## Kết quả đã đo\n\n**{(raw.status == 'ok').sum()}/{len(raw)}** lượt hoàn thành. "
               "Khoảng biến thiên trong hình là ± một SD mẫu. Ô trống thể hiện chỉ số chưa áp dụng hoặc thiếu mẫu."),
-        mo.ui.table(summary[columns].round(5), page_size=12, selection=None),
+        mo.ui.table(summary[columns].round(5), page_size=12, selection=None, show_column_summaries=False),
     ])
     return
 
@@ -131,7 +131,7 @@ def _(mo, ratios):
         mo.md("## Tỷ lệ ghép cặp\n\nMỗi tỷ lệ chia thời gian của phương pháp so sánh cho FLPA FIFO "
               "trên cùng đồ thị và seed. Giá trị lớn hơn 1 nghiêng về FIFO."),
         mo.ui.table(ratios[["dataset", "n_nodes", "algorithm", "n_paired_ok", "speedup_mean", "speedup_sd",
-                            "ratio_of_paired_means"]].round(4), page_size=9, selection=None),
+                            "ratio_of_paired_means"]].round(4), page_size=9, selection=None, show_column_summaries=False),
     ])
     return
 
@@ -147,10 +147,10 @@ def _(mo, pd, plan, root):
         view = mo.vstack([
             mo.md("## Đối chiếu với Figure 1 và mã C gốc\n\nĐiểm paper được đọc từ hình và làm tròn 0,05 giây. "
                   "Đối chiếu C ghép đúng cạnh và seed số. Mỗi backend có RNG riêng."),
-            mo.ui.table(paper.round(4), page_size=6, selection=None),
+            mo.ui.table(paper.round(4), page_size=6, selection=None, show_column_summaries=False),
             mo.ui.table(same_graph[["dataset", "n_nodes", "algorithm", "n_paired_ok", "runtime_seconds_author_mean",
                                     "runtime_seconds_python_mean", "runtime_relative_deviation_pct"]].round(4),
-                        page_size=6, selection=None),
+                        page_size=6, selection=None, show_column_summaries=False),
         ])
     else:
         view = mo.md("Chọn `main` để xem bảng đối chiếu Figure 1 và mã C gốc trên các cấu hình lớn.")
