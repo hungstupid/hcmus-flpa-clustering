@@ -43,7 +43,9 @@ def evaluate_partition(graph: Graph, labels: Sequence[int], truth=None) -> dict:
         "ari": None,
         "acc": None,
     }
-    if truth is not None and len(truth):
+    if truth is not None and len(truth) != graph.n_nodes:
+        raise ValueError("expected one ground-truth label per vertex")
+    if truth is not None and graph.n_nodes:
         scores.update(
             nmi=float(normalized_mutual_info_score(truth, labels, average_method="arithmetic")),
             ari=float(adjusted_rand_score(truth, labels)),

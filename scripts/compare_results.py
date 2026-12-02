@@ -13,7 +13,9 @@ def compare(python_results: Path, author_results: Path, paper_values: Path, outp
     python_summary = pd.read_csv(python_results / "summary.csv")
     keys = ["dataset", "n_nodes", "algorithm"]
     aggregate = python_summary[keys + ["n_ok", "runtime_seconds_mean", "runtime_seconds_sd"]]
-    digitized = pd.read_csv(paper_values).merge(aggregate, on=keys, validate="one_to_one")
+    digitized = pd.read_csv(paper_values).merge(aggregate, on=keys, how="left", validate="one_to_one")
+    if not (digitized.mean_seconds_approx.gt(0) & digitized.n_ok.gt(0)).all():
+        raise ValueError("each digitized point needs a positive reference and completed Python trials")
     digitized["relative_deviation_pct"] = 100 * (
         digitized.runtime_seconds_mean / digitized.mean_seconds_approx - 1
     )

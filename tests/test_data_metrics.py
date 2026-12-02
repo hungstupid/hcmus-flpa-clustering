@@ -81,3 +81,13 @@ def test_rectangular_hungarian_and_modularity():
     assert modularity(graph, [0, 0, 1, 1]) == pytest.approx(0.5)
     assert modularity(graph, [0, 0, 0, 0]) == pytest.approx(0)
     assert modularity(Graph.from_edges(range(2), []), [0, 1]) is None
+
+
+def test_ground_truth_alignment_including_empty_partitions():
+    graph = Graph.from_networkx(nx.path_graph(2))
+    for truth in ([], [0], [0, 0, 1]):
+        with pytest.raises(ValueError, match="one ground-truth label"):
+            evaluate_partition(graph, [0, 0], truth)
+    assert evaluate_partition(Graph.from_edges([], []), [], []) == {
+        "n_predicted_clusters": 0, "modularity": None, "nmi": None, "ari": None, "acc": None,
+    }

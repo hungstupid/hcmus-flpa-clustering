@@ -63,3 +63,31 @@ def test_native_leiden_timeout_is_reported():
     row = run_trial(graph, None, "leiden", 42, 1e-12)
     assert row["status"] == "timeout"
     assert "n_predicted_clusters" not in row
+
+
+def test_verifier_rejects_changed_seed_even_with_updated_checksum(tmp_path):
+    import hashlib
+    import json
+
+    from scripts.verify_results import verify
+
+    plan = load_plan(CONFIG, "smoke")
+    raw = pd.DataFrame(iter_runs(plan))
+    raw.to_csv(tmp_path / "raw.csv", index=False)
+    summarize(raw).to_csv(tmp_path / "summary.csv", index=False)
+    paired_summary(raw).to_csv(tmp_path / "paired.csv", index=False)
+
+    def write_manifest():
+        checksums = {name: hashlib.sha256((tmp_path / name).read_bytes()).hexdigest()
+                     for name in ("raw.csv", "summary.csv", "paired.csv")}
+        (tmp_path / "manifest.json").write_text(json.dumps({
+            "plan": plan, "sha256": checksums, "counts": {"ok": 3},
+        }))
+
+    write_manifest()
+    assert verify(tmp_path, config=CONFIG) == {"ok": 3}
+    raw.loc[0, "algorithm_seed"] += 10
+    raw.to_csv(tmp_path / "raw.csv", index=False)
+    write_manifest()
+    with pytest.raises(AssertionError, match="algorithm_seed"):
+        verify(tmp_path, config=CONFIG)
