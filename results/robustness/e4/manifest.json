@@ -1,0 +1,128 @@
+{
+  "plan": {
+    "experiment_id": "e4",
+    "profile": "representation",
+    "experiment_type": "email_quality",
+    "variants": [
+      "union",
+      "reciprocal",
+      "matched_union"
+    ],
+    "matched_edges": 8865,
+    "common_active": "vertices with nonzero degree in reciprocal and matched_union",
+    "sampling_seeds": [
+      92001,
+      92002,
+      92003,
+      92004,
+      92005,
+      92006,
+      92007,
+      92008,
+      92009,
+      92010
+    ],
+    "seed_pairs": [
+      [
+        0,
+        91001
+      ],
+      [
+        0,
+        91002
+      ],
+      [
+        0,
+        91003
+      ],
+      [
+        0,
+        91004
+      ],
+      [
+        0,
+        91005
+      ],
+      [
+        0,
+        91006
+      ],
+      [
+        0,
+        91007
+      ],
+      [
+        0,
+        91008
+      ],
+      [
+        0,
+        91009
+      ],
+      [
+        0,
+        91010
+      ]
+    ],
+    "algorithms": [
+      "lpa",
+      "retention_lpa",
+      "flpa",
+      "leiden"
+    ],
+    "timeout_seconds": 30
+  },
+  "dataset_audit": {
+    "source": "https://snap.stanford.edu/data/email-Eu-core.html",
+    "source_sha256": {
+      "email-Eu-core.txt.gz": "4b47acdb80197b085fe63c819c357ae488131ee904ed93d1b219a68b0f9e245f",
+      "email-Eu-core-department-labels.txt.gz": "e5abe5b4581a480032a63adcf2576c161785f45692642c6ebb0b1276f0f33669"
+    },
+    "directed_contact_rows": 25571,
+    "self_loop_rows_removed": 642,
+    "contact_rows_merged": 8865,
+    "n_nodes": 1005,
+    "n_edges": 16064,
+    "n_isolates": 19,
+    "n_communities_true": 42,
+    "average_degree": 31.9681592039801,
+    "mixing_mu_realized": 0.6642803784860558,
+    "graph_sha256": "e259bfe81c74c4701039f90dadc6511b5583e5c5eda4508fdc194f8bab7c2b04"
+  },
+  "environment": {
+    "utc_time": "2026-12-02T14:26:14.509055+00:00",
+    "os": "macOS-14.6.1-arm64-arm-64bit",
+    "arch": "arm64",
+    "logical_cpus": 8,
+    "cpu_model": "Apple M1",
+    "memory_bytes": "8589934592",
+    "thread_environment": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    },
+    "python": "3.12.15",
+    "packages": {
+      "numpy": "2.0.2",
+      "scipy": "1.13.1",
+      "scikit-learn": "1.6.1",
+      "networkx": "3.2.1",
+      "pandas": "2.2.3",
+      "igraph": "0.11.9",
+      "leidenalg": "0.10.2",
+      "matplotlib": "3.9.4",
+      "marimo": "0.13.15",
+      "wandb": "0.19.11"
+    },
+    "source_commit": "915c71471d947b166bcc457a580e7029e70279ba",
+    "source_changes": ""
+  },
+  "counts": {
+    "ok": 120
+  },
+  "sha256": {
+    "composition.csv": "501476189ddce798651394b5db722e1f5da80f1affef333bfb469b204a94b9f7",
+    "paired.csv": "1fdf43e8b8395f13a4aaa4ebc9ec6e5ab9e79dfe129d318c5890bac88b3a1168",
+    "raw.csv": "e52fc0c37b64d08d6e750b1e79c4bd5e5e49543020e1b3c7b796331feb717546",
+    "summary.csv": "98f3d48c2027fdcd2454be775122fb5f46977efcb4f84d80a81373de830ae298"
+  }
+}
