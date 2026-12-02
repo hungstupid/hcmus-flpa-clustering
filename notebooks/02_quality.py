@@ -2,7 +2,7 @@
 # requires-python = ">=3.9,<3.13"
 # dependencies = [
 #   "marimo==0.13.15", "numpy==2.0.2", "scipy==1.13.1", "scikit-learn==1.6.1",
-#   "networkx==3.2.1", "pandas==2.2.3", "matplotlib==3.9.4", "igraph==0.11.9", "leidenalg==0.10.2",
+#   "networkx==3.2.1", "pandas==2.2.3", "matplotlib==3.9.4", "igraph==0.11.9", "leidenalg==0.10.2", "certifi==2026.11.20",
 # ]
 # ///
 
@@ -21,17 +21,52 @@ def _():
     import marimo as mo
     import pandas as pd
 
-    root = Path(__file__).resolve().parents[1]
+    # A notebook opened on its own needs the same code and data as the checkout.
+    root = Path(__file__).resolve().parent.parent
+    workspace = None
+    if not (root / "src/flpa/experiments.py").is_file():
+        import ssl
+        from io import BytesIO
+        from tempfile import TemporaryDirectory
+        from urllib.request import urlopen
+        from zipfile import ZipFile
+
+        import certifi
+
+        revision = "75ccff754f9caaaf48818f21a8bf15d24b50d1a4"
+        url = f"https://codeload.github.com/hungstupid/hcmus-flpa-clustering/zip/{revision}"
+        prefix = f"hcmus-flpa-clustering-{revision}/"
+        workspace = TemporaryDirectory(prefix="flpa-e2-")
+        root = Path(workspace.name)
+        wanted = {
+            "configs/e2_quality.json",
+            "results/e2/manifest.json",
+            "results/e2/raw.csv",
+            "results/pilot/e2/manifest.json",
+            "results/pilot/e2/raw.csv",
+            "results/comparison/e2_figure4.csv",
+        }
+        tls = ssl.create_default_context(cafile=certifi.where())
+        with urlopen(url, timeout=30, context=tls) as response, ZipFile(BytesIO(response.read())) as archive:
+            for entry in archive.namelist():
+                if not entry.startswith(prefix):
+                    continue
+                relative = Path(entry[len(prefix):])
+                if relative.as_posix() in wanted or (relative.parent == Path("src/flpa") and relative.suffix == ".py"):
+                    output = root / relative
+                    output.parent.mkdir(parents=True, exist_ok=True)
+                    output.write_bytes(archive.read(entry))
     sys.path.insert(0, str(root / "src"))
     from flpa.experiments import iter_runs, load_plan, paired_summary, summarize
     from flpa.plotting import quality_figure
 
-    return iter_runs, load_plan, mo, os, paired_summary, pd, quality_figure, root, summarize
+    return iter_runs, load_plan, mo, os, paired_summary, pd, quality_figure, root, summarize, workspace
 
 
 @app.cell
-def _(mo, os, root):
-    bundles = {"main": root / "results" / "e2", "pilot": root / "results" / "pilot" / "e2"}
+def _(mo, os, root, workspace):
+    data_root = type(root)(workspace.name) if workspace else root
+    bundles = {"main": data_root / "results" / "e2", "pilot": data_root / "results" / "pilot" / "e2"}
     choices = [profile for profile, directory in bundles.items() if (directory / "manifest.json").is_file()]
     choices.append("smoke")
     mode = mo.ui.dropdown(choices, value=os.environ.get("FLPA_NOTEBOOK_MODE", choices[0]), label="Chế độ")
@@ -97,9 +132,10 @@ def _(mo, paired_summary, raw):
 @app.cell
 def _(mo, pd, plan, root):
     comparison_path = root / "results" / "comparison" / "e2_figure4.csv"
+    view = None
     if plan["profile"] == "main" and comparison_path.is_file():
         comparison = pd.read_csv(comparison_path)
-        mo.vstack([
+        view = mo.vstack([
             mo.md("""
             ## Đối chiếu Figure 4 trái
 
@@ -109,6 +145,7 @@ def _(mo, pd, plan, root):
             """),
             mo.ui.table(comparison.round(4), page_size=12, selection=None, show_column_summaries=False),
         ])
+    view
     return
 
 

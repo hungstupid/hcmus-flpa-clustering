@@ -55,6 +55,8 @@ def verify(directory: Path, *, config=None, regenerate_graphs=False, replay=Fals
                     "mixing_mu": case["mixing_mu"], "timeout_seconds": plan["timeout_seconds"],
                 })
     identity = pd.DataFrame(expected).set_index("run_id").sort_index()
+    optional_numbers = ["n_communities_true", "target_average_degree", "mixing_mu"]
+    identity[optional_numbers] = identity[optional_numbers].astype(float)
     require(raw.run_id.is_unique, "duplicate trial IDs")
     pd.testing.assert_frame_equal(
         raw.set_index("run_id").sort_index()[identity.columns], identity, check_dtype=False,
