@@ -9,7 +9,7 @@ Nghiệm thu lần tích hợp đầu kiểm tra nhánh của Trần Thiên Phú
 | E2 | **80 topology tái sinh khớp SHA-256**. Cả **32 NMI tham chiếu** khớp khi đọc lại toạ độ đường vector của Figure 4. CSV đối chiếu tái tạo khớp số học ở dung sai tuyệt đối `1e-14`. Ba ô SD chỉ khác ở chữ số cuối giữa lần ghi Windows và macOS. |
 | E4 | Tải lại hai gzip từ SNAP, xác minh SHA-256 nguồn và audit tiền xử lý. Chạy lại **40/40** lượt và so khớp toàn bộ trường xác định. |
 | Smoke | E1 **12/12**, E2 **8/8**, E3 **3/3** và E4 **4/4** qua verifier. |
-| Notebook | Cả bốn notebook chạy đến cuối với `main` và `smoke`. E2/E4 có thêm cơ chế tải repo theo SHA khi mở file riêng và đã kiểm tra cả hai chế độ trên file đứng riêng. Bảng Figure 4 được render trong notebook E2. Bốn notebook hiển thị thêm các bảng đối chứng. |
+| Notebook | Đã chạy cả bốn notebook dưới dạng file đứng riêng với `main` và `smoke` trên CPython. Mỗi file xác minh SHA-256 của bundle code và dữ liệu. Bảng Figure 4 được render trong notebook E2. Bốn notebook hiển thị thêm các bảng đối chứng. |
 | PDF | [Report.pdf](../Report.pdf) ở root có **11 trang nội dung**, một trang tài liệu tham khảo gồm 12 mục. Bảng tái sinh khớp `report/tables.tex`. Đã build LaTeX và kiểm bố cục, caption và tham chiếu. |
 | Molab | Kiểm chế độ WebAssembly trong phiên ẩn danh. E1–E4 tải bundle đã xác minh SHA-256 và tái tổng hợp CSV thành công. Smoke chạy thật trên CPython. |
 | W&B | Năm run TV1 và bốn run E2/E4 có bảng trial, summary, paired, manifest và hình ở chế độ offline. Bốn run E2/E4 dựng lại từ CSV đã xác minh ở `results/local/wandb-stage` trong checkout tích hợp. Bốn bundle đối chứng có staging ở `results/local/wandb-robustness`. Cả 13 run sẵn sàng đồng bộ. `wandb login --verify` trả `api_key not configured` và trang cấp khóa yêu cầu đăng nhập. Công bố còn chờ xác thực và entity. |
@@ -21,10 +21,10 @@ Xem [ma trận rubric](RUBRIC_MATRIX.md) và [biên bản Track B trước tích
 
 | Điểm cần củng cố | Bằng chứng mới |
 |---|---|
-| A1/A2 | Ví dụ ứng dụng dùng thành phần cụm E4. Phân tích maximality trên clique, star và cycle, với cận n+1 lượt lấy đỉnh của FLPA FIFO trên star. |
+| A1/A2 | Ví dụ ứng dụng dùng thành phần cụm E4. Phân tích maximality trên clique, star và cycle. Kiểm thêm cận n+1 lượt lấy đỉnh của FLPA FIFO trên 500 lượt chạy star. |
 | A3 | 20 phép đo chi phí đếm phiếu trên BA và BA đổi cạnh giữ bậc. Tái chạy khớp raw từng byte. |
-| B1 | 40 lượt E2 mới tại μ = 0,40, ghép Python/C trên cùng 10 topology và hai seed thêm mỗi topology. Báo riêng kết quả cũ và kết quả kiểm độ nhạy. |
+| B1 | 40 lượt E2 mới tại μ = 0,40, ghép Python/C trên cùng 10 topology và hai seed thêm mỗi topology. Build lại C đúng commit và chạy lại, khớp cả 40 lượt ở các trường ngoài wall time. |
 | B2 | 90 lượt E3 giữ nguyên các topology và kiểm soát thứ tự tương đối của đỉnh chờ ban đầu. Tái sinh 30 đồ thị và replay khớp toàn bộ 90 lượt. |
-| B3 | 120 lượt E4, đối chứng số cạnh và chấm trên tập đỉnh có cạnh chung. So khớp kết quả hợp hai chiều với toàn bộ 40 lượt E4 cũ. Thành phần cụm đọc ở seed định trước 91001. |
+| B3 | 120 lượt E4, đối chứng số cạnh và chấm trên tập đỉnh có cạnh chung. Chạy lại cả 120 lượt, khớp các trường ngoài wall time. Kết quả hợp hai chiều đã đối chiếu với toàn bộ 40 lượt E4 cũ. Thành phần cụm đọc ở seed định trước 91001. |
 
 [Phương pháp và kết quả đối chứng](../report/sections/robustness.tex) · [Dữ liệu bổ sung](../results/robustness/)
