@@ -55,9 +55,9 @@ Notebook chế độ `main` tái tổng hợp từ CSV. Chế độ `smoke` ch�
 | Experiment | Notebook | Molab công khai | W&B URL |
 |---|---|---|---|
 | E1 | [01_runtime.py](notebooks/01_runtime.py) | [Preview E1 với kết quả](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/5da52fb1cd1221963384488a1f81fa83dca5a65a/notebooks/01_runtime.py) | BLOCKED · [record offline](results/e1/tracking.json) |
-| E2 | [02_quality.py](notebooks/02_quality.py) | Snapshot đã chạy cục bộ | [Record offline](results/e2/tracking.json) |
+| E2 | [02_quality.py](notebooks/02_quality.py) | [Preview E2](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/f51c2bc13b386304ae9d5b842ee2310b8fa5e94a/notebooks/02_quality.py) | [Record offline](results/e2/tracking.json) |
 | E3 | [03_ablation.py](notebooks/03_ablation.py) | [Preview E3 với kết quả](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/5da52fb1cd1221963384488a1f81fa83dca5a65a/notebooks/03_ablation.py) | BLOCKED · [record offline](results/e3/tracking.json) |
-| E4 | [04_email_eu_core.py](notebooks/04_email_eu_core.py) | Snapshot đã chạy cục bộ | [Record offline](results/e4/tracking.json) |
+| E4 | [04_email_eu_core.py](notebooks/04_email_eu_core.py) | [Preview E4](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/f51c2bc13b386304ae9d5b842ee2310b8fa5e94a/notebooks/04_email_eu_core.py) | [Record offline](results/e4/tracking.json) |
 
 Project W&B dự kiến `hcmus-flpa-clustering`. Link project public chờ thông tin entity và xác thực W&B.
 
