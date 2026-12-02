@@ -1,0 +1,40 @@
+\subsection{Độ tin cậy và phạm vi kết luận}
+\label{sec:validity}
+
+\paragraph{Thời gian đo và lượng công việc}
+Trong E1, FLPA trên SBM 100.000 đỉnh giảm số lượt xử lý trung bình từ
+4,32 xuống 3,28 triệu, song số mục láng giềng đã xét tăng từ 43,19 lên
+44,95 triệu. Số lượt đỉnh và chi phí mỗi lượt thay đổi theo lịch. So sánh
+các bộ đếm trên cùng backend giúp phân tích vì sao thời gian và số lượt
+đỉnh có thể thay đổi khác nhau. E1/E3 và E2/E4 được đo trên hai máy. Vì
+thế, kết luận hiệu năng dựa trên các cặp trong cùng thực nghiệm. Các số
+liệu Figure~1 và phép đối chiếu C cung cấp mốc riêng cho từng backend và
+phần cứng.
+
+\paragraph{Ảnh hưởng của cách lấy mẫu}
+Ở E2, vùng $\mu=0.4$ có cả lượt phục hồi cấu trúc lẫn lượt gộp phần
+lớn đồ thị. Một trung bình NMI mất thông tin về tần suất hai kiểu kết
+quả. E3 cũng có phân phối lệch ở $\mu=0.60$, nơi kết quả một cụm chiếm
+ưu thế. Chúng tôi đọc số cụm và độ phân tán cùng trung bình để phân biệt
+những trường hợp này. Vì mỗi đồ thị tổng hợp dùng một seed thuật toán
+trên mỗi phương pháp, mẫu chưa cho phép phân rã biến thiên do topology
+và do phá hoà. Một thiết kế lồng nhiều seed thuật toán trên từng đồ thị
+sẽ kiểm tra độ nhạy theo hai nguồn đó.
+
+\paragraph{Giá trị của nhãn đánh giá}
+SBM đặt khối trước khi sinh cạnh. Trong email-Eu-core, nhãn phòng ban
+đến từ cơ cấu tổ chức, còn topology đến từ hành vi liên lạc. Một
+thuật toán có thể phát hiện nhóm liên phòng ban và nhận NMI thấp vì
+hai cách phân chia dựa trên thông tin khác nhau. Các phép đối chiếu
+ARI, ACC, modularity và số cụm giúp kiểm tra phân mảnh và gộp cụm
+trong phạm vi mỗi tập dữ liệu. Kết quả E4 chỉ mô tả một đồ thị và một
+quy tắc biểu diễn cạnh. Kiểm tra thêm chiều gửi và nhận hoặc cường
+độ trao đổi có thể xác định liệu kết luận còn giữ với biểu diễn khác.
+
+\paragraph{Đối chiếu số liệu}
+Mỗi lượt lưu trạng thái, seed, SHA-256 topology và backend. Cấu hình
+và SHA của các file kết quả nằm trong manifest. Nhóm tái tổng hợp
+các bảng từ raw CSV, tái sinh topology của toàn bộ lượt E2 và chạy
+lại E4 trên môi trường độc lập. Những bước kiểm này phát hiện sai
+khác ở đầu vào hoặc chỉ số xác định. Các lượt chạy dùng thời gian
+đo trên máy gốc để tính tỷ lệ đã báo cáo.

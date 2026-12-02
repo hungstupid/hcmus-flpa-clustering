@@ -21,11 +21,13 @@ Trên môi trường hạn chế ghi cache, đặt `XDG_CACHE_HOME`, `XDG_CONFIG
 ```bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python scripts/run_experiment.py configs/e1_runtime.json --profile smoke --output results/local/e1-smoke
+python scripts/run_experiment.py configs/e2_quality.json --profile smoke --output results/local/e2-smoke
 python scripts/run_experiment.py configs/e3_ablation.json --profile smoke --output results/local/e3-smoke
-python scripts/verify_results.py results/local/e1-smoke results/local/e3-smoke
+python scripts/run_experiment.py configs/e4_email_eu_core.json --profile smoke --output results/local/e4-smoke
+python scripts/verify_results.py results/local/e{1,2,3,4}-smoke
 python scripts/verify_results.py --config configs/e1_runtime.json --regenerate-graphs results/e1 results/author/e1
 python scripts/verify_results.py --config configs/e3_ablation.json --regenerate-graphs --replay results/e3
-python scripts/verify_results.py results/pilot/e1 results/pilot/e3
+python scripts/verify_results.py results/pilot/e{1,2,3,4}
 ```
 
 Benchmark chính E2 chạy 320 lượt trên SBM 100.000 đỉnh. E4 chạy 40 lượt trên một đồ thị email-Eu-core. E4 tự tải hai file SNAP khi cache trống. Có thể dùng `--email-cache` ở runner và verifier để trỏ tới thư mục lưu hai file gốc.
@@ -82,21 +84,22 @@ marimo export html notebooks/02_quality.py -o /tmp/flpa-e2.html
 marimo export html notebooks/03_ablation.py -o /tmp/flpa-e3.html
 marimo export html notebooks/04_email_eu_core.py -o /tmp/flpa-e4.html
 FLPA_NOTEBOOK_MODE=smoke marimo export html notebooks/01_runtime.py -o /tmp/flpa-e1-smoke.html
+FLPA_NOTEBOOK_MODE=smoke marimo export html notebooks/02_quality.py -o /tmp/flpa-e2-smoke.html
 FLPA_NOTEBOOK_MODE=smoke marimo export html notebooks/03_ablation.py -o /tmp/flpa-e3-smoke.html
+FLPA_NOTEBOOK_MODE=smoke marimo export html notebooks/04_email_eu_core.py -o /tmp/flpa-e4-smoke.html
 ```
 
 Molab hiển thị code và output từ snapshot trong `notebooks/__marimo__/session/`.
 Để tạo lại snapshot dành cho preview, dùng marimo 0.25.2 trong môi trường
 xuất riêng có các dependency tính toán và chạy `marimo export session --force-overwrite --no-sandbox` với từng file.
-Ở chế độ Server, nếu notebook E1/E3 được mở riêng, ô đầu tải code, config và CSV
-từ một SHA GitHub cố định vào thư mục tạm. Cách mở riêng đã được kiểm tra
-cục bộ với cả `main` lẫn `smoke`. Molab yêu cầu đăng nhập để mở Server.
-WebAssembly trên link E1/E3 hiện tại xung đột phiên bản NumPy của Pyodide với pin benchmark. E2/E4 chạy từ checkout có `src/`, `configs/` và `results/`. Kiểm Run All ở Server để nghiệm thu đầy đủ. [Tài liệu Molab](https://docs.marimo.io/guides/molab/)
+Khi mở từng file notebook riêng lẻ, ô đầu tải code, config và CSV cần thiết
+từ một commit GitHub cố định. Đã kiểm tra cả bốn notebook ở `main` và
+`smoke` trên CPython 3.12. Molab Server yêu cầu đăng nhập. WebAssembly
+dùng bộ thư viện riêng và xung đột với pin NumPy của benchmark. [Tài liệu Molab](https://docs.marimo.io/guides/molab/)
 
 ## Weights & Biases
 
-Năm run cũ hiện có trên checkout gốc của TV1. TV2 có record cho pilot và main ở từng bundle. Các file `.wandb` và
-artifact staging đã được kiểm cục bộ. Mỗi run có bảng `trials`, `summary`
+Năm run cũ hiện có trên checkout gốc của TV1. Đã dựng thêm bốn run offline E2/E4 từ CSV đã kiểm để có thể sync cùng project, gồm hai main và hai pilot. Các run dựng lại có provenance `historical_csv_import`. Mỗi run có bảng `trials`, `summary`
 và `paired`. Bảng trial giữ runtime, metrics, trạng thái, seed, backend
 và SHA topology. Artifact giữ manifest, CSV và hình. Giữ nguyên các file
 trong `wandb/data/artifacts/staging/` khi đồng bộ.
@@ -109,6 +112,15 @@ export WANDB_ENTITY='entity-cua-nhom'
 wandb sync --entity "$WANDB_ENTITY" --project hcmus-flpa-clustering \
   wandb/offline-run-*-in46iezx wandb/offline-run-*-fyw36tv6 \
   wandb/offline-run-*-gorc0xer wandb/offline-run-*-0oiin4k8 wandb/offline-run-*-ykbd3quh
+```
+
+Với bốn bản import E2/E4, dùng checkout tích hợp đã tạo staging. Thư mục
+mặc định khi chuẩn bị bản này là `results/local/wandb-stage`.
+
+```bash
+stage="$PWD/results/local/wandb-stage"
+WANDB_DATA_DIR="$stage/data" WANDB_CACHE_DIR="$stage/cache" \
+  wandb sync --entity "$WANDB_ENTITY" --project hcmus-flpa-clustering "$stage"/wandb/offline-run-*
 ```
 
 Nếu bản clone thiếu file offline hoặc artifact staging, xác minh ledger và
@@ -134,14 +146,21 @@ phiên chưa đăng nhập, kiểm bảng và artifact, rồi cập nhật READM
 
 ```bash
 python scripts/compare_results.py --output results/local/comparison
+python scripts/compare_results.py --e2 results/e2 --output results/local/comparison
 python scripts/ablation_intervals.py --output results/local/comparison/e3_paired_ci.csv
 for name in e1_figure1 e1_author_same_graph e3_paired_ci; do
   cmp "results/comparison/$name.csv" "results/local/comparison/$name.csv"
 done
+python - <<'PY_COMPARE'
+import pandas as pd
+
+saved = pd.read_csv("results/comparison/e2_figure4.csv")
+regenerated = pd.read_csv("results/local/comparison/e2_figure4.csv")
+pd.testing.assert_frame_equal(saved, regenerated, check_exact=False, rtol=1e-12, atol=1e-14)
+PY_COMPARE
 python scripts/report_tables.py
-cd report
-latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex
-cp build/main.pdf Report-draft.pdf
+(cd report && latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex)
+cp report/build/main.pdf Report.pdf
 ```
 
-TeX Live cần `IEEEtran`, `vntex`, `algpseudocode`, TikZ và BibTeX. Bản nháp chứa số liệu của TV1 và vị trí tích hợp phần thực nghiệm TV2. Báo cáo nhóm cần hoàn thiện E2 và E4 và kiểm lại yêu cầu 10–15 trang nội dung trước khi đặt `Report.pdf` ở root.
+TeX Live cần `IEEEtran`, `vntex`, `algpseudocode`, TikZ và BibTeX. Báo cáo nhóm ở root có 10 trang nội dung và một trang tài liệu tham khảo. So sánh E2 theo giá trị số vì CSV lịch sử được sinh trên Windows và có sai khác ở chữ số cuối khi đọc và ghi số thực trên macOS.

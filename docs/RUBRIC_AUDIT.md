@@ -1,18 +1,18 @@
-# Kiểm tra rubric Track B
+# Nghiệm thu E1–E4
 
-Audit đối chiếu trực tiếp đề bài HCMUS với mã, paper, CSV, báo cáo, notebook và link của nhánh TV1. [Đề bài](https://hcmus-cs-ta.github.io/lab-book/data-mining/projects/clustering-paper/) · [Paper](https://doi.org/10.1038/s41598-023-29610-z) · [Ma trận trước và sau](RUBRIC_MATRIX.md)
+Bản tích hợp kiểm tra nhánh của Trần Thiên Phúc tại `75ccff754f9caaaf48818f21a8bf15d24b50d1a4`, đã chứa Track B. [PR Track A](https://github.com/hungstupid/hcmus-flpa-clustering/pull/2) · [PR Track B](https://github.com/hungstupid/hcmus-flpa-clustering/pull/1) · [Rubric HCMUS](https://hcmus-cs-ta.github.io/lab-book/data-mining/projects/clustering-paper/)
 
-| Kiểm tra | Bằng chứng | Trạng thái |
-|---|---|---|
-| Algorithms 1–3 | Đối chiếu từng điều kiện với `src/flpa/algorithms.py`. Trace đường ba đỉnh và 480 ca ngẫu nhiên kiểm maximality, queue, isolate và tái lập. Tests có budget, chuẩn hoá, Leiden và metrics. | PASS |
-| E1 | 600/600, 150 topology tái sinh, 21 điểm Figure 1 đọc lại theo panel và đơn vị, 54/54 lượt C ghép cạnh và seed. Build lại và replay C khớp toàn bộ cột xác định. Tái hiện một phần Figure 1. | PASS phạm vi E1 |
-| E3 | 90/90 và maximality cả 90. Chạy lại đủ 90 lượt và đối chiếu toàn bộ cột xác định. Số cụm ở μ = 0,60 và CI được tính từ raw CSV. | PASS |
-| Kết quả và tái lập | `pip check`, pytest, smoke, hash manifest, tái tổng hợp, tái tạo ba CSV so sánh và bảng LaTeX. [Lệnh](REPRODUCIBILITY.md) | PASS trên Python 3.12.15 |
-| Notebook marimo | Hai notebook × hai chế độ export thành công từ clean clone. Bản chỉ gồm file notebook tải được dependency ghim SHA và chạy cả hai chế độ cục bộ. | PASS cục bộ |
-| Molab | E1/E3 hiển thị source và snapshot công khai của commit notebook mới. WebAssembly xung đột pin NumPy. Molab Server yêu cầu đăng nhập để thực thi Run All. | PARTIAL |
-| Tracking W&B | 5 run offline có đủ record, bảng và artifact staged. Import lịch sử có provenance và SHA raw. URL offline là null. | PASS offline · BLOCKED public |
-| PDF IEEE | Draft TV1 được build bằng latexmk và kiểm tra từng trang. Có 12 tham khảo, số phương trình, caption và liên kết tham chiếu. Bản nhóm cần E2/E4 và kiểm yêu cầu 10–15 trang nội dung. | PASS bản nháp · BLOCKED bản nhóm |
-| GitHub và bài báo gốc | Repo công khai. PDF paper có DOI đúng, 11 trang và SHA-256 ghi trong biên bản. README có thành viên, MSSV và cài đặt. | PASS Track B |
-| E2/E4 và nộp Moodle | Điều kiện chung cần thí nghiệm thứ hai, dữ liệu mới, nhóm tích hợp báo cáo và link. | BLOCKED nhóm |
+| Kiểm tra | Kết quả |
+|---|---|
+| Cài đặt | Môi trường riêng CPython 3.12.15, `pip check` sạch và **79 tests pass**. |
+| Dữ liệu đã đo | Verifier chấp nhận chín bundle với tổng **1.275 lượt thành công**, gồm E1 600, E2 320, E3 90, E4 40, C tham chiếu 54 và bốn pilot 171. Các phép đo lịch sử được dùng để báo cáo wall time. |
+| E2 | **80 topology tái sinh khớp SHA-256**. Cả **32 NMI tham chiếu** khớp khi đọc lại toạ độ đường vector của Figure 4. CSV đối chiếu tái tạo khớp số học ở dung sai tuyệt đối `1e-14`. Ba ô SD chỉ khác ở chữ số cuối giữa lần ghi Windows và macOS. |
+| E4 | Tải lại hai gzip từ SNAP, xác minh SHA-256 nguồn và audit tiền xử lý. Chạy lại **40/40** lượt và so khớp toàn bộ trường xác định. |
+| Smoke | E1 **12/12**, E2 **8/8**, E3 **3/3** và E4 **4/4** qua verifier. |
+| Notebook | Cả bốn notebook chạy đến cuối với `main` và `smoke`. E2/E4 có thêm cơ chế tải repo theo SHA khi mở file riêng và đã kiểm tra cả hai chế độ trên file đứng riêng. Bảng Figure 4 được render trong notebook E2. |
+| PDF | [Report.pdf](../Report.pdf) ở root có **10 trang nội dung**, một trang tài liệu tham khảo gồm 12 mục. Bảng tái sinh khớp `report/tables.tex`. Đã build LaTeX và kiểm bố cục, caption và tham chiếu. |
+| Molab | Kiểm code và snapshot E1–E4 ở chế độ preview ẩn danh. Thực thi Server cần xác thực. |
+| W&B | Năm run TV1 và bốn run E2/E4 có bảng trial, summary, paired, manifest và hình ở chế độ offline. Bốn run E2/E4 dựng lại từ CSV đã xác minh ở `results/local/wandb-stage` trong checkout tích hợp. Công bố còn chờ xác thực và entity. |
 
-Biên bản nghiệm thu ghi phương pháp kiểm chứng, chỉ số, hạn chế và phạm vi chấm điểm. [Track B Final Audit](TRACK_B_FINAL_AUDIT.md)
+Lệnh kiểm nghiệm thu nằm trong [hướng dẫn tái lập](REPRODUCIBILITY.md).
+Xem [ma trận rubric](RUBRIC_MATRIX.md) và [biên bản Track B trước tích hợp](TRACK_B_FINAL_AUDIT.md) để đối chiếu bằng chứng chi tiết.

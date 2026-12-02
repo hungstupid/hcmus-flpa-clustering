@@ -1,4 +1,4 @@
-# Bàn giao Track B cho Track A
+# Phân công và tích hợp E1–E4
 
 Phân vai theo các phần việc đã bàn giao trên Git. Hưng phụ trách TV1 (Track B) và Phúc phụ trách TV2 (Track A). [Danh sách thành viên](../README.md#phân-công)
 
@@ -19,19 +19,19 @@ Phân vai theo các phần việc đã bàn giao trên Git. Hưng phụ trách T
 | Chấm phân hoạch | `flpa.metrics.evaluate_partition(graph, labels, truth)` | NMI, ARI, ACC Hungarian, modularity, số cụm. Truyền `None` cho dữ liệu không nhãn. Với dictionary nhãn, tạo `tuple(truth_by_id[node] for node in graph.node_ids)`. |
 | Runner | `flpa.experiments.load_plan`, `iter_runs(plan, email_dataset=…)`, `run_trial(graph, truth, algorithm, algorithm_seed, timeout)` | `iter_runs` tạo topology cho từng seed đồ thị tổng hợp. E4 dùng cùng topology đã đọc cho mọi seed. Runner xoay thứ tự thuật toán mỗi lần lặp. |
 | Tracking | `flpa.tracking.track_bundle(path, mode, project, entity=…, historical=…)` | Bundle có manifest, `raw.csv`, `summary.csv`, `paired.csv` và hình tiện ích. Bảng trials giữ `run_id` và seed. |
-| Plot | `flpa.plotting.runtime_figure`, `ablation_figure`, `save_figures` | Nhận DataFrame summary theo cột hiện hành. Hình E2/E4 dùng trục và nhóm phù hợp với câu hỏi thực nghiệm của TV2. |
+| Plot | `flpa.plotting.runtime_figure`, `ablation_figure`, `save_figures` | Nhận DataFrame summary theo cột hiện hành. `quality_figure` và `email_quality_figure` dùng cho E2 và E4. |
 
 `Graph.edges()` trả cạnh theo index nội bộ. `topology_sha256()` hash số đỉnh và cạnh canonical theo cùng index. Ánh xạ ID bên ngoài và thứ tự nhãn phải được ghi trong quy trình E4. Khóa ghép cặp là case, graph seed, algorithm seed và graph SHA-256. Giữ trial lỗi trong ledger và để trống metric của lượt lỗi. [Giao thức và schema](EXPERIMENT_PROTOCOL.md)
 
 ## File tích hợp và kiểm tra
 
 - TV2 bàn giao cấu hình, notebook, CSV, manifest và hình cho [E2](../results/e2/) và [E4](../results/e4/). [Bảng E2 đối chiếu Figure 4](../results/comparison/e2_figure4.csv)
-- Bản tích hợp D18 ghép giao thức và các kết quả E1–E4 vào LaTeX. Cả nhóm đọc soát trước khi chốt `Report.pdf` cấp root ở D25.
+- TV1 đã chốt [báo cáo IEEE](../Report.pdf) cấp root từ LaTeX tích hợp và kiểm tra 10 trang nội dung.
 - README liên kết các notebook và record tracking. Khi đã xác thực, cả nhóm dùng cùng entity và project W&B công khai.
 
 ```bash
 python -m pytest -q
-python scripts/verify_results.py results/e1 results/e3 results/author/e1
+python scripts/verify_results.py results/e{1,2,3,4} results/author/e1 results/pilot/e{1,2,3,4}
 python scripts/compare_results.py --output results/local/comparison
 python scripts/compare_results.py --e2 results/e2 --output results/local/comparison
 python scripts/ablation_intervals.py --output results/local/comparison/e3_paired_ci.csv
@@ -39,4 +39,4 @@ python scripts/report_tables.py
 (cd report && latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex)
 ```
 
-Số liệu và bản nháp tích hợp nằm trên nhánh TV2. W&B public và kiểm tra Molab Server cần xác thực. [Biên bản nghiệm thu TV1](TRACK_B_FINAL_AUDIT.md)
+Bản tích hợp đã kiểm hai Track. W&B public và Molab Server cần xác thực. [Nghiệm thu bản tích hợp](RUBRIC_AUDIT.md) · [Biên bản TV1 trước tích hợp](TRACK_B_FINAL_AUDIT.md)
