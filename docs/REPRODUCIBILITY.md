@@ -5,7 +5,7 @@
 Dùng các phiên bản thư viện trong `requirements.txt`. Benchmark TV1 dùng Python 3.12.15 trên macOS. Benchmark TV2 dùng Python 3.11.7 trên Windows. Venv, file W&B và cache dữ liệu nằm ngoài Git. Có thể chạy tests, đo số liệu, thực thi notebook và build báo cáo cục bộ.
 
 ```bash
-git clone --branch feat/tv2-quality-datasets https://github.com/hungstupid/hcmus-flpa-clustering.git
+git clone https://github.com/hungstupid/hcmus-flpa-clustering.git
 cd hcmus-flpa-clustering
 python3.12 -m venv .venv
 source .venv/bin/activate

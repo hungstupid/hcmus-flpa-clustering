@@ -48,17 +48,14 @@ def tv2_tables(root: Path) -> str:
     ]
     e4_rows = [
         [NAMES[row.algorithm], mean_sd(row.nmi_mean, row.nmi_sd), mean_sd(row.ari_mean, row.ari_sd),
-         mean_sd(row.acc_mean, row.acc_sd), mean_sd(row.modularity_mean, row.modularity_sd),
-         mean_sd(row.runtime_seconds_mean, row.runtime_seconds_sd, 4),
-         number(row.n_predicted_clusters_mean, 1), f"{row.n_ok}/{row.n_attempted}"]
+         mean_sd(row.acc_mean, row.acc_sd), mean_sd(row.modularity_mean, row.modularity_sd)]
         for row in email.itertuples()
     ]
     return (
         table("EtwoPaperTable", "rlrrrrc",
               [r"$\mu$", "Thuật toán", "NMI paper", "NMI nhóm", r"$\Delta$ NMI", r"$\Delta$ (\%)", "Hoàn thành"],
               e2_rows)
-        + table("EfourTable", "lrrrrrrc",
-                ["Thuật toán", "NMI", "ARI", "ACC", "$Q$", "Giây", "Cụm", "Hoàn thành"], e4_rows)
+        + table("EfourTable", "lrrrr", ["Thuật toán", "NMI", "ARI", "ACC", "$Q$"], e4_rows)
     )
 
 
