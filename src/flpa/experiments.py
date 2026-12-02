@@ -1,4 +1,4 @@
-"""Benchmark configurations, execution and paired summaries for E1 and E3."""
+"""Benchmark configurations, execution and paired summaries."""
 
 import json
 import multiprocessing as mp
@@ -42,13 +42,17 @@ def load_plan(path: Path, profile: str) -> dict:
     cases = []
     for scenario in config["scenarios"]:
         name = scenario["dataset"]
-        degree = scenario["average_degree"]
+        degree = scenario.get("average_degree")
         mixing_values = scenario.get("mixing_values", [None])
         if name == "sbm":
             mixing_values = settings.get("mixing_values", mixing_values)
         for size in settings.get("sizes", scenario["sizes"]):
             for mu in mixing_values:
-                case_id = f"{name}-{size}-d{degree:g}" + (f"-mu{mu:g}" if mu is not None else "")
+                case_id = f"{name}-{size}"
+                if degree is not None:
+                    case_id += f"-d{degree:g}"
+                if mu is not None:
+                    case_id += f"-mu{mu:g}"
                 cases.append({
                     "case_id": case_id, "dataset": name, "n_nodes": size, "average_degree": degree,
                     "mixing_mu": mu, "n_communities": scenario.get("n_communities"),
@@ -58,8 +62,9 @@ def load_plan(path: Path, profile: str) -> dict:
         raise ValueError("the configuration contains an unsupported algorithm")
     if len(set(algorithms)) != len(algorithms) or len({c["case_id"] for c in cases}) != len(cases):
         raise ValueError("duplicate algorithms or cases")
+    graph_seed_step = 0 if all(case["dataset"] == "email_eu_core" for case in cases) else 1
     seed_pairs = [
-        [config["graph_seed_start"] + repeat, config["algorithm_seed_start"] + repeat]
+        [config["graph_seed_start"] + repeat * graph_seed_step, config["algorithm_seed_start"] + repeat]
         for repeat in range(settings["repeats"])
     ]
     if not cases or not seed_pairs or config["timeout_seconds"] <= 0:
@@ -148,16 +153,24 @@ def run_trial(graph, truth, algorithm, algorithm_seed, timeout, *, reference=Non
         }
 
 
-def iter_runs(plan: dict, *, reference=None) -> Iterator[dict]:
-    """Yield trials sequentially, sharing a graph instance across algorithms."""
+def iter_runs(plan: dict, *, reference=None, email_dataset=None) -> Iterator[dict]:
+    """Yield paired trials, reusing an explicit email graph across all seeds."""
     algorithms = plan["algorithms"]
     timeout = plan["timeout_seconds"]
     for case in plan["cases"]:
+        fixed_graph = case["dataset"] == "email_eu_core"
+        if fixed_graph:
+            if email_dataset is None or email_dataset.graph.n_nodes != case["n_nodes"]:
+                raise ValueError("E4 requires its prepared email-Eu-core graph")
+            stats = graph_statistics(email_dataset)
         for repeat, (graph_seed, algorithm_seed) in enumerate(plan["seed_pairs"]):
-            start = perf_counter()
-            dataset = generate_graph(case, graph_seed)
-            preparation = perf_counter() - start
-            stats = graph_statistics(dataset)
+            if fixed_graph:
+                dataset, preparation = email_dataset, None
+            else:
+                start = perf_counter()
+                dataset = generate_graph(case, graph_seed)
+                preparation = perf_counter() - start
+                stats = graph_statistics(dataset)
             offset = repeat % len(algorithms)
             order = algorithms[offset:] + algorithms[:offset]
             for position, algorithm in enumerate(order):

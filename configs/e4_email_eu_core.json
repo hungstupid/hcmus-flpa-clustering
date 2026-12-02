@@ -1,0 +1,16 @@
+{
+  "experiment_id": "e4",
+  "experiment_type": "email_quality",
+  "algorithms": ["lpa", "retention_lpa", "flpa", "leiden"],
+  "timeout_seconds": 30,
+  "graph_seed_start": 0,
+  "algorithm_seed_start": 91001,
+  "scenarios": [
+    {"dataset": "email_eu_core", "sizes": [1005], "n_communities": 42}
+  ],
+  "profiles": {
+    "smoke": {"repeats": 1},
+    "pilot": {"repeats": 3},
+    "main": {"repeats": 10}
+  }
+}

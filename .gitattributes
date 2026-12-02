@@ -2,3 +2,5 @@
 *.pdf binary
 *.png binary
 results/**/raw.csv -text whitespace=cr-at-eol
+results/**/summary.csv -text whitespace=cr-at-eol
+results/**/paired.csv -text whitespace=cr-at-eol

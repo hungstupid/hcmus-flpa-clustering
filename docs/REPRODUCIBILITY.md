@@ -2,10 +2,10 @@
 
 ## Môi trường
 
-Dùng Python 3.12 để khớp môi trường đã nghiệm thu và các phiên bản thư viện cố định. Benchmark lịch sử dùng Python 3.12.15. Venv và file W&B sinh ra ở máy cục bộ nằm ngoài Git. Có thể chạy tests, đo số liệu, thực thi notebook và đọc báo cáo hoàn toàn cục bộ.
+Dùng các phiên bản thư viện trong `requirements.txt`. Benchmark TV1 dùng Python 3.12.15 trên macOS. Benchmark TV2 dùng Python 3.11.7 trên Windows. Venv, file W&B và cache dữ liệu nằm ngoài Git. Có thể chạy tests, đo số liệu, thực thi notebook và build báo cáo cục bộ.
 
 ```bash
-git clone --branch feat/tv1-algorithms-benchmarks https://github.com/hungstupid/hcmus-flpa-clustering.git
+git clone https://github.com/hungstupid/hcmus-flpa-clustering.git
 cd hcmus-flpa-clustering
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -26,6 +26,16 @@ python scripts/verify_results.py results/local/e1-smoke results/local/e3-smoke
 python scripts/verify_results.py --config configs/e1_runtime.json --regenerate-graphs results/e1 results/author/e1
 python scripts/verify_results.py --config configs/e3_ablation.json --regenerate-graphs --replay results/e3
 python scripts/verify_results.py results/pilot/e1 results/pilot/e3
+```
+
+Benchmark chính E2 chạy 320 lượt trên SBM 100.000 đỉnh. E4 chạy 40 lượt trên một đồ thị email-Eu-core. E4 tự tải hai file SNAP khi cache trống. Có thể dùng `--email-cache` ở runner và verifier để trỏ tới thư mục lưu hai file gốc.
+
+```bash
+python scripts/run_experiment.py configs/e2_quality.json --profile main --output results/local/e2-main
+python scripts/run_experiment.py configs/e4_email_eu_core.json --profile main --output results/local/e4-main
+python scripts/verify_results.py --config configs/e2_quality.json --regenerate-graphs results/e2
+python scripts/verify_results.py --config configs/e4_email_eu_core.json --regenerate-graphs --replay results/e4
+python scripts/compare_results.py --e2 results/e2 --output results/local/comparison
 ```
 
 Mỗi đường dẫn đầu ra cho runner cần là thư mục mới. Đổi profile sang `pilot` hoặc `main` và đổi đường dẫn đầu ra để tăng kích thước. Benchmark chính E1 có 600 lượt trên ba họ, gồm graph 100.000 đỉnh. E3 có 90 lượt và nhẹ hơn. Hash graph, metrics và bộ đếm cần tái lập trong cùng môi trường. Wall time và SD thay đổi theo máy, nhiệt và tải nền. Cùng thuật toán, dùng một seed cho nhiều graph giữ cặp so sánh giữa họ. Để ước lượng phương sai theo từng nguồn ngẫu nhiên cần thiết kế lồng nhau.
@@ -59,14 +69,18 @@ Các dòng đối chiếu dùng những topology và seed đầu cùng E1. Clone
 
 ```bash
 marimo edit notebooks/01_runtime.py
+marimo edit notebooks/02_quality.py
 marimo edit notebooks/03_ablation.py
+marimo edit notebooks/04_email_eu_core.py
 ```
 
 Trong editor dùng **Run All**. `main` đọc raw của lần đo đã lưu và tái tổng hợp bảng và hình. Chọn `smoke` để chạy thuật toán từ đầu trên cấu hình nhỏ. Kiểm tra chạy tất cả ô ở terminal qua export HTML. `FLPA_NOTEBOOK_MODE=smoke` buộc chạy toàn bộ ô theo chế độ smoke.
 
 ```bash
 marimo export html notebooks/01_runtime.py -o /tmp/flpa-e1.html
+marimo export html notebooks/02_quality.py -o /tmp/flpa-e2.html
 marimo export html notebooks/03_ablation.py -o /tmp/flpa-e3.html
+marimo export html notebooks/04_email_eu_core.py -o /tmp/flpa-e4.html
 FLPA_NOTEBOOK_MODE=smoke marimo export html notebooks/01_runtime.py -o /tmp/flpa-e1-smoke.html
 FLPA_NOTEBOOK_MODE=smoke marimo export html notebooks/03_ablation.py -o /tmp/flpa-e3-smoke.html
 ```
@@ -74,14 +88,14 @@ FLPA_NOTEBOOK_MODE=smoke marimo export html notebooks/03_ablation.py -o /tmp/flp
 Molab hiển thị code và output từ snapshot trong `notebooks/__marimo__/session/`.
 Để tạo lại snapshot dành cho preview, dùng marimo 0.25.2 trong môi trường
 xuất riêng có các dependency tính toán và chạy `marimo export session --force-overwrite --no-sandbox` với từng file.
-Ở chế độ Server, nếu notebook được mở riêng, ô đầu tải code, config và CSV
+Ở chế độ Server, nếu notebook E1/E3 được mở riêng, ô đầu tải code, config và CSV
 từ một SHA GitHub cố định vào thư mục tạm. Cách mở riêng đã được kiểm tra
 cục bộ với cả `main` lẫn `smoke`. Molab yêu cầu đăng nhập để mở Server.
-WebAssembly trên link hiện tại xung đột phiên bản NumPy của Pyodide với pin benchmark. Kiểm Run All ở Server để nghiệm thu đầy đủ. [Tài liệu Molab](https://docs.marimo.io/guides/molab/)
+WebAssembly trên link E1/E3 hiện tại xung đột phiên bản NumPy của Pyodide với pin benchmark. E2/E4 chạy từ checkout có `src/`, `configs/` và `results/`. Kiểm Run All ở Server để nghiệm thu đầy đủ. [Tài liệu Molab](https://docs.marimo.io/guides/molab/)
 
 ## Weights & Biases
 
-Năm run cũ hiện có trên checkout gốc của TV1. Các file `.wandb` và
+Năm run cũ hiện có trên checkout gốc của TV1. TV2 có record cho pilot và main ở từng bundle. Các file `.wandb` và
 artifact staging đã được kiểm cục bộ. Mỗi run có bảng `trials`, `summary`
 và `paired`. Bảng trial giữ runtime, metrics, trạng thái, seed, backend
 và SHA topology. Artifact giữ manifest, CSV và hình. Giữ nguyên các file
@@ -104,7 +118,7 @@ mới mỗi lần tạo bản ghi.
 
 ```bash
 tracking_dir=$(mktemp -d)
-for bundle in results/e1 results/e3 results/author/e1 results/pilot/e1 results/pilot/e3; do
+for bundle in results/e1 results/e2 results/e3 results/e4 results/author/e1 results/pilot/e{1,2,3,4}; do
   python scripts/verify_results.py "$bundle" || break
   name=${bundle#results/}
   python -m flpa.tracking "$bundle" --historical --mode online --entity "$WANDB_ENTITY" \

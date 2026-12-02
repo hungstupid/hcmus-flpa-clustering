@@ -36,6 +36,29 @@ def table(name, spec, headings, rows):
     )
 
 
+def tv2_tables(root: Path) -> str:
+    """Render matching Figure 4 points and all four email algorithm rows."""
+    figure4 = pd.read_csv(root / "results/comparison/e2_figure4.csv")
+    email = pd.read_csv(root / "results/e4/summary.csv")
+    e2_rows = [
+        [number(row.mixing_mu, 1), NAMES[row.algorithm], number(row.paper_nmi_approx, 3),
+         mean_sd(row.nmi_mean, row.nmi_sd), number(row.nmi_delta, 3),
+         number(row.relative_deviation_pct, 1), f"{row.n_ok}/{row.n_attempted}"]
+        for row in figure4[figure4.mixing_mu.isin([0.3, 0.4, 0.5])].itertuples()
+    ]
+    e4_rows = [
+        [NAMES[row.algorithm], mean_sd(row.nmi_mean, row.nmi_sd), mean_sd(row.ari_mean, row.ari_sd),
+         mean_sd(row.acc_mean, row.acc_sd), mean_sd(row.modularity_mean, row.modularity_sd)]
+        for row in email.itertuples()
+    ]
+    return (
+        table("EtwoPaperTable", "rlrrrrc",
+              [r"$\mu$", "Thuật toán", "NMI paper", "NMI nhóm", r"$\Delta$ NMI", r"$\Delta$ (\%)", "Hoàn thành"],
+              e2_rows)
+        + table("EfourTable", "lrrrr", ["Thuật toán", "NMI", "ARI", "ACC", "$Q$"], e4_rows)
+    )
+
+
 def main():
     root = Path(__file__).resolve().parents[1]
     e1 = pd.read_csv(root / "results/e1/summary.csv")
@@ -73,6 +96,7 @@ def main():
                    "NMI", "ARI", "ACC", "Cụm"], e3_rows)
     latex += table("PaperTable", "llrrr", ["Họ", "Thuật toán", "Paper (s)", "Python (s)", r"$\Delta$ (\%)"], paper_rows)
     latex += table("AuthorTable", "llrrrr", ["Họ", "Thuật toán", "Cặp", "C (s)", "Python (s)", r"$\Delta$ (\%)"], same_graph_rows)
+    latex += tv2_tables(root)
     (root / "report/tables.tex").write_text(latex, encoding="utf-8")
 
 

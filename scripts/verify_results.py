@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from flpa.algorithms import PYTHON_ALGORITHMS
-from flpa.data import generate_graph, graph_statistics
+from flpa.data import generate_graph, graph_statistics, load_email_eu_core
 from flpa.experiments import RAW_COLUMNS, iter_runs, load_plan, paired_summary, run_id, summarize
 
 
@@ -21,7 +21,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def verify(directory: Path, *, config=None, regenerate_graphs=False, replay=False) -> dict:
+def verify(directory: Path, *, config=None, regenerate_graphs=False, replay=False, email_cache=None) -> dict:
     """Verify saved evidence, optionally against the config and regenerated trials."""
     manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
     digests = manifest["sha256"]
@@ -66,6 +66,17 @@ def verify(directory: Path, *, config=None, regenerate_graphs=False, replay=Fals
             "inconsistent paired topology metadata")
     require(raw.average_degree.sub(2 * raw.n_edges / raw.n_nodes).abs().lt(1e-10).all(),
             "average degree differs from edge count")
+    email = raw[raw.dataset == "email_eu_core"]
+    email_dataset = None
+    if not email.empty:
+        audit = manifest["dataset_audit"]
+        for key in ("graph_sha256", "n_nodes", "n_edges", "n_isolates", "n_communities_true"):
+            require(email[key].eq(audit[key]).all(), f"email-Eu-core audit mismatch for {key}")
+        require(email.graph_preparation_seconds.isna().all(), "fixed graph preparation timed per trial")
+        if regenerate_graphs or replay:
+            cache = email_cache or Path(__file__).resolve().parents[1] / "data" / "cache" / "email-eu-core"
+            email_dataset, actual_audit = load_email_eu_core(cache)
+            require(actual_audit == audit, "regenerated email-Eu-core audit differs")
 
     successful = raw[raw.status == "ok"]
     failed = raw[raw.status != "ok"]
@@ -111,7 +122,8 @@ def verify(directory: Path, *, config=None, regenerate_graphs=False, replay=Fals
         cases = {case["case_id"]: case for case in plan["cases"]}
         graphs = raw.drop_duplicates(["case_id", "graph_seed"])
         for row in graphs.itertuples():
-            stats = graph_statistics(generate_graph(cases[row.case_id], row.graph_seed))
+            dataset = email_dataset if row.dataset == "email_eu_core" else generate_graph(cases[row.case_id], row.graph_seed)
+            stats = graph_statistics(dataset)
             for key, value in stats.items():
                 saved = getattr(row, key)
                 matches = pd.isna(saved) if value is None else saved == value
@@ -121,7 +133,7 @@ def verify(directory: Path, *, config=None, regenerate_graphs=False, replay=Fals
         evidence["regenerated_graphs"] = len(graphs)
     if replay:
         require("author_commit" not in plan, "replay is only supported for the Python experiment runner")
-        replay_csv = pd.DataFrame(iter_runs(plan)).to_csv(index=False)
+        replay_csv = pd.DataFrame(iter_runs(plan, email_dataset=email_dataset)).to_csv(index=False)
         rerun = pd.read_csv(StringIO(replay_csv)).set_index("run_id").sort_index()
         columns = raw.columns.difference(["run_id", "runtime_seconds", "graph_preparation_seconds"])
         pd.testing.assert_frame_equal(
@@ -138,9 +150,11 @@ def main():
     parser.add_argument("--config", type=Path, help="compare each manifest with its configured profile")
     parser.add_argument("--regenerate-graphs", action="store_true", help="regenerate every saved graph fingerprint")
     parser.add_argument("--replay", action="store_true", help="rerun algorithms and check deterministic columns")
+    parser.add_argument("--email-cache", type=Path, help="path to the SNAP files for E4 regeneration or replay")
     args = parser.parse_args()
     for directory in args.directories:
-        evidence = verify(directory, config=args.config, regenerate_graphs=args.regenerate_graphs, replay=args.replay)
+        evidence = verify(directory, config=args.config, regenerate_graphs=args.regenerate_graphs,
+                          replay=args.replay, email_cache=args.email_cache)
         print(f"{directory}: {evidence}")
 
 

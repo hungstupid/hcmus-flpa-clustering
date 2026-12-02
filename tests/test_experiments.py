@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from flpa import Graph
+from flpa.data import Dataset, load_email_eu_core
 from flpa.experiments import RAW_COLUMNS, iter_runs, load_plan, paired_summary, run_trial, summarize
 
 
@@ -63,6 +64,31 @@ def test_native_leiden_timeout_is_reported():
     row = run_trial(graph, None, "leiden", 42, 1e-12)
     assert row["status"] == "timeout"
     assert "n_predicted_clusters" not in row
+
+
+def test_email_pilot_reuses_topology_across_algorithm_seeds(monkeypatch):
+    plan = load_plan(CONFIG.with_name("e4_email_eu_core.json"), "pilot")
+    graph = Graph.from_edges(range(1005), [(8, 9)])
+    truth = tuple(node % 42 for node in graph.node_ids)
+    seen = []
+
+    def trial(topology, labels, algorithm, seed, timeout):
+        seen.append((topology is graph, labels is truth, seed))
+        return {"status": "ok"}
+
+    monkeypatch.setattr("flpa.experiments.run_trial", trial)
+    rows = list(iter_runs(plan, email_dataset=Dataset(graph, truth)))
+    assert len(rows) == 12
+    assert all(same_graph and same_labels for same_graph, same_labels, _ in seen)
+    assert set(seed for _, _, seed in seen) == {91001, 91002, 91003}
+    assert {row["graph_seed"] for row in rows} == {0}
+    assert {row["n_isolates"] for row in rows} == {1003}
+
+
+def test_email_loader_rejects_corrupt_cached_input(tmp_path):
+    (tmp_path / "email-Eu-core.txt.gz").write_bytes(b"corrupt download")
+    with pytest.raises(ValueError, match="unexpected SHA-256"):
+        load_email_eu_core(tmp_path)
 
 
 def test_verifier_rejects_changed_seed_even_with_updated_checksum(tmp_path):

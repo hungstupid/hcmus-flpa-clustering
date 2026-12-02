@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "plan": {
+    "experiment_id": "e4",
+    "experiment_type": "email_quality",
+    "profile": "main",
+    "algorithms": [
+      "lpa",
+      "retention_lpa",
+      "flpa",
+      "leiden"
+    ],
+    "cases": [
+      {
+        "case_id": "email_eu_core-1005",
+        "dataset": "email_eu_core",
+        "n_nodes": 1005,
+        "average_degree": null,
+        "mixing_mu": null,
+        "n_communities": 42
+      }
+    ],
+    "seed_pairs": [
+      [
+        0,
+        91001
+      ],
+      [
+        0,
+        91002
+      ],
+      [
+        0,
+        91003
+      ],
+      [
+        0,
+        91004
+      ],
+      [
+        0,
+        91005
+      ],
+      [
+        0,
+        91006
+      ],
+      [
+        0,
+        91007
+      ],
+      [
+        0,
+        91008
+      ],
+      [
+        0,
+        91009
+      ],
+      [
+        0,
+        91010
+      ]
+    ],
+    "timeout_seconds": 30
+  },
+  "environment": {
+    "utc_time": "2026-12-02T13:51:51.190940+00:00",
+    "os": "Windows-10-10.0.26300-SP0",
+    "arch": "AMD64",
+    "logical_cpus": 16,
+    "cpu_model": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics",
+    "memory_bytes": "29860155392",
+    "thread_environment": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    },
+    "python": "3.11.7",
+    "packages": {
+      "numpy": "2.0.2",
+      "scipy": "1.13.1",
+      "scikit-learn": "1.6.1",
+      "networkx": "3.2.1",
+      "pandas": "2.2.3",
+      "igraph": "0.11.9",
+      "leidenalg": "0.10.2",
+      "matplotlib": "3.9.4",
+      "marimo": "0.13.15",
+      "wandb": "0.19.11"
+    },
+    "source_commit": "12bdce04b24962910d9a14464b279e2ac3ef881f",
+    "source_changes": ""
+  },
+  "dataset_audit": {
+    "source": "https://snap.stanford.edu/data/email-Eu-core.html",
+    "source_sha256": {
+      "email-Eu-core.txt.gz": "4b47acdb80197b085fe63c819c357ae488131ee904ed93d1b219a68b0f9e245f",
+      "email-Eu-core-department-labels.txt.gz": "e5abe5b4581a480032a63adcf2576c161785f45692642c6ebb0b1276f0f33669"
+    },
+    "directed_contact_rows": 25571,
+    "self_loop_rows_removed": 642,
+    "contact_rows_merged": 8865,
+    "n_nodes": 1005,
+    "n_edges": 16064,
+    "n_isolates": 19,
+    "n_communities_true": 42,
+    "average_degree": 31.9681592039801,
+    "mixing_mu_realized": 0.6642803784860558,
+    "graph_sha256": "e259bfe81c74c4701039f90dadc6511b5583e5c5eda4508fdc194f8bab7c2b04"
+  },
+  "counts": {
+    "ok": 40
+  },
+  "sha256": {
+    "figures/email_quality.pdf": "037b099439e50af75638b0342c7641f2928475a09ee690fe649fded10f3d5cc5",
+    "figures/email_quality.png": "9088d17608ac624b8f7c61d7b8d3b35c506e67315ce5411326adca135467781e",
+    "paired.csv": "eb9df9fcb4838e934d917454f2ec11a098f37617ba1ef32bc235389040c882a2",
+    "raw.csv": "9c34e4fb0c568e7d78a22aaf6ec6c7d99118d82c900434db02f024ebbbdb3c6a",
+    "summary.csv": "7a83b9818d98cb81d38ee8d98a5c60a5738ab19988fea4aa228a331e916002bb"
+  }
+}

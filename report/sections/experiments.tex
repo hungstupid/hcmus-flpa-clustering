@@ -8,11 +8,15 @@ E1 khảo sát ER (Erdős–Rényi), BA (Barabási–Albert) và SBM (stochastic
  p_{\mathrm{out}}=\frac{\mu d}{n-s}.
  \label{eq:sbm}
 \end{equation}
-Các mẫu trong E1 dùng $\mu=0.6$. E3 cố định $n=5000$ và dùng $\mu\in\{0.30,0.45,0.60\}$. Với mỗi cặp khối, bộ sinh lấy số cạnh theo nhị thức rồi rút đều các chỉ mục cạnh không hoàn lại. Khi nhóm có $M$ cạnh ứng viên với xác suất chung $p$, xác suất của một tập $K$ cạnh cụ thể là $\binom{M}{K}p^K(1-p)^{M-K}/\binom{M}{K}$. Đây là xác suất của một hiện thực Bernoulli độc lập, còn chi phí bộ nhớ tỷ lệ với số cạnh được sinh. Tỉ lệ trộn thực nghiệm bằng số cạnh nối khác nhóm chia cho $m$ và được lưu riêng trong CSV.
+Các mẫu trong E1 dùng $\mu=0.6$. E2 cố định $n=100000$, $d=10$, 100 khối đều và tăng $\mu$ từ 0,1 đến 0,8 theo tám mức trong Figure~4 trái~\cite{flpa}. E3 cố định $n=5000$ và dùng $\mu\in\{0.30,0.45,0.60\}$. Với mỗi cặp khối, bộ sinh lấy số cạnh theo nhị thức rồi rút đều các chỉ mục cạnh không hoàn lại. Khi nhóm có $M$ cạnh ứng viên với xác suất chung $p$, xác suất của một tập $K$ cạnh cụ thể là $\binom{M}{K}p^K(1-p)^{M-K}/\binom{M}{K}$. Đây là xác suất của một hiện thực Bernoulli độc lập, còn chi phí bộ nhớ tỷ lệ với số cạnh được sinh. Tỉ lệ trộn thực nghiệm bằng số cạnh nối khác nhóm chia cho $m$ và được lưu riêng trong CSV.
+
+E4 dùng email-Eu-core từ SNAP~\cite{snap,yin}, khác các mạng thực tế của bài báo~\cite{flpa}. Mỗi bản ghi thể hiện một người từng gửi email cho người kia. Chúng tôi bỏ 642 self-loop khỏi 25.571 bản ghi có hướng, rồi gộp 8.865 bản ghi cùng cặp khi lấy hợp cạnh hai chiều. Đồ thị vô hướng, đơn và không trọng số có 1.005 đỉnh, 16.064 cạnh, 19 đỉnh cô lập và bậc trung bình 31,97. Nhãn của 42 phòng ban được nối theo ID người dùng và căn theo thứ tự đỉnh tăng dần. Sau chuẩn hoá, 66,4\% cạnh nối giữa các phòng ban. E4 giữ cả đỉnh cô lập để đánh giá trên cùng mẫu với bộ nhãn SNAP.
 
 Đồ thị được chuẩn hoá một lần cho từng cặp seed, với mỗi cạnh xuất hiện hai chiều trong danh sách kề và một lần trong bảng cạnh. Các đỉnh cô lập giữ nguyên. Node ID, topology và labels thật có thứ tự chung, nhưng hàm phát hiện chỉ nhận đồ thị và algorithm seed. Chúng tôi lưu dấu vân tay SHA-256 của cạnh chuẩn hoá để kiểm tra ghép cặp. LPA, Retention-LPA, FLPA và Leiden chạy tuần tự trên cùng topology. Thứ tự chạy được xoay qua các lượt lặp để giảm ảnh hưởng gắn cố định một thuật toán với vị trí chạy trước hoặc sau.
 
-Pilot dùng 3 cặp seed để kiểm chỉ số, timeout và tương thích. Benchmark chính dùng 10 cặp cho mỗi cấu hình. Graph seed và algorithm seed đi theo hai dãy riêng, còn mọi thuật toán trong một cặp có cùng giá trị algorithm seed. Hệ thống thử nghiệm là Apple M1, 8~GiB RAM, macOS arm64, Python 3.12.15. Các phiên bản chính xác của thư viện được lưu trong manifest. Leiden dùng \texttt{leidenalg} 0.10.2 và igraph 0.11.9, tối ưu modularity chuẩn với độ phân giải 1 và hai vòng tối ưu. Đối chiếu tác giả dùng một bản igraph C độc lập. Giới hạn mỗi lượt lần lượt là 90 giây ở E1 và 30 giây ở E3. Với Python, thời gian gồm khởi tạo nhãn, lịch xử lý, điều kiện dừng, bộ
+Pilot dùng 3 cặp seed để kiểm chỉ số, timeout và tương thích. Benchmark chính dùng 10 cặp cho mỗi cấu hình tổng hợp. Graph seed và algorithm seed đi theo hai dãy riêng, còn mọi thuật toán trong một cặp có cùng giá trị algorithm seed. E2 dùng seed đồ thị 61001--61010 và seed thuật toán 71001--71010 cho mỗi $\mu$. E4 cố định đồ thị và thay seed thuật toán 91001--91010. SD của E4 do đó phản ánh biến thiên thuật toán trên cùng một mạng.
+
+E1 và E3 dùng Apple M1, 8~GiB RAM, macOS arm64, Python 3.12.15. E2 và E4 dùng Ryzen~7 8845H, Windows x64, Python 3.11.7. Các kết quả thời gian được so sánh trong từng thí nghiệm trên cùng máy. Phiên bản thư viện và thông tin máy chi tiết nằm trong manifest. Leiden dùng \texttt{leidenalg} 0.10.2 và igraph 0.11.9, tối ưu modularity chuẩn với độ phân giải 1 và hai vòng tối ưu. Đối chiếu tác giả dùng một bản igraph C độc lập. Mỗi lượt có giới hạn 90 giây ở E1/E2 và 30 giây ở E3/E4. Với Python, thời gian gồm khởi tạo nhãn, lịch xử lý, điều kiện dừng, bộ
 đếm và kiểm tra ngân sách. Timer Leiden bao quanh lời gọi tối ưu modularity
 và truy xuất nhãn. Tạo đồ thị, chuyển định dạng, maximality hậu kiểm và
 đánh giá chất lượng đều nằm ngoài khoảng đo. Đối chiếu C đo lời gọi thư
@@ -92,6 +96,8 @@ cho thấy hai lượt ghé có thể có chi phí rất khác nếu bậc khác
 
 \input{sections/e1_discussion}
 
+\input{sections/e2_quality}
+
 \subsection{E3 — ablation thứ tự và quy tắc đưa lại}
 \label{sec:e3}
 
@@ -140,5 +146,4 @@ không hiệu chỉnh đa so sánh và phân phối chất lượng tại $\mu=0
 tập trung tại một cụm với vài ngoại lệ. Chênh lệch NMI trung bình gần
 0 ở enqueue-all vì thế chưa đủ để kết luận hai biến thể tương đương.
 
-\subsection{Phần thực nghiệm tích hợp của TV2}
-Figure~4 trái của bài báo dùng SBM 100.000 đỉnh và khảo sát NMI theo $\mu$. Bài báo tường thuật giảm độ khôi phục quanh $\mu=0.4$ đến $0.5$~\cite{flpa}. E3 hiện tại dùng 5.000 đỉnh và được thiết kế để đánh giá variant hàng đợi. E2 của TV2 cần đo đủ sweep Figure~4, còn E4 cần đánh giá trên mạng email-Eu-core với nhãn phòng ban. Các bảng và kết luận nhóm về E2/E4 phụ thuộc vào kết quả thực nghiệm từ TV2.
+\input{sections/e4_email}

@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "plan": {
+    "experiment_id": "e4",
+    "experiment_type": "email_quality",
+    "profile": "pilot",
+    "algorithms": [
+      "lpa",
+      "retention_lpa",
+      "flpa",
+      "leiden"
+    ],
+    "cases": [
+      {
+        "case_id": "email_eu_core-1005",
+        "dataset": "email_eu_core",
+        "n_nodes": 1005,
+        "average_degree": null,
+        "mixing_mu": null,
+        "n_communities": 42
+      }
+    ],
+    "seed_pairs": [
+      [
+        0,
+        91001
+      ],
+      [
+        0,
+        91002
+      ],
+      [
+        0,
+        91003
+      ]
+    ],
+    "timeout_seconds": 30
+  },
+  "environment": {
+    "utc_time": "2026-11-28T12:20:38.238245+00:00",
+    "os": "Windows-10-10.0.26300-SP0",
+    "arch": "AMD64",
+    "logical_cpus": 16,
+    "cpu_model": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics",
+    "memory_bytes": "29860155392",
+    "thread_environment": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    },
+    "python": "3.11.7",
+    "packages": {
+      "numpy": "2.0.2",
+      "scipy": "1.13.1",
+      "scikit-learn": "1.6.1",
+      "networkx": "3.2.1",
+      "pandas": "2.2.3",
+      "igraph": "0.11.9",
+      "leidenalg": "0.10.2",
+      "matplotlib": "3.9.4",
+      "marimo": "0.13.15",
+      "wandb": "0.19.11"
+    },
+    "source_commit": "ebdd474b81a46adb0f67e301e0a7d4e79a104531",
+    "source_changes": ""
+  },
+  "dataset_audit": {
+    "source": "https://snap.stanford.edu/data/email-Eu-core.html",
+    "source_sha256": {
+      "email-Eu-core.txt.gz": "4b47acdb80197b085fe63c819c357ae488131ee904ed93d1b219a68b0f9e245f",
+      "email-Eu-core-department-labels.txt.gz": "e5abe5b4581a480032a63adcf2576c161785f45692642c6ebb0b1276f0f33669"
+    },
+    "directed_contact_rows": 25571,
+    "self_loop_rows_removed": 642,
+    "contact_rows_merged": 8865,
+    "n_nodes": 1005,
+    "n_edges": 16064,
+    "n_isolates": 19,
+    "n_communities_true": 42,
+    "average_degree": 31.9681592039801,
+    "mixing_mu_realized": 0.6642803784860558,
+    "graph_sha256": "e259bfe81c74c4701039f90dadc6511b5583e5c5eda4508fdc194f8bab7c2b04"
+  },
+  "counts": {
+    "ok": 12
+  },
+  "sha256": {
+    "figures/email_quality.pdf": "57ffd77f824dab3b81514930f2c560bcb8b90793407fc83bbe6439ad32d150b9",
+    "figures/email_quality.png": "090d8503c15f5b1a573455516c7182ed8fa42bcbcf75b76d371274775ed6674b",
+    "paired.csv": "ff0b2bd2d395954c7cf0a032409fbd209d8b604816d5a941b005fcff8073c288",
+    "raw.csv": "2d232f87f71e19d79a1409dd2c50723e395a93bff8f7d5260eb91bd928daad19",
+    "summary.csv": "742451fb7469eef8fc118d4ce4a3071414a36537187793214c7e0a03bcc2558e"
+  }
+}
