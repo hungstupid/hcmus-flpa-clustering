@@ -2,17 +2,21 @@
 \label{sec:experiments}
 
 \subsection{Dữ liệu và giao thức}
-E1 khảo sát ER (Erdős–Rényi), BA (Barabási–Albert) và SBM (stochastic block model) tại $n\in\{1000,5000,10000,50000,100000\}$. Bậc đích $d=10$. ER có xác suất cạnh $d/(n-1)$. BA thêm $q=5$ cạnh mỗi đỉnh mới, theo quy tắc đính kèm ưu tiên bậc. SBM chia đều đỉnh thành $k=100$ nhóm, với $s=n/k$ đỉnh mỗi nhóm. Tham số trộn $\mu$ là tỉ phần kỳ vọng của bậc nối sang nhóm khác. Để mỗi đỉnh có bậc nội kỳ vọng $(1-\mu)d$ và bậc ngoại kỳ vọng $\mu d$, ta chọn
+E1 khảo sát ER (Erdős–Rényi), BA (Barabási–Albert) và SBM (stochastic block model) trên năm kích thước 1.000, 5.000, 10.000, 50.000 và 100.000 đỉnh. Bậc đích $d=10$. ER có xác suất cạnh $d/(n-1)$. BA thêm $q=5$ cạnh mỗi đỉnh mới, theo quy tắc đính kèm ưu tiên bậc. SBM chia đều đỉnh thành $k=100$ nhóm, với $s=n/k$ đỉnh mỗi nhóm. Tham số trộn $\mu$ là tỉ phần kỳ vọng của bậc nối sang nhóm khác. Để mỗi đỉnh có bậc nội kỳ vọng $(1-\mu)d$ và bậc ngoại kỳ vọng $\mu d$, ta chọn
 \begin{equation}
  p_{\mathrm{in}}=\frac{(1-\mu)d}{s-1},\qquad
  p_{\mathrm{out}}=\frac{\mu d}{n-s}.
  \label{eq:sbm}
 \end{equation}
-Các mẫu trong E1 dùng $\mu=0.6$. E3 cố định $n=5000$ và dùng $\mu\in\{0.30,0.45,0.60\}$. Với mỗi cặp khối, bộ sinh lấy số cạnh theo nhị thức rồi rút đều các chỉ mục cạnh không hoàn lại. Khi nhóm có $M$ cạnh ứng viên với xác suất chung $p$, xác suất của một tập $K$ cạnh cụ thể là ${M\choose K}p^K(1-p)^{M-K}/{M\choose K}$. Đây là xác suất của một hiện thực Bernoulli độc lập, còn chi phí bộ nhớ tỷ lệ với số cạnh được sinh. Tỉ lệ trộn thực nghiệm bằng số cạnh nối khác nhóm chia cho $m$ và được lưu riêng trong CSV.
+Các mẫu trong E1 dùng $\mu=0.6$. E3 cố định $n=5000$ và dùng $\mu\in\{0.30,0.45,0.60\}$. Với mỗi cặp khối, bộ sinh lấy số cạnh theo nhị thức rồi rút đều các chỉ mục cạnh không hoàn lại. Khi nhóm có $M$ cạnh ứng viên với xác suất chung $p$, xác suất của một tập $K$ cạnh cụ thể là $\binom{M}{K}p^K(1-p)^{M-K}/\binom{M}{K}$. Đây là xác suất của một hiện thực Bernoulli độc lập, còn chi phí bộ nhớ tỷ lệ với số cạnh được sinh. Tỉ lệ trộn thực nghiệm bằng số cạnh nối khác nhóm chia cho $m$ và được lưu riêng trong CSV.
 
 Đồ thị được chuẩn hoá một lần cho từng cặp seed, với mỗi cạnh xuất hiện hai chiều trong danh sách kề và một lần trong bảng cạnh. Các đỉnh cô lập giữ nguyên. Node ID, topology và labels thật có thứ tự chung, nhưng hàm phát hiện chỉ nhận đồ thị và algorithm seed. Chúng tôi lưu dấu vân tay SHA-256 của cạnh chuẩn hoá để kiểm tra ghép cặp. LPA, Retention-LPA, FLPA và Leiden chạy tuần tự trên cùng topology. Thứ tự chạy được xoay qua các lượt lặp để giảm ảnh hưởng gắn cố định một thuật toán với vị trí chạy trước hoặc sau.
 
-Pilot dùng 3 cặp seed để kiểm chỉ số, timeout và tương thích. Benchmark chính dùng 10 cặp cho mỗi cấu hình. Graph seed và algorithm seed đi theo hai dãy riêng, còn mọi thuật toán trong một cặp có cùng giá trị algorithm seed. Hệ thống thử nghiệm là Apple M1, 8~GiB RAM, macOS arm64, Python 3.12.15. Các phiên bản chính xác của thư viện được lưu trong manifest. Leiden dùng \texttt{leidenalg} 0.10.2 và igraph 0.11.9, tối ưu modularity chuẩn với độ phân giải 1 và hai vòng tối ưu. Đối chiếu tác giả dùng một bản igraph C độc lập. Giới hạn mỗi lượt lần lượt là 90 giây ở E1 và 30 giây ở E3. Bộ đo thời gian gồm khởi tạo nhãn, lịch xử lý và điều kiện dừng. Tạo đồ thị, chuyển định dạng và đánh giá chất lượng nằm ngoài khoảng đo. Dùng đồng hồ đơn điệu \texttt{perf\_counter} cho Python và \texttt{CLOCK\_MONOTONIC} cho trình đối chiếu C.
+Pilot dùng 3 cặp seed để kiểm chỉ số, timeout và tương thích. Benchmark chính dùng 10 cặp cho mỗi cấu hình. Graph seed và algorithm seed đi theo hai dãy riêng, còn mọi thuật toán trong một cặp có cùng giá trị algorithm seed. Hệ thống thử nghiệm là Apple M1, 8~GiB RAM, macOS arm64, Python 3.12.15. Các phiên bản chính xác của thư viện được lưu trong manifest. Leiden dùng \texttt{leidenalg} 0.10.2 và igraph 0.11.9, tối ưu modularity chuẩn với độ phân giải 1 và hai vòng tối ưu. Đối chiếu tác giả dùng một bản igraph C độc lập. Giới hạn mỗi lượt lần lượt là 90 giây ở E1 và 30 giây ở E3. Với Python, thời gian gồm khởi tạo nhãn, lịch xử lý, điều kiện dừng, bộ
+đếm và kiểm tra ngân sách. Timer Leiden bao quanh lời gọi tối ưu modularity
+và truy xuất nhãn. Tạo đồ thị, chuyển định dạng, maximality hậu kiểm và
+đánh giá chất lượng đều nằm ngoài khoảng đo. Đối chiếu C đo lời gọi thư
+viện sau khi nạp đồ thị và đặt seed. Giao thức dùng đồng hồ đơn điệu \texttt{perf\_counter} cho Python và \texttt{CLOCK\_MONOTONIC} cho trình đối chiếu C.
 
 \subsection{Độ đo và cách tổng hợp}
 Gọi $T$ là nhãn thật và $C$ là phân hoạch dự đoán, xét khi chọn đều một trong $n$ đỉnh. Độ tương hỗ chuẩn hoá (normalized mutual information, NMI) dùng entropy $H(T),H(C)$ và thông tin tương hỗ $I(T;C)$ theo chuẩn hoá số học~\cite{danon}.
@@ -20,7 +24,7 @@ Gọi $T$ là nhãn thật và $C$ là phân hoạch dự đoán, xét khi chọ
  \NMI = \frac{2I(T;C)}{H(T)+H(C)}.
  \label{eq:nmi}
 \end{equation}
-Một phân hoạch chia rất mịn vẫn có thể cho NMI đáng kể, vì nhãn mịn mang thông tin về nhóm thật. NMI được đọc bên cạnh ARI và ACC. Đặt $n_{ij}$ là số đỉnh thuộc nhóm thật $i$ và nhóm dự đoán $j$. Các tổng hàng và cột là $n_{i\cdot}$ và $n_{\cdot j}$. Đặt $U=\sum_i{n_{i\cdot}\choose2}$, $V'=\sum_j{n_{\cdot j}\choose2}$, $W'=\sum_{ij}{n_{ij}\choose2}$ và $P={n\choose2}$. Adjusted Rand Index (ARI) hiệu chỉnh đồng thuận cặp đỉnh bằng kỳ vọng $UV'/P$ với kích thước nhóm cố định~\cite{hubert}.
+Một phân hoạch chia rất mịn vẫn có thể cho NMI đáng kể, vì nhãn mịn mang thông tin về nhóm thật. NMI được đọc bên cạnh ARI và ACC. Đặt $n_{ij}$ là số đỉnh thuộc nhóm thật $i$ và nhóm dự đoán $j$. Các tổng hàng và cột là $n_{i\cdot}$ và $n_{\cdot j}$. Đặt $U=\sum_i\binom{n_{i\cdot}}{2}$, $V'=\sum_j\binom{n_{\cdot j}}{2}$, $W'=\sum_{ij}\binom{n_{ij}}{2}$ và $P=\binom{n}{2}$. Adjusted Rand Index (ARI) hiệu chỉnh đồng thuận cặp đỉnh bằng kỳ vọng $UV'/P$ với kích thước nhóm cố định~\cite{hubert}.
 \begin{equation}
  \ARI=\frac{W'-UV'/P}{(U+V')/2-UV'/P}.
  \label{eq:ari}
@@ -44,7 +48,9 @@ Gọi $t_{a,r}$ là thời gian phương pháp $a$ ở lần lặp $r$, $t_{F,r}
  S_a=\frac{1}{|R|}\sum_{r\in R}\frac{t_{a,r}}{t_{F,r}}.
  \label{eq:speedup}
 \end{equation}
-CSV còn lưu tỷ số của hai trung bình trên $R$. Hai phép tổng hợp khác nhau khi thời gian FIFO biến thiên. Tất cả thống kê có sai số biểu diễn dùng SD mẫu. Chúng tôi công bố cả lượt lỗi hoặc timeout, với chỉ số chất lượng vắng mặt, và dùng toàn bộ lượt làm mẫu số tính tỉ lệ hoàn thành. Bộ đếm \texttt{node\_visits} gồm cả xét cập nhật lẫn xét điều kiện dừng. \texttt{label\_updates} chỉ gồm các đổi nhãn thực tế. Hai đại lượng có thể chênh lệch đáng kể khi phần lớn đỉnh đã ổn định.
+CSV còn lưu tỷ số của hai trung bình trên $R$. Hai phép tổng hợp khác nhau khi thời gian FIFO biến thiên. Các hình và bảng mô tả biến thiên giữa lượt bằng SD mẫu. Chúng tôi công bố cả lượt lỗi hoặc timeout, với chỉ số chất lượng vắng mặt, và dùng toàn bộ lượt làm mẫu số tính tỉ lệ hoàn thành. Bộ đếm \texttt{node\_visits} gồm cả xét cập nhật lẫn xét điều kiện dừng. \texttt{label\_updates} chỉ gồm các đổi nhãn thực tế. \texttt{neighbor\_examinations} cộng bậc của đỉnh mỗi lần đếm phiếu hoặc
+kiểm tra dừng, và cộng thêm bậc khi FLPA quét láng giềng để đưa lại. Bộ đếm
+cho thấy hai lượt ghé có thể có chi phí rất khác nếu bậc khác nhau.
 
 \subsection{E1 — chi phí và đối chiếu Figure 1}
 \label{sec:e1}
@@ -107,9 +113,32 @@ Hình~\ref{fig:e3} và Bảng~\ref{tab:e3} so sánh ba biến thể trên 90 lư
 
 Tại $\mu=0.30$, LIFO xử lý trung bình 43.296 lượt so với 18.293 ở FIFO, đổi nhãn xấp xỉ gấp đôi và tốn thời gian trung bình ghép cặp gấp $2.45\pm0.14$ lần. Chất lượng theo ACC tăng từ 0,966 lên 0,985, với số nhóm trung bình 100,2 sát 100 nhóm thật. Tại $\mu=0.45$, chi phí LIFO tăng lên $4.34\pm0.23$ lần, còn ACC tăng khoảng 0,023 trong khi NMI tăng khoảng 0,006. Cả hai lịch tìm được cấu trúc rõ ở hai mức này. Chất lượng nhích lên có thể có giá trị tùy mục tiêu, nhưng cần cân nhắc số lượt xử lý tăng.
 
-Tại $\mu=0.60$, tỷ lệ thời gian LIFO/FIFO ghép cặp là $4.82\pm0.91$ theo~\eqref{eq:speedup}. LIFO quy về một cụm ở 10/10 lần, với NMI và ARI bằng 0, ACC bằng 0,01. FIFO dự đoán 12,4 cụm trung bình, NMI chỉ 0,073, thể hiện khó khôi phục 100 khối trong cấu hình này. Mỗi biến thể vẫn có maximality 100\% trong các lượt hoàn thành. Một cơ chế phù hợp là LIFO ưu tiên kéo dài quỹ đạo của nhóm đỉnh vừa đổi, dẫn tới bành trướng nhãn trong đồ thị nhiều cạnh giữa nhóm. Ablation đo kết quả và công việc. Kiểm tra cơ chế này sẽ cần trace chi tiết của từng diễn tiến nhãn.
+Tại $\mu=0.60$, tỷ lệ thời gian LIFO/FIFO ghép cặp là
+$4.82\pm0.91$ theo~\eqref{eq:speedup}. LIFO trả một cụm trong 10/10 lượt
+(NMI và ARI bằng 0, ACC bằng 0,01). FIFO và enqueue-all cũng trả một cụm
+trong 9/10 lượt, với ngoại lệ lần lượt là 115 và 125 cụm trên hai cặp
+seed khác nhau. Vì vậy số cụm trung bình 12,4 của FIFO che đi sự suy
+giảm xảy ra trong đa số lượt. Cả 30 kết quả ở mức này đều maximal.
+Giả thuyết LIFO làm một nhãn lan sâu hơn vì nó ưu tiên xử lý láng giềng
+vừa xếp lại phù hợp với lịch thực thi. Cần trace diễn tiến từng nhãn và
+kiểm soát hướng đọc hoán vị ban đầu để kiểm chứng cơ chế đó.
 
-Bỏ điều kiện lọc và đưa lại mọi láng giềng làm số lượt tăng lần lượt khoảng 3.387, 2.706 và 11.234 ở ba mức $\mu$, còn thời gian ghép cặp tăng khoảng 12,4\%, 5,4\% và 18,9\%. Chênh lệch NMI trung bình đều dưới 0,004 theo trị tuyệt đối. Bốc lại nhãn trong thế hoà có thể tạo quỹ đạo mới và đưa thuật toán đến một phân hoạch maximal khác. Kết quả trên ba cấu hình gợi ý rằng lọc chọn láng giềng giảm đánh giá lại, với dao động nhỏ về chất lượng trong mẫu này. E3 chỉ thay một yếu tố mỗi lần trên một họ đồ thị và một kích thước, nên tác động của LIFO lên hub BA hoặc mạng email vẫn cần phép đo riêng.
+Bỏ điều kiện lọc và đưa lại mọi láng giềng làm số lượt tăng lần lượt
+khoảng 3.387, 2.706 và 11.234. Thời gian ghép cặp tăng khoảng 12,4\%,
+5,4\% và 18,9\%. Ở $\mu=0.60$, LIFO duyệt khoảng 3,42 triệu mục láng
+giềng mỗi lượt chạy, so với 0,75 triệu ở FIFO và 0,87 triệu ở enqueue-all.
+Bốc lại nhãn trong thế hoà có thể tạo quỹ đạo mới dù giữ nguyên FIFO.
+
+Với 10 cặp, chúng tôi ước lượng khoảng Student $t$ 95\% theo từng
+thước đo, lấy trung bình mẫu cộng trừ $t_{0.975,9}$ lần sai số chuẩn
+$SD/\sqrt{10}$. Khoảng của tỷ lệ LIFO/FIFO tại $\mu=0.60$ là
+$[4.17,5.47]$, còn khoảng chênh lệch NMI là $[-0.239,0.092]$. Với
+enqueue-all, các khoảng tương ứng là $[1.05,1.33]$ và
+$[-0.249,0.256]$. Các khoảng giả định cặp seed độc lập và trung bình
+mẫu đủ gần phân phối chuẩn. Chúng chỉ mang tính thăm dò vì có ít cặp,
+không hiệu chỉnh đa so sánh và phân phối chất lượng tại $\mu=0.60$
+tập trung tại một cụm với vài ngoại lệ. Chênh lệch NMI trung bình gần
+0 ở enqueue-all vì thế chưa đủ để kết luận hai biến thể tương đương.
 
 \subsection{Phần thực nghiệm tích hợp của TV2}
 Figure~4 trái của bài báo dùng SBM 100.000 đỉnh và khảo sát NMI theo $\mu$. Bài báo tường thuật giảm độ khôi phục quanh $\mu=0.4$ đến $0.5$~\cite{flpa}. E3 hiện tại dùng 5.000 đỉnh và được thiết kế để đánh giá variant hàng đợi. E2 của TV2 cần đo đủ sweep Figure~4, còn E4 cần đánh giá trên mạng email-Eu-core với nhãn phòng ban. Các bảng và kết luận nhóm về E2/E4 phụ thuộc vào kết quả thực nghiệm từ TV2.

@@ -52,7 +52,8 @@ def test_reproducible_seed(algorithm):
     )
 
 
-def test_lpa_flpa_draw_from_ties_while_retention_keeps_maximal_label(monkeypatch):
+@pytest.fixture
+def last_tie_rng(monkeypatch):
     class LastTie:
         def __init__(self, seed):
             pass
@@ -64,6 +65,9 @@ def test_lpa_flpa_draw_from_ties_while_retention_keeps_maximal_label(monkeypatch
             return choices[-1]
 
     monkeypatch.setattr("flpa.algorithms.Random", LastTie)
+
+
+def test_lpa_flpa_draw_from_ties_while_retention_keeps_maximal_label(last_tie_rng):
     graph = Graph.from_networkx(nx.path_graph(3))
     lpa = detect_communities(graph, "lpa", 1)
     retention = detect_communities(graph, "retention_lpa", 1)
@@ -90,3 +94,31 @@ def test_maximality_rejects_invalid_partitions():
     assert not labels_are_maximal(graph, [0, 1, 2])
     with pytest.raises(ValueError, match="one label"):
         labels_are_maximal(graph, [0, 1])
+
+
+@pytest.mark.parametrize("algorithm", PYTHON_ALGORITHMS)
+def test_random_graph_invariants(algorithm):
+    from collections import Counter
+
+    for graph_seed in range(12):
+        graph = Graph.from_networkx(nx.gnp_random_graph(17, graph_seed / 13, seed=graph_seed))
+        for seed in range(8):
+            result = detect_communities(graph, algorithm, seed, max_visits=20_000)
+            assert result.status == "ok", (algorithm, graph_seed, seed)
+            if algorithm.startswith("flpa"):
+                assert result.update_visits == graph.n_nodes + result.requeues
+            for node, neighbors in enumerate(graph.neighbors):
+                votes = Counter(result.labels[neighbor] for neighbor in neighbors)
+                assert votes[result.labels[node]] == max(votes.values(), default=0)
+
+
+def test_lifo_and_enqueue_all_change_only_their_queue_operation(last_tie_rng):
+    graph = Graph.from_networkx(nx.path_graph(3))
+    fifo, lifo, enqueue_all = (
+        detect_communities(graph, variant, 1)
+        for variant in ("flpa", "flpa_lifo", "flpa_all")
+    )
+    assert fifo.labels == enqueue_all.labels == (2, 2, 2)
+    assert lifo.labels == (1, 1, 1)
+    assert fifo.requeues == 1
+    assert enqueue_all.requeues == 2

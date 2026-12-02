@@ -89,3 +89,31 @@ def test_email_loader_rejects_corrupt_cached_input(tmp_path):
     (tmp_path / "email-Eu-core.txt.gz").write_bytes(b"corrupt download")
     with pytest.raises(ValueError, match="unexpected SHA-256"):
         load_email_eu_core(tmp_path)
+
+
+def test_verifier_rejects_changed_seed_even_with_updated_checksum(tmp_path):
+    import hashlib
+    import json
+
+    from scripts.verify_results import verify
+
+    plan = load_plan(CONFIG, "smoke")
+    raw = pd.DataFrame(iter_runs(plan))
+    raw.to_csv(tmp_path / "raw.csv", index=False)
+    summarize(raw).to_csv(tmp_path / "summary.csv", index=False)
+    paired_summary(raw).to_csv(tmp_path / "paired.csv", index=False)
+
+    def write_manifest():
+        checksums = {name: hashlib.sha256((tmp_path / name).read_bytes()).hexdigest()
+                     for name in ("raw.csv", "summary.csv", "paired.csv")}
+        (tmp_path / "manifest.json").write_text(json.dumps({
+            "plan": plan, "sha256": checksums, "counts": {"ok": 3},
+        }))
+
+    write_manifest()
+    assert verify(tmp_path, config=CONFIG) == {"ok": 3}
+    raw.loc[0, "algorithm_seed"] += 10
+    raw.to_csv(tmp_path / "raw.csv", index=False)
+    write_manifest()
+    with pytest.raises(AssertionError, match="algorithm_seed"):
+        verify(tmp_path, config=CONFIG)
