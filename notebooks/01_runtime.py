@@ -21,12 +21,39 @@ def _():
     import marimo as mo
     import pandas as pd
 
-    root = Path(__file__).resolve().parents[1]
+    # The GitHub mirror can start with the notebook file alone.
+    root = Path(__file__).resolve().parent.parent
+    if not (root / "src/flpa/experiments.py").is_file():
+        from io import BytesIO
+        from tempfile import TemporaryDirectory
+        from urllib.request import urlopen
+        from zipfile import ZipFile
+
+        revision = "e8fd935c2d58c1a8b8e6eba091b32df1841b016f"
+        url = f"https://codeload.github.com/hungstupid/hcmus-flpa-clustering/zip/{revision}"
+        workspace = TemporaryDirectory(prefix="flpa-e1-")
+        root = Path(workspace.name)
+        prefix = f"hcmus-flpa-clustering-{revision}/"
+        wanted = {
+            "configs/e1_runtime.json", "results/e1/raw.csv",
+            *(f"results/comparison/{name}" for name in ("e1_figure1.csv", "e1_author_same_graph.csv",)),
+        }
+        with urlopen(url, timeout=30) as response, ZipFile(BytesIO(response.read())) as archive:
+            for entry in archive.namelist():
+                relative = entry[len(prefix):]
+                if entry.startswith(prefix) and (
+                    relative in wanted or Path(relative).parent == Path("src/flpa") and relative.endswith(".py")
+                ):
+                    output = root / relative
+                    output.parent.mkdir(parents=True, exist_ok=True)
+                    output.write_bytes(archive.read(entry))
+    else:
+        workspace = None
     sys.path.insert(0, str(root / "src"))
     from flpa.experiments import iter_runs, load_plan, paired_summary, summarize
     from flpa.plotting import runtime_figure
 
-    return iter_runs, load_plan, mo, os, paired_summary, pd, root, runtime_figure, summarize
+    return iter_runs, load_plan, mo, os, paired_summary, pd, root, runtime_figure, summarize, workspace
 
 
 @app.cell
@@ -48,8 +75,9 @@ def _(mo):
 
 
 @app.cell
-def _(mo, os, root):
-    bundle = root / "results" / "e1"
+def _(mo, os, root, workspace):
+    # Keep downloaded dependencies available during reactive execution.
+    bundle = (type(root)(workspace.name) if workspace else root) / "results" / "e1"
     default = os.environ.get("FLPA_NOTEBOOK_MODE", "main" if (bundle / "raw.csv").is_file() else "smoke")
     mode = mo.ui.dropdown(["main", "smoke"], value=default, label="Chế độ")
     mo.vstack([mode, mo.md("`main` đọc 600 lượt đã đo. `smoke` sinh lại ba đồ thị 1.000 đỉnh và chạy thật bốn thuật toán.")])

@@ -21,12 +21,39 @@ def _():
     import marimo as mo
     import pandas as pd
 
-    root = Path(__file__).resolve().parents[1]
+    # The GitHub mirror can start with the notebook file alone.
+    root = Path(__file__).resolve().parent.parent
+    if not (root / "src/flpa/experiments.py").is_file():
+        from io import BytesIO
+        from tempfile import TemporaryDirectory
+        from urllib.request import urlopen
+        from zipfile import ZipFile
+
+        revision = "e8fd935c2d58c1a8b8e6eba091b32df1841b016f"
+        url = f"https://codeload.github.com/hungstupid/hcmus-flpa-clustering/zip/{revision}"
+        workspace = TemporaryDirectory(prefix="flpa-e3-")
+        root = Path(workspace.name)
+        prefix = f"hcmus-flpa-clustering-{revision}/"
+        wanted = {
+            "configs/e3_ablation.json", "results/e3/raw.csv",
+            *(f"results/comparison/{name}" for name in ("e3_paired_ci.csv",)),
+        }
+        with urlopen(url, timeout=30) as response, ZipFile(BytesIO(response.read())) as archive:
+            for entry in archive.namelist():
+                relative = entry[len(prefix):]
+                if entry.startswith(prefix) and (
+                    relative in wanted or Path(relative).parent == Path("src/flpa") and relative.endswith(".py")
+                ):
+                    output = root / relative
+                    output.parent.mkdir(parents=True, exist_ok=True)
+                    output.write_bytes(archive.read(entry))
+    else:
+        workspace = None
     sys.path.insert(0, str(root / "src"))
     from flpa.experiments import iter_runs, load_plan, paired_summary, summarize
     from flpa.plotting import ablation_figure
 
-    return ablation_figure, iter_runs, load_plan, mo, os, paired_summary, pd, root, summarize
+    return ablation_figure, iter_runs, load_plan, mo, os, paired_summary, pd, root, summarize, workspace
 
 
 @app.cell
@@ -47,8 +74,9 @@ def _(mo):
 
 
 @app.cell
-def _(mo, os, root):
-    bundle = root / "results" / "e3"
+def _(mo, os, root, workspace):
+    # Keep downloaded dependencies available during reactive execution.
+    bundle = (type(root)(workspace.name) if workspace else root) / "results" / "e3"
     default = os.environ.get("FLPA_NOTEBOOK_MODE", "main" if (bundle / "raw.csv").is_file() else "smoke")
     mode = mo.ui.dropdown(["main", "smoke"], value=default, label="Chế độ")
     mo.vstack([mode, mo.md("`main` đọc 90 lượt đã đo. `smoke` chạy ba biến thể trên một đồ thị 1.000 đỉnh.")])
@@ -103,11 +131,32 @@ def _(mo, pairs):
 
 
 @app.cell
-def _(mo, pairs):
+def _(mo, pd, plan, root):
+    view = None
+    if plan["profile"] == "main":
+        ci = pd.read_csv(root / "results/comparison/e3_paired_ci.csv")
+        view = mo.vstack([
+            mo.md("## Khoảng tin cậy ghép cặp 95%\n\nKhoảng Student t theo từng chỉ số, "
+                  "10 cặp và không hiệu chỉnh đa so sánh. Ở μ = 0,60, phần lớn lượt "
+                  "trả một cụm nên khoảng cho chất lượng chỉ mang tính thăm dò."),
+            mo.ui.table(ci[["mixing_mu", "algorithm", "measure", "mean", "ci95_low", "ci95_high"]].round(4),
+                        page_size=8, selection=None),
+        ])
+    view
+    return
+
+
+@app.cell
+def _(mo, pairs, raw):
     hard = pairs[pairs.mixing_mu == pairs.mixing_mu.max()]
     details = "\n    ".join(
         f"- `{row.algorithm}` có tỷ lệ thời gian **{row.speedup_mean:.2f}×** và ΔNMI **{row.nmi_delta_mean:+.3f}**."
         for row in hard.itertuples()
+    )
+    hard_trials = raw[raw.mixing_mu == raw.mixing_mu.max()]
+    collapsed = ", ".join(
+        f"`{variant}` **{part.n_predicted_clusters.eq(1).sum()}/{len(part)}**"
+        for variant, part in hard_trials.groupby("algorithm")
     )
     mo.md(f"""
     ## Diễn giải và hạn chế
@@ -116,11 +165,12 @@ def _(mo, pairs):
 
     {details}
 
-    LIFO ưu tiên đỉnh vừa được đưa lại, cho phép nhãn mới lan sâu trước khi
+    Số lượt trả một cụm ở mức này là {collapsed}.
+    Giả thuyết cơ chế: LIFO ưu tiên đỉnh vừa được đưa lại, cho phép nhãn mới lan sâu trước khi
     một số đỉnh trong hoán vị ban đầu được xử lý. FIFO cho đỉnh chờ lâu hơn đi
     trước. Cả hai thứ tự có thể hội tụ đến phân hoạch maximal khác nhau.
     Biến thể enqueue-all cũng có thể thay đổi quỹ đạo khi lấy mẫu lại giữa các nhãn hoà.
-    Các con số phụ thuộc vào cấu hình SBM và mười cặp seed. NMI cao cần được
+    Các con số phụ thuộc vào cấu hình SBM và số cặp seed. NMI cao cần được
     đọc cùng ARI, ACC và số cụm để đánh giá hiện tượng phân mảnh hoặc gộp cụm.
 
     ## Tái lập
