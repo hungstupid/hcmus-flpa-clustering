@@ -12,6 +12,7 @@ STYLES = {
     "flpa": ("FLPA FIFO", "#156e73", "D"),
     "leiden": ("Leiden", "#493d35", "^"),
     "flpa_lifo": ("FLPA LIFO", "#bd412d", "s"),
+    "flpa_lifo_aligned": ("LIFO, cùng thứ tự đầu", "#946318", "v"),
     "flpa_all": ("FIFO, mọi láng giềng", "#73539a", "^"),
 }
 
@@ -51,8 +52,9 @@ def ablation_figure(summary) -> Figure:
     for ax, (metric, ylabel) in zip(fig.subplots(1, 3), [
         ("runtime_seconds", "Thời gian (giây)"), ("node_visits", "Lượt xử lý / đỉnh"), ("nmi", "NMI"),
     ]):
-        for algorithm in ("flpa", "flpa_lifo", "flpa_all"):
-            _series(ax, summary, "mixing_mu", metric, algorithm, per_node=metric == "node_visits")
+        for algorithm in ("flpa", "flpa_lifo", "flpa_all", "flpa_lifo_aligned"):
+            if algorithm in summary.algorithm.values:
+                _series(ax, summary, "mixing_mu", metric, algorithm, per_node=metric == "node_visits")
         ax.set(xlabel="Mixing μ", ylabel=ylabel)
         ax.set_xticks(sorted(summary.mixing_mu.unique()))
         if metric == "runtime_seconds":

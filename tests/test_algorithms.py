@@ -122,3 +122,14 @@ def test_lifo_and_enqueue_all_change_only_their_queue_operation(last_tie_rng):
     assert lifo.labels == (1, 1, 1)
     assert fifo.requeues == 1
     assert enqueue_all.requeues == 2
+
+
+def test_lifo_alignment_preserves_fifo_initial_visit_order(last_tie_rng):
+    graph = Graph.from_networkx(nx.path_graph(3))
+    original = detect_communities(graph, "flpa_lifo", 1)
+    aligned = detect_communities(graph, "flpa_lifo_aligned", 1)
+    fifo = detect_communities(graph, "flpa", 1)
+    assert aligned.labels == fifo.labels == (2, 2, 2)
+    assert original.labels == (1, 1, 1)
+    assert labels_are_maximal(graph, aligned.labels)
+    assert aligned.update_visits == graph.n_nodes + aligned.requeues
