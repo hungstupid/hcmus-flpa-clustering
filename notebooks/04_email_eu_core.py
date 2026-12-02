@@ -22,18 +22,52 @@ def _():
     import marimo as mo
     import pandas as pd
 
-    root = Path(__file__).resolve().parents[1]
+    # A notebook opened on its own needs the same code and data as the checkout.
+    root = Path(__file__).resolve().parent.parent
+    workspace = None
+    if not (root / "src/flpa/experiments.py").is_file():
+        import ssl
+        from io import BytesIO
+        from tempfile import TemporaryDirectory
+        from urllib.request import urlopen
+        from zipfile import ZipFile
+
+        import certifi
+
+        revision = "75ccff754f9caaaf48818f21a8bf15d24b50d1a4"
+        url = f"https://codeload.github.com/hungstupid/hcmus-flpa-clustering/zip/{revision}"
+        prefix = f"hcmus-flpa-clustering-{revision}/"
+        workspace = TemporaryDirectory(prefix="flpa-e4-")
+        root = Path(workspace.name)
+        wanted = {
+            "configs/e4_email_eu_core.json",
+            "results/e4/manifest.json",
+            "results/e4/raw.csv",
+            "results/pilot/e4/manifest.json",
+            "results/pilot/e4/raw.csv",
+        }
+        tls = ssl.create_default_context(cafile=certifi.where())
+        with urlopen(url, timeout=30, context=tls) as response, ZipFile(BytesIO(response.read())) as archive:
+            for entry in archive.namelist():
+                if not entry.startswith(prefix):
+                    continue
+                relative = Path(entry[len(prefix):])
+                if relative.as_posix() in wanted or (relative.parent == Path("src/flpa") and relative.suffix == ".py"):
+                    output = root / relative
+                    output.parent.mkdir(parents=True, exist_ok=True)
+                    output.write_bytes(archive.read(entry))
     sys.path.insert(0, str(root / "src"))
     from flpa.data import load_email_eu_core
     from flpa.experiments import iter_runs, load_plan, summarize
     from flpa.plotting import email_quality_figure
 
-    return email_quality_figure, iter_runs, json, load_email_eu_core, load_plan, mo, os, pd, root, summarize
+    return email_quality_figure, iter_runs, json, load_email_eu_core, load_plan, mo, os, pd, root, summarize, workspace
 
 
 @app.cell
-def _(mo, os, root):
-    bundles = {"main": root / "results" / "e4", "pilot": root / "results" / "pilot" / "e4"}
+def _(mo, os, root, workspace):
+    data_root = type(root)(workspace.name) if workspace else root
+    bundles = {"main": data_root / "results" / "e4", "pilot": data_root / "results" / "pilot" / "e4"}
     choices = [profile for profile, directory in bundles.items() if (directory / "manifest.json").is_file()]
     choices.append("smoke")
     mode = mo.ui.dropdown(choices, value=os.environ.get("FLPA_NOTEBOOK_MODE", choices[0]), label="Chế độ")

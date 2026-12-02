@@ -15,7 +15,7 @@
 \EtwoPaperTable
 \end{table*}
 
-Hình~\ref{fig:e2} trình bày NMI, ARI và $Q$ theo độ trộn. Mỗi $\mu$ có 10 hiện thực SBM dùng chung cho mọi thuật toán. E2 hoàn thành 320/320 lượt. Bảng~\ref{tab:e2paper} tập trung vào ba mức chuyển tiếp, còn bảng CSV trong repo cung cấp so sánh đủ 32 điểm. NMI tham chiếu lấy từ toạ độ các đường trung bình trong PDF, hiệu chuẩn bằng mốc NMI bằng 0 và 1 rồi làm tròn đến 0,001. Chênh lệch phần trăm ở gần 0 rất nhạy với sai số đọc. Khi diễn giải các điểm này, chúng tôi dựa vào chênh lệch tuyệt đối và số cụm dự đoán.
+Hình~\ref{fig:e2} trình bày NMI, ARI và $Q$ theo độ trộn. Mỗi $\mu$ có 10 hiện thực SBM dùng chung cho mọi thuật toán. E2 hoàn thành 320/320 lượt. Bảng~\ref{tab:e2paper} tập trung vào ba mức chuyển tiếp, còn bảng CSV trong repo cung cấp so sánh đủ 32 điểm. NMI tham chiếu lấy từ toạ độ các đường trung bình trong PDF, hiệu chuẩn bằng mốc NMI bằng 0 và 1 rồi làm tròn đến 0,001. Chữ số cuối phụ thuộc độ phân giải của hình và không đại diện cho độ chính xác của bảng gốc. Chênh lệch phần trăm ở gần 0 rất nhạy với sai số đọc. Khi diễn giải các điểm này, chúng tôi dựa vào chênh lệch tuyệt đối và số cụm dự đoán.
 
 Ở $\mu=0.3$, FLPA và LPA đạt NMI trung bình 0,989 và 0,990, gần trùng các điểm đọc từ Figure~4. ARI cũng cao, lần lượt 0,985 và 0,988. Retention-LPA đạt NMI 0,561 trên cùng các đồ thị nhưng ARI chỉ khoảng 0,004. NMI giữ được thông tin về khối cài sẵn khi nhiều cụm nhỏ nằm bên trong một khối. ARI chấm cặp đỉnh, nên điểm giảm mạnh khi các cặp cùng khối bị tách sang nhiều cụm. Sự chênh lệch giữa hai chỉ số cho thấy cần kiểm tra độ phân mảnh để diễn giải NMI.
 

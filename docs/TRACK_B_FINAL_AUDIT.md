@@ -1,5 +1,7 @@
 # Nghiệm thu Track B · 02/12/2026
 
+Biên bản này ghi trạng thái Track B trước khi tích hợp. Đọc [nghiệm thu E1–E4](RUBRIC_AUDIT.md) để xem trạng thái hiện tại.
+
 **CONDITIONALLY READY FOR INTEGRATION.** Mã, dữ liệu E1/E3, notebook cục bộ
 và bản nháp IEEE có thể tích hợp. Chưa nghiệm thu công bố W&B và thực thi
 Run All trên Molab Server. E2, E4 và bản nộp cấp nhóm thuộc đợt tích hợp TV2.

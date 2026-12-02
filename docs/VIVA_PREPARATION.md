@@ -54,4 +54,8 @@
 
 **24. Đề xuất bước tiếp theo dựa trên các hạn chế nào?** Dùng thiết kế nhiều algorithm seed trên cùng topology để phân rã phương sai. Đánh giá FLPA làm khởi tạo cho Leiden bằng cả chất lượng và tổng runtime. Với email-Eu-core, kiểm ảnh hưởng của việc giữ hay bỏ chiều và đọc nhãn phòng ban như một chuẩn tổ chức có thể khác cộng đồng liên lạc.
 
+**25. E2 khôi phục cộng đồng đến đâu?** Tại μ = 0,30, FLPA đạt NMI 0,989. Tại μ = 0,40, trung bình còn 0,730 và 2/10 lượt gộp các đỉnh có cạnh. Tại μ = 0,50, mean gần 0. Đây là kết quả trên SBM 100.000 đỉnh bậc đích 10. Pilot 10.000 đỉnh có hành vi khác nên chưa đủ để suy ra ngưỡng.
+
+**26. Vì sao E4 giữ 19 đỉnh cô lập?** Các đỉnh có nhãn phòng ban trong dữ liệu SNAP và thuộc mẫu đánh giá. Giữ chúng cho phép các thuật toán dùng cùng tập đỉnh. FLPA trả 19 cụm đơn và một cụm cho các đỉnh có cạnh ở cả 10 lượt. NMI 0,033 còn chịu ảnh hưởng của các cụm đơn đó. Leiden đạt NMI 0,586, đồng thời còn khác nhãn phòng ban về cấu trúc.
+
 Đọc thêm [giao thức experiment](EXPERIMENT_PROTOCOL.md), [mã thuật toán](../src/flpa/algorithms.py) và [bản nháp báo cáo](../report/Report-draft.pdf).
