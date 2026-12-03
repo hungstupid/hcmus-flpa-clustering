@@ -11,14 +11,14 @@ Trên BA 100.000 đỉnh, LPA và FLPA cùng trả một cụm ở cả 10 lần
 
 SBM 100.000 đỉnh có bậc trung bình thực từ 9,984 đến 10,025 và phần cạnh ngoại khối từ 0,5994 đến 0,6013. Tỷ lệ thời gian LPA/FLPA là $1.40\pm0.54$ theo cặp. LPA và FLPA lần lượt có khoảng 43,18 và 32,83 lượt xử lý trên mỗi đỉnh. Cả hai có NMI xấp xỉ 0 và ACC xấp xỉ 0,01 tại $\mu=0.60$. Retention-LPA cho NMI 0,508 trong khi ARI là 0,0015 và ACC là 0,0059 với hơn 31.000 cụm. Các mảnh nhỏ mang thông tin về nhóm gốc theo NMI, nhưng rất ít cặp cùng nhóm được giữ và các mảnh dư bị phạt khi ghép một-một. Leiden đạt modularity 0,303 trên cấu hình này và NMI 0,021. Hai mục tiêu chất lượng đánh giá những đặc tính khác nhau của phân hoạch.
 
-Bảng~\ref{tab:paper} đưa ra thời gian Figure~1 tại 50.000 đỉnh và độ lệch tương đối của bản Python. Gọi $\bar t_P$ là mean đo được bằng Python và $\bar t_R$ là mean tham chiếu từ hình hoặc phép đo C. Cột sai lệch dùng phần trăm
+Bảng~\ref{tab:paper} đưa ra thời gian Figure~1 tại 10.000 và 50.000 đỉnh cùng độ lệch tương đối của bản Python. Gọi $\bar t_P$ là mean đo được bằng Python và $\bar t_R$ là mean tham chiếu từ hình hoặc phép đo C. Cột sai lệch dùng phần trăm
 \begin{equation}
   \Delta = 100\left(\frac{\bar t_P}{\bar t_R}-1\right).
   \label{eq:deviation}
 \end{equation}
-Điểm tham chiếu từ hình được làm tròn đến 0,05 giây. Độ lệch tương đối dễ nhạy với sai số đọc khi $\bar t_R$ nhỏ. Panel tăng kích thước cắt một số điểm lớn, nên so sánh SBM 100.000 đỉnh tại $\mu=0.60$ sử dụng panel thay đổi $\mu$. Ở panel đó, thời gian LPA và FLPA xấp xỉ 5,80 và 2,70 giây, tỷ số khoảng 2,15. Thử nghiệm Python cho tỷ số của hai mean là 1,44 và mean các tỷ số ghép là 1,40. Cả ba họ đều cho FLPA nhanh hơn LPA theo trung bình ghép cặp ở tất cả kích thước, trong khoảng 1,20–2,46 lần. Độ lớn cải thiện khác nhau theo họ và kích thước. Mốc trên 700 lần trong bài báo thuộc mạng us-patents, được báo cáo ở Bảng~2~\cite{flpa}.
+Chúng tôi trích đỉnh của đường trung bình trong PDF, hiệu chuẩn theo hai vạch giây và làm tròn đến 0,01 giây. Ngưỡng 0,05 giây đánh dấu điểm mà phép chia khuếch đại sai số làm tròn. CSV ghi riêng điểm bị cắt và kích thước vắng mặt. Ở panel quét $\mu$ tại 100.000 đỉnh, LPA và FLPA xấp xỉ 5,83 và 2,67 giây cho SBM $\mu=0.60$, tỷ số khoảng 2,18. Thử nghiệm Python cho tỷ số của hai mean là 1,44 và mean các tỷ số ghép là 1,40. Cả ba họ đều cho FLPA nhanh hơn LPA theo trung bình ghép cặp ở tất cả kích thước, trong khoảng 1,20–2,46 lần. Mốc trên 700 lần trong bài báo thuộc mạng us-patents, được báo cáo ở Bảng~2~\cite{flpa}.
 
-Bảng~\ref{tab:author} bổ sung phép đo trên cùng topology bằng mã C. Cả 54 lượt C hoàn thành ở hai kích thước 10.000 và 100.000. Tại 100.000 đỉnh, tỷ số mean LPA/FLPA của C là 1,98 trên ER, 2,50 trên BA và 2,39 trên SBM. Trên đúng ba cặp SBM này, Python cho tỷ số mean 1,70. Tỷ số 2,39 của C gần hơn điểm 2,15 đọc từ Figure~1, cho thấy việc đối chiếu trong cùng họ backend có ích khi diễn giải sai lệch. Trên đúng ba cặp seed, thời gian FLPA Python/C có tỷ số mean lần lượt 4,49, 12,93 và 18,06. Ở SBM, FLPA của cả hai backend đều có NMI xấp xỉ 0,0001. Retention-LPA ở cả hai backend trả khoảng 31.000 cụm và có NMI gần 0,509. Hai kết quả này cho thấy hiện tượng gộp cụm và phân mảnh cũng xuất hiện ở mã tham chiếu cùng đồ thị.
+Bảng~\ref{tab:author} bổ sung phép đo trên cùng topology bằng mã C. Cả 54 lượt C hoàn thành ở hai kích thước 10.000 và 100.000. Tại 100.000 đỉnh, tỷ số mean LPA/FLPA của C là 1,98 trên ER, 2,50 trên BA và 2,39 trên SBM. Trên đúng ba cặp SBM này, Python cho tỷ số mean 1,70. Tỷ số 2,39 của C gần hơn điểm 2,18 đọc từ Figure~1. Trên đúng ba cặp seed, thời gian FLPA Python/C có tỷ số mean lần lượt 4,49, 12,93 và 18,06. Ở SBM, FLPA của cả hai backend đều có NMI xấp xỉ 0,0001. Retention-LPA ở cả hai backend trả khoảng 31.000 cụm và có NMI gần 0,509. Hai kết quả này cho thấy hiện tượng gộp cụm và phân mảnh cũng xuất hiện ở mã tham chiếu cùng đồ thị.
 
 Phép so sánh C giữ nguyên cạnh và seed số trên cùng máy Apple M1. Hai backend có thể khác RNG, thứ tự duyệt, cấu trúc lưu trữ và chi phí bộ đếm. Figure~1 dùng máy Dell PowerEdge M620 (Xeon E5-2697) và 2.000 lượt.
 Bài báo cho biết cách cài đặt và phần cứng nhưng chưa mô tả đầy đủ cửa sổ
@@ -30,3 +30,19 @@ chi phí của các backend và mục tiêu được chọn. Đối chiếu C gh
 kiểm soát cấu trúc nhưng vẫn trộn hiệu ứng ngôn ngữ, biểu diễn và quỹ đạo
 RNG. So sánh LPA và FLPA bên trong mỗi backend, cùng các bộ đếm Python,
 phản ánh trực tiếp hơn lợi ích của lịch xử lý.
+
+\begin{table}[t]
+\centering
+\caption{E1 ở 10.000 đỉnh, đo Python/C trong cùng phiên với 10 cặp mỗi dòng. Thời gian là mean $\pm$ SD mẫu.}
+\label{tab:author10k}
+\resizebox{\columnwidth}{!}{\EoneBackendTenKTable}
+\end{table}
+
+Bảng~\ref{tab:author10k} đo lại đủ ba họ tại mốc 10.000 đỉnh.
+Mỗi họ dùng lại 10 topology E1, ghép thuật toán và seed số theo SHA-256.
+Thứ tự Python/C đảo theo cặp, và timer C chỉ bao quanh lời gọi sau
+khi đã nạp cạnh. Cột Python là phép đo mới cùng phiên với C, còn
+Bảng~\ref{tab:paper} dùng lần đo E1 lịch sử để đối chiếu Figure~1.
+Tỷ số mean LPA/FLPA ở ER, BA và SBM lần lượt là 1,99, 2,10 và 2,49
+trong C, so với 1,22, 1,31 và 1,32 trong Python. Khoảng cách phụ
+thuộc backend ngay khi đã ghép đồ thị và đo trong cùng phiên.

@@ -3,7 +3,21 @@
 
 \subsection{Ký hiệu và quy tắc đa số}
 
-Xét đồ thị vô hướng đơn $G=(V,E)$ với $n=|V|$ đỉnh và $m=|E|$ cạnh. Gọi $A_{uv}$ là chỉ báo có cạnh $\{u,v\}\in E$, $N(v)=\{u\mid A_{uv}=1\}$ là tập láng giềng, $d_v=|N(v)|$ là bậc. Thực nghiệm dùng $A_{uv}\in\{0,1\}$. Bài báo trình bày tổng quát cho đa đồ thị bằng số cạnh giữa hai đỉnh. Gọi $c_v$ là nhãn hiện tại của đỉnh $v$ và $\mathbf{c}=(c_v)_{v\in V}$ là vector nhãn. Một phân hoạch gồm các tập đỉnh có cùng nhãn. Đặt $\mathbf{1}[P]=1$ khi mệnh đề $P$ đúng và bằng 0 ở trường hợp còn lại. Điểm của nhãn $a$ tại $v$ là
+Trên đa đồ thị vô hướng không vòng tự nối, paper~\cite{flpa} dùng
+$A_{vu}$ bằng số cạnh nối $v$ và $u$. Gọi $V$ là tập đỉnh, $c_u$ là
+nhãn hiện tại tại $u$, $\mathbf c$ là vector các nhãn và $a$ là nhãn
+ứng viên. Delta Kronecker $\delta(c_u,a)$ bằng 1 khi hai nhãn bằng
+nhau, bằng 0 trong trường hợp còn lại. Do đó mỗi cạnh song song
+đóng góp một phiếu vào điểm của $a$ tại $v$.
+\begin{equation}
+ f_v(a;\mathbf c)=\sum_{u\in V}A_{vu}\delta(c_u,a).
+ \label{eq:multigraph-vote}
+\end{equation}
+Trong repo, đồ thị $G=(V,E)$ có $n=|V|$ đỉnh và $m=|E|$ cạnh, với
+$A_{vu}\in\{0,1\}$. Gọi $N(v)=\{u\mid A_{vu}=1\}$ là tập láng giềng,
+$d_v=|N(v)|$, và $\mathbf{1}[P]$ là biến chỉ báo của mệnh đề $P$.
+Công thức~\eqref{eq:multigraph-vote} rút gọn thành phép đếm trên
+danh sách kề, với một mục cho mỗi đầu cạnh.
 \begin{equation}
   f_v(a;\mathbf{c})=\sum_{u\in N(v)}\mathbf{1}[c_u=a].
   \label{eq:vote}
@@ -86,7 +100,10 @@ chất lượng ổn định của đầu ra khi thuật toán dừng bình thư
 FLPA, một bước phá hoà có thể đổi nhãn mà giữ nguyên $H$, nên bất biến và
 thế năng chưa cho một cận dừng chung. Runner phân biệt kết thúc bình thường
 với timeout hoặc giới hạn lượt ghé. Mọi bảo đảm về đầu ra chỉ áp dụng khi
-thuật toán đạt điều kiện dừng của nó.
+thuật toán đạt điều kiện dừng của nó. LPA phải qua lượt xác nhận,
+Retention-LPA phải quét một lượt không đổi nhãn, và FLPA phải lấy
+hết hàng đợi. Với timeout (hết thời gian) hoặc visit limit (hết lượt
+ghé), trạng thái nhãn có thể còn dang dở và runner bỏ điểm chất lượng.
 
 \begin{figure}[!t]
 \footnotesize
@@ -153,36 +170,78 @@ trên một họ đồ thị không cho cận tuyến tính cho mọi đồ th�
 \subsection{Ba cấu trúc có thể kiểm tra bằng tay}
 \label{sec:exact-examples}
 
+Gọi $t$ là số lượt quét cập nhật, $J$ là đa tập lượt kiểm tra
+maximality, $P$ là dãy đỉnh lấy từ hàng đợi và $U$ là các lượt lấy
+đỉnh dẫn tới đổi nhãn. Bảng~1 của paper~\cite{flpa} dùng $m$ cạnh
+vô hướng để mô tả công việc bậc nhất mỗi lượt quét. Trong danh sách
+kề của nhóm, một lượt toàn đồ thị đọc $2m$ mục. Số mục thực đọc để
+đếm phiếu, kiểm tra dừng và xét đưa lại lần lượt được gộp thành
+các bộ đếm sau.
+\begin{equation}
+ \begin{aligned}
+ W_{\mathrm{LPA}}&=2mt+\sum_{v\in J}d_v,\\
+ W_{\mathrm{ret}}&=2mt,\\
+ W_{\mathrm{FLPA}}&=\sum_{v\in P}d_v+\sum_{v\in U}d_v.
+ \end{aligned}
+ \label{eq:adjacency-work}
+\end{equation}
+Ở FLPA, $|P|$ là số lượt lấy đỉnh, còn $|U|$ là số lần đổi nhãn.
+Cờ chờ giảm chi phí kiểm tra thành viên xuống hằng số cho mỗi ứng
+viên. Công thức~\eqref{eq:adjacency-work} đếm các mục được đọc và
+thời gian còn phụ thuộc chi phí xử lý từng mục.
+
 \paragraph{Clique}
-Trong $K_n$, nếu hai lớp nhãn có kích thước $a\le b$ khác nhãn, một
-đỉnh ở lớp kích thước $a$ thấy $a-1$ phiếu cho nhãn của mình và $b$
-phiếu cho nhãn còn lại. Nó chưa maximal. Vì vậy mọi đầu ra maximal
-trên clique gồm đúng một cụm. Đếm phiếu cho cả $n$ đỉnh đọc đúng
-$n(n-1)=2m$ mục láng giềng cho một lượt. FLPA còn có chi phí quét
-đưa lại láng giềng và LPA còn có lượt xác nhận điều kiện dừng.
-Khi đỉnh đầu tiên bốc nhãn của đúng đỉnh được xét kế tiếp, đỉnh
-thứ hai có thể gặp hoà và đổi sang nhãn thứ ba. Vì vậy số lượt
-vượt qua lượt đầu phụ thuộc vào phá hoà dù phân hoạch maximal
-cuối cùng đã được xác định.
+Trong $K_n$, $m=n(n-1)/2$. Nếu hai lớp nhãn có kích thước $a\le b$
+và nhãn khác nhau, một đỉnh ở lớp $a$ thấy $a-1$ phiếu cho nhãn
+của mình và $b$ phiếu cho nhãn kia. Vì thế phân hoạch maximal
+buộc có một cụm. Nếu đỉnh đầu chọn nhãn của một đỉnh khác đỉnh kế
+nhất, phiếu cho nhãn đó xuất hiện hai lần ở đỉnh kế. Từ đó đa số
+lan qua cả lượt đầu. Retention cũng xử lý được trường hợp nhãn
+đầu trùng với đỉnh kế nhờ giữ nhãn khi hoà. LPA và FLPA phải xử lý
+trường hợp phá hoà ở đỉnh thứ hai với xác suất $(n-2)/(n-1)^2$,
+do cần chọn đúng nhãn đỉnh kế rồi chọn một nhãn khác tại đỉnh đó.
+
+Trên quỹ đạo đa số lan ngay ở lượt đầu, LPA thực hiện $n$ cập nhật
+và $n$ lượt kiểm tra. Retention có hai lượt quét đủ, trong đó lượt
+thứ hai xác nhận hết thay đổi. Cả hai đọc $4m$ mục. FLPA lấy $n$
+đỉnh và đọc $2m$ mục để đếm phiếu, cộng $(n-1)^2$ mục để xét đưa
+lại vì đúng $n-1$ đỉnh đổi nhãn. Paper xấp xỉ chi phí FLPA bằng
+$\Theta(m+1/(n-2))$ với $n>2$, từ chuỗi chọn đúng nhãn đỉnh kế tiếp.
+Tỷ lệ hai lần quét so với một lần trong phân tích đó mô tả số lượt
+bỏ phiếu. Bộ đếm~\eqref{eq:adjacency-work} ghi thêm các lần quét
+xét đưa lại, kể cả khi hàng đợi đã chứa các láng giềng.
 
 \paragraph{Star}
-Mỗi lá phải có nhãn của tâm, vì tâm là láng giềng duy nhất của lá.
-Nếu tâm được xét đầu tiên, các lá chưa xét sẽ lần lượt sao chép
-nhãn của tâm. Nếu tâm được xét sau ít nhất hai lá, nhãn hiện tại
-đã có ít nhất hai phiếu còn nhãn khác ở các lá chưa xét đều là
-singleton. Trường hợp còn lại là tâm được xét thứ hai rồi đổi nhãn
-trong thế hoà. FLPA chỉ phải đưa lại lá đã xét. Sau khi lá đó đổi
-nhãn, tâm đã mang cùng nhãn nên không bị đưa lại. Do đó hàng đợi
-FIFO ở đây cần nhiều nhất $n+1$ lượt lấy đỉnh. Các nhánh của phân
-tích này giải thích vì sao một lượt xử lý cộng vài lần xét lại có
-thể thay hai lượt quét toàn bộ.
+Với $m=n-1$, mỗi lá sao chép nhãn của tâm. Tâm xét đầu tiên lấy
+nhãn của một lá. Tâm xét thứ ba trở đi có từ hai phiếu cho nhãn
+đang giữ. Chỉ khi tâm xét thứ hai và chọn nhãn khác trong thế hoà,
+FLPA mới đưa lại lá đầu tiên. Với hoán vị đều và $n\ge 2$, xác suất
+của biến cố là $1/n$ nhân $(n-2)/(n-1)$. Vì vậy
+\begin{equation}
+ \mathbb{E}[|P|]=n+\frac{n-2}{n(n-1)},\qquad |P|\le n+1.
+ \label{eq:star-pops}
+\end{equation}
+Bảng~1 dùng xác suất xấp xỉ $1/(n-1)$ cho vị trí thứ hai, cho số
+lượt tăng cỡ $1/n$ như~\eqref{eq:star-pops}. Bỏ phiếu FLPA đọc $2m$
+mục ở lượt đầu và thêm đúng một mục ở biến cố hiếm. Retention
+luôn đọc $4m$ mục trong hai lượt. LPA bình thường cũng đọc $4m$.
+Nếu tâm đổi ở vị trí thứ hai, LPA quét cập nhật lần nữa và xác
+nhận toàn bộ, với chi phí đọc $6m$ cộng phần kiểm tra dừng sớm sau
+lượt đầu. Cận này dùng quy ước dừng kiểm tra ở vi phạm đầu tiên.
 
 \paragraph{Cycle}
-Trên $C_n$, mỗi đỉnh có hai láng giềng. Nhãn hiện tại maximal khi và
-chỉ khi ít nhất một trong hai láng giềng có cùng nhãn. Một dải nhãn
-liên tiếp dài một đỉnh luôn vi phạm, còn dải từ hai đỉnh trở lên
-có thể ổn định. Chẳng hạn trên $C_6$, các vector nhãn
-$(a,a,b,b,c,c)$ và $(a,a,a,a,a,a)$ đều maximal. Trường hợp này
-giải thích vì sao bảo đảm nhãn cực đại và việc chọn cộng đồng duy
-nhất là hai câu hỏi riêng. Vị trí tie ở biên có thể thay đổi quỹ
-đạo và kết quả dù thứ tự nào cũng dùng cùng quy tắc đếm phiếu.
+Trên vòng $C_n$, $m=n$ và mỗi đỉnh có hai láng giềng. Nhãn hiện tại
+maximal khi có ít nhất một láng giềng cùng nhãn. Chẳng hạn trên
+$C_6$, cả $(a,a,b,b,c,c)$ và $(a,a,a,a,a,a)$ đều maximal. LPA
+đếm phiếu $2n$ mục mỗi lượt quét và xét cả biên đã ổn định. Retention
+đọc $2n$ mục mỗi lượt và giữ nhãn ở biên đang hoà. FLPA đọc
+$2|P|+2|U|$ mục theo~\eqref{eq:adjacency-work}. Trong mô hình biên
+cục bộ của paper, mỗi bước nối tiếp cần một lần chọn nhãn kia với
+xác suất $1/2$. Nếu biên có tối đa $\ell$ bước nối tiếp, số đỉnh
+xét kỳ vọng trong mô hình này thỏa
+\begin{equation}
+ \sum_{j=0}^{\ell}(1/2)^j<2.
+ \label{eq:cycle-border}
+\end{equation}
+Giới hạn 2 là cho một chuỗi biên. Khi nhiều biên cùng di chuyển,
+việc lượng hoá tổng số lượt cần theo dõi tương tác giữa chúng.

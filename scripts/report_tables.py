@@ -77,21 +77,54 @@ def robustness_tables(root: Path) -> str:
 
     email = pd.read_csv(evidence / "e4/summary.csv")
     email = email[email.algorithm.isin(["flpa", "leiden"])]
-    names = {"union": "Hợp hai chiều", "reciprocal": "Cạnh tương hỗ", "matched_union": "Hợp lấy mẫu"}
+    names = {"union": "Hợp", "reciprocal": "Tương hỗ", "matched_union": "Lấy mẫu"}
     email_rows = [
-        [names[row.representation], labels[row.algorithm], *(
-            number(getattr(row, metric + "_mean"), 3)
-            for metric in ("nmi", "ari", "acc", "active_nmi", "active_ari", "active_acc")
+        [names[row.representation], "FLPA" if row.algorithm == "flpa" else "Leiden", *(
+            f"${getattr(row, metric + '_mean'):.3f}/{getattr(row, 'active_' + metric + '_mean'):.3f}$"
+            for metric in ("nmi", "ari", "acc")
         )]
         for row in email.sort_values("representation", ascending=False, kind="stable").itertuples()
     ]
     return (
         table("EthreeOrderTable", "rlrrr",
               [r"$\mu$", "Lịch", "Lượt đỉnh", "NMI", "Một cụm"], order_rows)
-        + table("EfourSensitivityTable", "llrrrrrr",
-                ["Biểu diễn", "Thuật toán", "NMI", "ARI", "ACC", r"NMI$^*$", r"ARI$^*$", r"ACC$^*$"],
+        + table("EfourSensitivityTable", "llrrr",
+                ["Cạnh", "Thuật toán", r"NMI/NMI$^*$", r"ARI/ARI$^*$", r"ACC/ACC$^*$"],
                 email_rows)
     )
+
+
+def controlled_pair_tables(root: Path) -> str:
+    """Render the same-session timing and the bounded Leiden controls."""
+    evidence = root / "results/robustness"
+    e1 = pd.read_csv(evidence / "e1_10k_backend/summary.csv")
+    backend = e1.pivot(index=["case_id", "algorithm"], columns="variant")
+    e1_rows = []
+    for (case, algorithm), row in backend.iterrows():
+        e1_rows.append([case.split("-")[0].upper(), NAMES[algorithm],
+                        *[mean_sd(row["runtime_seconds_mean", impl], row["runtime_seconds_sd", impl], 4)
+                          for impl in ("author_c", "python")]])
+
+    bounded = evidence / "e2_leiden_bounded"
+    single = evidence / "e2_leiden_single"
+    summary = pd.concat([
+        pd.read_csv(single / "summary.csv").query("variant == 1"),
+        pd.read_csv(bounded / "summary.csv"),
+    ]).set_index("variant")
+    metrics = ("nmi", "ari", "acc", "modularity")
+    e2_rows = [
+        [f"{mode} vòng", f"{summary.at[mode, 'n_ok']}/{summary.at[mode, 'n_attempted']}",
+         *[mean_sd(summary.at[mode, metric + "_mean"], summary.at[mode, metric + "_sd"], 4)
+           for metric in metrics]]
+        for mode in (1, 2, 5)
+    ]
+    for mode, directory in ((1, single), (5, bounded)):
+        pairs = pd.read_csv(directory / "paired.csv")
+        e2_rows.append([f"{mode} trừ 2", str(len(pairs)), *[
+            mean_sd(pairs[f"{metric}_delta"].mean(), pairs[f"{metric}_delta"].std(), 4) for metric in metrics
+        ]])
+    return (table("EoneBackendTenKTable", "llrr", ["Họ", "Thuật toán", "C (s)", "Python (s)"], e1_rows)
+            + table("LeidenIterationsTable", "lcrrrr", ["Số vòng", "Lượt", "NMI", "ARI", "ACC", "$Q$"], e2_rows))
 
 
 def main():
@@ -113,11 +146,18 @@ def main():
          number(row.n_predicted_clusters_mean, 1)]
         for row in e3.itertuples()
     ]
-    paper_rows = [
-        [row.dataset.upper(), NAMES[row.algorithm], number(row.mean_seconds_approx, 2),
-         mean_sd(row.runtime_seconds_mean, row.runtime_seconds_sd), number(row.relative_deviation_pct, 0)]
-        for row in figure1[figure1.n_nodes == 50_000].itertuples()
-    ]
+    paper_rows = []
+    for (dataset, algorithm), rows in figure1[figure1.n_nodes.isin([10_000, 50_000])].groupby(
+        ["dataset", "algorithm"], sort=False,
+    ):
+        cells = [dataset.upper(), NAMES[algorithm]]
+        for row in rows.sort_values("n_nodes").itertuples():
+            reference = number(row.mean_seconds_approx, 2)
+            if row.read_status == "low_resolution":
+                reference += r"$^*$"
+            cells += [reference, mean_sd(row.runtime_seconds_mean, row.runtime_seconds_sd),
+                      number(row.relative_deviation_pct, 0)]
+        paper_rows.append(cells)
     same_graph_rows = [
         [row.dataset.upper(), NAMES[row.algorithm], str(row.n_paired_ok),
          mean_sd(row.runtime_seconds_author_mean, row.runtime_seconds_author_sd),
@@ -129,10 +169,12 @@ def main():
     latex += table("EoneTable", "llrrr", ["Họ", "Thuật toán", "Giây", "Lượt/đỉnh", "Cụm"], e1_rows)
     latex += table("EthreeTable", "rlrrrrrrr", ["$\\mu$", "Biến thể", "Giây", "Lượt", "Đổi nhãn",
                    "NMI", "ARI", "ACC", "Cụm"], e3_rows)
-    latex += table("PaperTable", "llrrr", ["Họ", "Thuật toán", "Paper (s)", "Python (s)", r"$\Delta$ (\%)"], paper_rows)
+    latex += table("PaperTable", "llrrrrrr", ["Họ", "Thuật toán", "Paper 10k", "Python 10k", r"$\Delta$ (\%)",
+                   "Paper 50k", "Python 50k", r"$\Delta$ (\%)"], paper_rows)
     latex += table("AuthorTable", "llrrrr", ["Họ", "Thuật toán", "Cặp", "C (s)", "Python (s)", r"$\Delta$ (\%)"], same_graph_rows)
     latex += tv2_tables(root)
     latex += robustness_tables(root)
+    latex += controlled_pair_tables(root)
     (root / "report/tables.tex").write_text(latex, encoding="utf-8")
 
 

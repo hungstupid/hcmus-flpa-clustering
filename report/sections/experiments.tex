@@ -61,14 +61,14 @@ cho thấy hai lượt ghé có thể có chi phí rất khác nếu bậc khác
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.94\textwidth]{runtime.pdf}
+\includegraphics[width=.90\textwidth]{runtime.pdf}
 \caption{E1. Thời gian theo kích thước đồ thị. Mỗi điểm là trung bình 10 lượt và vạch sai số là $\pm$ một SD mẫu. Trục số đỉnh theo log để nhìn rõ các kích thước nhỏ.}
 \label{fig:e1rt}
 \end{figure*}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.94\textwidth]{work.pdf}
+\includegraphics[width=.90\textwidth]{work.pdf}
 \caption{E1. Số lượt xử lý trên mỗi đỉnh, kể cả kiểm tra dừng của LPA. Leiden không có bộ đếm này.}
 \label{fig:e1work}
 \end{figure*}
@@ -80,12 +80,12 @@ cho thấy hai lượt ghé có thể có chi phí rất khác nếu bậc khác
 \resizebox{\columnwidth}{!}{\EoneTable}
 \end{table}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{E1 ở 50.000 đỉnh. Điểm Figure 1 xấp xỉ, sai số đọc khoảng 0,05 giây.}
+\caption{E1 ở 10.000 và 50.000 đỉnh, thời gian tính bằng giây. Python trình bày mean $\pm$ SD. Điểm Figure~1 làm tròn đến 0,01 giây. Dấu sao đánh dấu giá trị dưới 0,05 giây, nơi phần trăm bị bỏ vì nhạy với sai số đọc.}
 \label{tab:paper}
-\resizebox{\columnwidth}{!}{\PaperTable}
-\end{table}
+\PaperTable
+\end{table*}
 
 \begin{table}[t]
 \centering
@@ -103,7 +103,7 @@ cho thấy hai lượt ghé có thể có chi phí rất khác nếu bậc khác
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.94\textwidth]{ablation.pdf}
+\includegraphics[width=.90\textwidth]{ablation.pdf}
 \caption{E3. Chi phí và NMI của ba biến thể FLPA trên SBM 5.000 đỉnh. Điểm là mean và vạch là $\pm$ một SD mẫu trong 10 lần.}
 \label{fig:e3}
 \end{figure*}

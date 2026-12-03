@@ -35,7 +35,13 @@ MEASURES = [
 
 
 def load_plan(path: Path, profile: str) -> dict:
-    """Expand a JSON configuration into cases and independent seed pairs."""
+    """Expand ``profile`` in the JSON at ``path`` into a benchmark plan.
+
+    Return the experiment identifiers, canonical case IDs, allowed algorithms,
+    timeout in seconds and ordered pairs of graph and algorithm seeds. Email
+    cases share one topology. Missing profiles raise ``KeyError`` and invalid
+    settings raise ``ValueError``.
+    """
     config = json.loads(path.read_text(encoding="utf-8"))
     settings = config["profiles"][profile]
     cases = []
@@ -80,22 +86,22 @@ def run_id(plan: dict, case: dict, algorithm: str, graph_seed: int, algorithm_se
     return f"{plan['experiment_id']}-{plan['profile']}-{case['case_id']}-{algorithm}-g{graph_seed}-a{algorithm_seed}"
 
 
-def _leiden_worker(graph, seed, pipe):
+def _leiden_worker(graph, seed, pipe, n_iterations):
     with pipe:
         try:
             prepared = to_igraph(graph)
             pipe.send(("ready", None))
-            pipe.send(("result", run_leiden(prepared, seed)))
+            pipe.send(("result", run_leiden(prepared, seed, n_iterations=n_iterations)))
         except Exception as exc:
             pipe.send(("error", f"{type(exc).__name__}: {exc}"))
 
 
-def _run_leiden_with_timeout(graph, seed, timeout):
+def _run_leiden_with_timeout(graph, seed, timeout, n_iterations):
     import multiprocessing as mp
 
     context = mp.get_context("spawn")
     receiver, sender = context.Pipe(duplex=False)
-    process = context.Process(target=_leiden_worker, args=(graph, seed, sender))
+    process = context.Process(target=_leiden_worker, args=(graph, seed, sender, n_iterations))
     with receiver, sender:
         process.start()
         sender.close()
@@ -124,13 +130,22 @@ def _run_leiden_with_timeout(graph, seed, timeout):
             process.close()
 
 
-def run_trial(graph, truth, algorithm, algorithm_seed, timeout, *, reference=None, include_labels=False) -> dict:
-    """Run one algorithm and optionally retain membership for further evaluation."""
+def run_trial(graph, truth, algorithm, algorithm_seed, timeout, *, reference=None,
+              include_labels=False, leiden_iterations=2) -> dict:
+    """Evaluate a seeded ``algorithm`` on ``graph`` with a timeout in seconds.
+
+    ``truth`` supplies evaluation labels in node order, or ``None`` for an
+    unlabeled graph. ``reference`` optionally selects the external C binary.
+    ``leiden_iterations`` controls the library Leiden iteration budget.
+    Return status, runtime and counters when available, with metrics on
+    successful runs and membership only when ``include_labels`` is true.
+    A timeout, visit limit, invariant failure or execution error omits metrics.
+    """
     try:
         if reference is not None:
             result = run_author_reference(reference, graph, algorithm, algorithm_seed, timeout)
         elif algorithm == "leiden":
-            result = _run_leiden_with_timeout(graph, algorithm_seed, timeout)
+            result = _run_leiden_with_timeout(graph, algorithm_seed, timeout, leiden_iterations)
         else:
             result = detect_communities(graph, algorithm, algorithm_seed, timeout=timeout)
         scores = {key: getattr(result, key) for key in (

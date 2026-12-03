@@ -1,0 +1,68 @@
+{
+  "experiment_id": "e2",
+  "experiment_type": "quality",
+  "profile": "leiden_single",
+  "base_config": "configs/e2_quality.json",
+  "historical_bundle": "results/e2",
+  "case_id": "sbm-100000-d10-mu0.5",
+  "seed_pairs": [
+    [
+      61001,
+      71001
+    ],
+    [
+      61002,
+      71002
+    ],
+    [
+      61003,
+      71003
+    ],
+    [
+      61004,
+      71004
+    ],
+    [
+      61005,
+      71005
+    ],
+    [
+      61006,
+      71006
+    ],
+    [
+      61007,
+      71007
+    ],
+    [
+      61008,
+      71008
+    ],
+    [
+      61009,
+      71009
+    ],
+    [
+      61010,
+      71010
+    ]
+  ],
+  "algorithm": "leiden",
+  "partition_type": "ModularityVertexPartition",
+  "initial_membership": "singletons",
+  "weights": null,
+  "n_iterations": [
+    2,
+    1
+  ],
+  "timeout_seconds": 90,
+  "primary_metric": "nmi",
+  "secondary_metrics": [
+    "ari",
+    "acc",
+    "modularity",
+    "n_predicted_clusters"
+  ],
+  "paired_difference": "one_iteration_minus_two_iterations",
+  "design_note": "Follow-up fixed before running this comparison: the released igraph C Leiden API exposes one optimizer call per invocation. The number of invocations used for Figure 4 is undocumented. Compare the one-iteration and two-iteration settings in the same pinned leidenalg backend; this is sensitivity, not a recreation of the author driver."
+}

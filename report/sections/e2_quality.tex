@@ -3,7 +3,7 @@
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=.94\textwidth]{quality.pdf}
+\includegraphics[width=.90\textwidth]{quality.pdf}
 \caption{E2 trên SBM 100.000 đỉnh. Điểm là trung bình các lượt hoàn thành, vạch biểu diễn $\pm$ một SD mẫu. NMI và ARI so với nhãn planted. $Q$ chấm cấu trúc cạnh của chính phân hoạch.}
 \label{fig:e2}
 \end{figure*}
@@ -25,4 +25,30 @@ Với $\mu=0.5$, NMI trung bình của LPA và FLPA đều khoảng 0,0001 trên
 
 Tại $\mu=0.6$, Leiden đạt $Q=0.303$ nhưng NMI chỉ 0,021. Nghiệm modularity còn thể hiện cấu trúc cạnh, trong khi mức khớp với 100 khối cài sẵn đã thấp. Một chỉ số topology như $Q$ vì vậy không đủ để xác định liệu thuật toán có khôi phục cấu trúc planted ở độ trộn cao hay không.
 
-Bài báo dùng 2.000 lượt cho đa số kết quả và triển khai bằng igraph C. Giao thức của nhóm khớp số đỉnh, số khối, bậc đích và lưới $\mu$ nhưng dùng bộ sinh SBM Bernoulli, RNG và ngân sách lặp đã công bố riêng. Leiden trong nhóm dùng hai vòng tối ưu modularity. So sánh với C trên cùng đồ thị trong E1 giữ được topology và làm rõ mức khác nhau giữa hai backend. E2 so sánh chất lượng ở cùng thông số sinh đồ thị dựa trên Figure~4, nơi không có bảng từng seed để ghép trực tiếp.
+Bài báo dùng 2.000 lượt cho đa số kết quả và nêu Leiden tối ưu modularity~\cite{flpa}. API igraph C công bố thực hiện một lần tối ưu mỗi lần gọi và có thể nhận phân hoạch trước làm điểm xuất phát. Tài liệu Figure~4 thiếu số lần gọi, seed của Leiden và mã điều phối từng lượt. Giao thức của nhóm khớp số đỉnh, số khối, bậc đích và lưới $\mu$, dùng SBM Bernoulli, RNG và ngân sách lặp riêng. Hai vòng là mặc định ở \texttt{leidenalg} 0.10.2~\cite{leidenapi}. Để kiểm độ nhạy tại $\mu=0.5$, chúng tôi giữ nguyên 10 topology, seed, singleton và modularity, rồi thay ngân sách vòng. NMI là chỉ số chính, với ARI, ACC, $Q$ và số cụm là chỉ số phụ.
+
+\begin{table*}[t]
+\centering
+\caption{Đối chứng Leiden tại $\mu=0.50$. Giá trị là mean $\pm$ SD mẫu. Hai dòng chênh lệch tính trong từng cặp topology và seed.}
+\label{tab:leiden-iterations}
+\LeidenIterationsTable
+\end{table*}
+
+Bảng~\ref{tab:leiden-iterations} cho thấy kết quả hai vòng tái lập đúng NMI
+lịch sử ở cả 10 seed. Năm vòng nâng NMI từ 0,501 lên 0,646, chênh trung
+bình ghép cặp $0.145\pm0.043$. $Q$ tăng trung bình 0,041, trong khi số
+cụm giữ nguyên từng cặp. Với cùng số cụm, thay đổi thành viên cải thiện
+ARI khoảng 0,047 và ACC khoảng 0,005. Tăng ngân sách từ hai lên năm
+vòng đưa kết quả ra xa điểm paper 0,439. Một vòng hạ NMI xuống 0,190,
+chênh $-0.311\pm0.052$ so với hai vòng, trên cả 10 cặp. Điểm paper
+nằm giữa hai kết quả một và hai vòng. Điều kiện dừng đủ sức làm đổi
+NMI nhiều hơn khoảng lệch quan sát, nhưng cấu hình một vòng riêng lẻ
+cũng cách xa Figure~4.
+
+Chạy đến vòng không cải thiện hoàn thành 4/10 lượt ở giới hạn 90 giây.
+Trên bốn cặp đủ điểm, NMI tăng từ 0,572 lên 0,738. Sáu lượt timeout
+được giữ trong CSV và bỏ khỏi trung bình ghép cặp. Kết quả của tập con
+này có thể chịu ảnh hưởng của việc chọn các lượt hoàn thành. Các đối
+chứng xác định hiệu ứng số vòng với generator và backend của nhóm.
+Hạt giống, phiên bản, quy tắc sinh đồ thị và số vòng của tác giả vẫn
+giới hạn việc quy toàn bộ khoảng lệch cho một nguyên nhân.

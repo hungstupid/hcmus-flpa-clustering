@@ -1,7 +1,14 @@
 \section{Kết luận}
 
-Việc cài đặt độc lập làm rõ ba cơ chế dừng. LPA yêu cầu toàn bộ nhãn cực đại sau một lượt quét. Retention-LPA khai thác một lượt không đổi. FLPA chỉ đánh giá lại các đỉnh mà lân cận có thể làm giảm ưu thế của nhãn đang giữ. Kiểm thử trên graph điển hình và thực nghiệm kiểm được maximality của những lượt hoàn thành. Giao thức chung dùng cả thời gian và lượt xử lý để đo lợi ích. Khó khăn chính khi đối chiếu là kiểm soát sự khác nhau giữa chi phí của Python và bản C cũng như độ phân giải hữu hạn của số liệu đọc từ Figure~1.
+Tự cài đặt ba cơ chế dừng giúp tách số lượt đỉnh khỏi số mục láng
+giềng đã đọc. E1 cho thấy FIFO giảm thời gian so với LPA, trong
+khi kết quả ghép Python/C cho thấy mức tăng tốc còn phụ thuộc backend.
+E3 xác nhận bộ lọc đưa lại giảm công việc. E2 tái hiện vùng suy giảm
+của FLPA và cho thấy cùng topology có thể dẫn tới hai mức khôi phục
+rất khác nhau khi đổi seed. Sai lệch Leiden còn phụ thuộc điều kiện
+chạy mà paper chưa mô tả hết.
 
-E1 ghi nhận lợi ích của lịch FIFO so với quét toàn bộ LPA và cho thấy Retention-LPA có thể dừng nhanh khi tạo phân hoạch mịn. E3 cho thấy đổi trật tự xử lý làm thay đổi cả công việc lẫn số cụm, đặc biệt khi SBM khó phục hồi. E2 tái hiện xu hướng chính ở quy mô Figure~4. LPA và FLPA gần như khôi phục khối tại $\mu=0.3$, suy giảm ở $0.4$ và có NMI gần 0 tại $0.5$. Kết quả vùng chuyển tiếp thay đổi đáng kể giữa các cặp seed. Chúng tôi công bố dữ liệu thô, seed, điều kiện dừng và số lượt hoàn thành để có thể kiểm các kết luận này.
-
-E4 cho thấy giới hạn khi chuyển sang mạng email thực. FLPA gộp 986 đỉnh có cạnh vào cùng một cụm trong mọi seed, với NMI 0,033 so với nhãn phòng ban. Leiden đạt NMI 0,586 trên cùng topology. Khi mục tiêu là khôi phục nhóm thực tế, cần kiểm thêm NMI, ARI, ACC, số cụm và thuộc tính của mạng trước khi chọn phương pháp. Thử trên mạng khác hoặc giữ chiều cạnh là hướng trực tiếp để kiểm tra phạm vi của kết quả E4.
+Trên mạng email, FLPA gộp các đỉnh có cạnh trong cả 10 lượt.
+NMI nhạy với đỉnh cô lập, nên cần đọc cùng ARI và ACC. Hai bước
+tiếp theo là tách ảnh hưởng topology và seed, và đo chi phí tổng
+khi khởi tạo Leiden bằng FLPA.

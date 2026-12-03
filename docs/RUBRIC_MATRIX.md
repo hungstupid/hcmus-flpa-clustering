@@ -1,15 +1,16 @@
-# Ma trận rubric HCMUS sau tích hợp
+# Ma trận rubric HCMUS sau đợt sửa cuối
 
-Điểm tối đa là điểm cả nhóm. Trạng thái đánh giá bằng chứng trong repo và các dịch vụ công bố. [Rubric chính thức](https://hcmus-cs-ta.github.io/lab-book/data-mining/projects/clustering-paper/)
+Mốc `8a7e4f0` được chấm 93/100 theo bảng điểm của nhóm. Cột tự chấm áp dụng cho bản PR và dựa trên bằng chứng đã kiểm. [Rubric HCMUS](https://hcmus-cs-ta.github.io/lab-book/data-mining/projects/clustering-paper/)
 
-| Tiêu chí | Tối đa | Yêu cầu và bằng chứng | Trạng thái |
-|---|---:|---|---|
-| A1 · Bối cảnh, động lực, đóng góp | 10 | Ví dụ mạng cộng tác. Giải thích ý tưởng, hạn chế của LPA, retention, Louvain và động lực từ Leiden. Phân biệt ba loại đóng góp. [Giới thiệu](../report/sections/introduction.tex) | PASS |
-| A2 · Phương pháp | 20 | Ký hiệu, quy tắc cập nhật, pipeline TikZ, mã giả Algorithms 1–3, trace queue, bất biến, chi phí và phân tích clique, star, cycle. [Phương pháp](../report/sections/methods.tex) | PASS |
-| A3 · Phân tích phê bình | 15 | Điểm mạnh, hạn chế và giả định dữ liệu có dẫn chứng E1–E4. Kiểm chi phí theo bậc với đồ thị giữ nguyên bậc của từng đỉnh. Nêu hướng seed lồng nhau, khởi tạo Leiden và đánh giá chiều cạnh. [Phê bình](../report/sections/critical_analysis.tex) · [Phạm vi kết luận](../report/sections/validity.tex) | PASS |
-| B1 · Cài đặt và tái hiện | 20 | Cài đặt độc lập, E1 tái hiện một phần Figure 1 và E2 tái hiện Figure 4 trái. So với paper và C. Đối chứng E2 giữ 10 topology, thay seed và so trực tiếp Python/C tại μ = 0,40. [E1](../results/e1/) · [E2](../results/e2/) | PASS |
-| B2 · Sai lệch và ablation | 15 | Sai lệch Figure 1/4 và bản C. E3 ghép topology và căn thứ tự đỉnh ban đầu trong đối chứng FIFO/LIFO. [Đối chiếu](../results/comparison/) · [E3](../results/e3/) | PASS |
-| B3 · Dataset mới | 15 | E4 dùng email-Eu-core, chuẩn hoá có SHA, chấm bằng NMI, ARI, ACC và phân tích thành phần cụm và ảnh hưởng của cạnh tương hỗ, mật độ và đỉnh cô lập. [E4](../results/e4/) | PASS |
-| Tracking và trình bày | 5 | PDF root có 11 trang nội dung, README có roster và 4 link Molab preview. Notebook chạy cục bộ và tái tổng hợp trên Molab WebAssembly. W&B có 13 run offline sẵn để đồng bộ. | PARTIAL, chờ W&B public |
+| Tiêu chí | Tối đa | Mốc cũ | Tự chấm | Yêu cầu và bằng chứng đã kiểm |
+|---|---:|---:|---:|---|
+| A1 · Bối cảnh, động lực, đóng góp | 10 | 10 | 10 | Giải thích ứng dụng bằng ví dụ email, hạn chế của LPA, retention và Louvain, động lực từ Leiden. Tách ba loại đóng góp. [Giới thiệu](../report/sections/introduction.tex) |
+| A2 · Phương pháp | 20 | 19 | 20 | Công thức đa đồ thị và rút gọn về đồ thị đơn. Pipeline, mã giả, bất biến và các trạng thái dừng. Đối chiếu clique, star, cycle theo lượt đỉnh và số mục láng giềng, có kiểm lại cận star. [Phương pháp](../report/sections/methods.tex) |
+| A3 · Phân tích phê bình | 15 | 14 | 15 | Ba điểm mạnh của chính FLPA gắn với chứng minh hoặc số liệu. Phân tích gộp cụm, seed và giả định về cạnh, nhãn phòng ban. Hai câu hỏi kiểm được có biến kiểm soát và độ đo. Trích nguồn ý tưởng khởi tạo Leiden. [Phê bình](../report/sections/critical_analysis.tex) |
+| B1 · Cài đặt và tái hiện | 20 | 18,5 | 20 | Figure 1 có đủ các mốc trùng, trạng thái đọc và phép đo Python/C cùng phiên ở 10.000 đỉnh. Figure 4 có 32 điểm, thêm ba đối chứng vòng Leiden tại μ = 0,50. Phiên bản paper và chi tiết dừng còn là giới hạn so sánh đã ghi. [E1](../results/comparison/e1_figure1.csv) · [E1 C/Python](../results/robustness/e1_10k_backend/) · [E2 Leiden](../results/robustness/e2_leiden_bounded/) |
+| B2 · Sai lệch và ablation | 15 | 14,5 | 15 | Nêu mẫu số và tần suất gộp ở μ = 0,40, phân tích sai lệch cùng topology. E3 ghép topology, seed và thứ tự đầu. Đã tái sinh 30 topology và chạy lại 90 lượt đối chứng. [Độ nhạy E2](../results/robustness/e2/) · [E3](../results/robustness/e3/) |
+| B3 · Dataset mới | 15 | 15 | 15 | Kiểm nguồn SNAP từ cache trống và cache có sẵn, tái chạy E4. Phân tích cùng số cạnh, tập đỉnh chấm chung, thành phần cụm, NMI, ARI và ACC Hungarian. [E4](../results/e4/) · [Đối chứng E4](../results/robustness/e4/) |
+| Tracking và trình bày | 5 | 2 | 2 | Báo cáo IEEE 10–15 trang nội dung, bốn notebook qua Run All ở hai chế độ CPython và preview/main công khai trên Molab. 17 run đã chuẩn bị offline. Public W&B còn chờ đăng nhập và entity của nhóm, nên giữ nguyên phần điểm này. [Báo cáo](../Report.pdf) · [W&B](REPRODUCIBILITY.md#weights--biases) |
+| **Tổng** | **100** | **93** | **97** | Tự chấm theo lần audit trước và bằng chứng phiên này. |
 
-Bản nộp trên Moodle dùng một link GitHub công khai. Xem [nghiệm thu tích hợp](RUBRIC_AUDIT.md), [lệnh tái lập](REPRODUCIBILITY.md) và [chuẩn bị vấn đáp](VIVA_PREPARATION.md).
+Bản nộp trên Moodle dùng một link GitHub công khai. Xem [nghiệm thu tích hợp](RUBRIC_AUDIT.md) và [chuẩn bị vấn đáp](VIVA_PREPARATION.md).

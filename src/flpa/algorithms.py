@@ -174,11 +174,14 @@ def detect_communities(
     timeout: Optional[float] = None,
     max_visits: Optional[int] = None,
 ) -> DetectionResult:
-    """Cluster a graph with a private RNG and optional cooperative budgets.
+    """Cluster ``graph`` using a private random generator initialized by ``seed``.
 
-    Select ``lpa``, ``retention_lpa``, ``flpa``, ``flpa_lifo``, ``flpa_all``,
-    ``flpa_lifo_aligned`` or ``leiden``. The Python time budget is checked every 256 visits. The Leiden
-    adapter needs the experiment runner if a hard wall-clock timeout is required.
+    ``algorithm`` selects a Python LPA/FLPA variant or the library ``leiden``.
+    ``timeout`` is in seconds and ``max_visits`` caps Python traversal work,
+    including visits to check labels. The runner provides Leiden's hard timeout.
+    Return membership in node order with elapsed time, backend and work counters.
+    A Python ``timeout`` or ``visit_limit`` result can contain partial labels.
+    The maximality guarantee applies to normal termination.
     """
     if timeout is not None and (not isfinite(timeout) or timeout <= 0):
         raise ValueError("timeout must be a finite positive number of seconds")
