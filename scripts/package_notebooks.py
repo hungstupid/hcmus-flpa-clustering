@@ -26,7 +26,8 @@ def main():
     paths.add(results / "robustness/e4/composition.csv")
     paths.add(results / "robustness/e1_10k_backend/summary.csv")
     paths.add(results / "robustness/e2_leiden_iterations/summary.csv")
-    paths.update(results / "robustness/e2_leiden_bounded" / file for file in ("summary.csv", "paired.csv"))
+    for profile in ("bounded", "single"):
+        paths.update(results / f"robustness/e2_leiden_{profile}" / file for file in ("summary.csv", "paired.csv"))
     with ZipFile(args.output, "w", compression=ZIP_DEFLATED) as archive:
         for path in sorted(paths):
             entry = ZipInfo(path.relative_to(ROOT).as_posix())

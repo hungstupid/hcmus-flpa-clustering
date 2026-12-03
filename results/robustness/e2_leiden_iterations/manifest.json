@@ -1,0 +1,107 @@
+{
+  "plan": {
+    "experiment_id": "e2",
+    "experiment_type": "quality",
+    "profile": "leiden_iterations",
+    "base_config": "configs/e2_quality.json",
+    "historical_bundle": "results/e2",
+    "case_id": "sbm-100000-d10-mu0.5",
+    "seed_pairs": [
+      [
+        61001,
+        71001
+      ],
+      [
+        61002,
+        71002
+      ],
+      [
+        61003,
+        71003
+      ],
+      [
+        61004,
+        71004
+      ],
+      [
+        61005,
+        71005
+      ],
+      [
+        61006,
+        71006
+      ],
+      [
+        61007,
+        71007
+      ],
+      [
+        61008,
+        71008
+      ],
+      [
+        61009,
+        71009
+      ],
+      [
+        61010,
+        71010
+      ]
+    ],
+    "algorithm": "leiden",
+    "partition_type": "ModularityVertexPartition",
+    "initial_membership": "singletons",
+    "weights": null,
+    "n_iterations": [
+      2,
+      -1
+    ],
+    "timeout_seconds": 90,
+    "primary_metric": "nmi",
+    "secondary_metrics": [
+      "ari",
+      "acc",
+      "modularity",
+      "n_predicted_clusters"
+    ],
+    "paired_difference": "until_no_improvement_minus_two_iterations"
+  },
+  "config_sha256": "38a461b280a9af45c0c27e5a55364731b718c342d5c52bf5d55afbd80dd6bf4f",
+  "environment": {
+    "utc_time": "2026-12-03T04:13:27.515587+00:00",
+    "os": "macOS-14.6.1-arm64-arm-64bit",
+    "arch": "arm64",
+    "logical_cpus": 8,
+    "cpu_model": "Apple M1",
+    "memory_bytes": "8589934592",
+    "thread_environment": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    },
+    "python": "3.12.15",
+    "packages": {
+      "numpy": "2.0.2",
+      "scipy": "1.13.1",
+      "scikit-learn": "1.6.1",
+      "networkx": "3.2.1",
+      "pandas": "2.2.3",
+      "igraph": "0.11.9",
+      "leidenalg": "0.10.2",
+      "matplotlib": "3.9.4",
+      "marimo": "0.13.15",
+      "wandb": "0.19.11"
+    },
+    "source_commit": "9ba5b1c62cbf778d0c9e15ea486142f21d3e5d74",
+    "source_changes": ""
+  },
+  "counts": {
+    "ok": 14,
+    "timeout": 6
+  },
+  "n_paired_ok": 4,
+  "sha256": {
+    "paired.csv": "e522d022fd6f93dd090ede206c6e80b69ac3e962ad1b04f3fe11f3fdad926173",
+    "raw.csv": "6af9db47be11111f57b0b529e1a25a00a0ec8d43fa2155db277fab4d725c0fb1",
+    "summary.csv": "40f1a0f103bedb695fbbbc8d9754ece6324d36cd4e550a9ee403d619f095715c"
+  }
+}

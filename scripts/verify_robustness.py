@@ -15,6 +15,7 @@ REGISTERED = {
     "e1_10k_backend": "e1_paired_10k.json",
     "e2_leiden_iterations": "e2_leiden_iterations.json",
     "e2_leiden_bounded": "e2_leiden_bounded.json",
+    "e2_leiden_single": "e2_leiden_single.json",
 }
 
 
