@@ -62,4 +62,8 @@
 
 **28. Vì sao NMI của E4 tăng khi chỉ giữ cạnh hai chiều?** Số đỉnh cô lập tăng từ 19 lên 229 và chúng nhận nhãn riêng. NMI FLPA toàn mạng là 0,330, nhưng trên tập đỉnh có cạnh chung chỉ còn 0,084 với ARI khoảng 0,008. Lấy mẫu ngẫu nhiên cùng số cạnh giúp kiểm tra ảnh hưởng của tiêu chí giữ cạnh so với chỉ giảm mật độ.
 
-Đọc thêm [giao thức experiment](EXPERIMENT_PROTOCOL.md), [mã thuật toán](../src/flpa/algorithms.py) và [bản nháp báo cáo](../report/Report-draft.pdf).
+**29. Tăng số vòng Leiden có giải thích chênh lệch Figure 4 ở μ = 0,50?** Trên cùng 10 topology và seed, hai vòng tái lập NMI 0,501, còn năm vòng đạt 0,646, xa hơn điểm paper 0,439. Cùng số cụm mỗi cặp, ARI và modularity vẫn tăng. Khi dùng điều kiện không cải thiện, chỉ 4/10 lượt hoàn thành trong 90 giây, nên báo riêng mẫu ghép đó. API C công bố làm một vòng mỗi lần gọi, còn bài báo chưa ghi số lần gọi trong Figure 4. [Đối chứng](../results/robustness/e2_leiden_bounded/)
+
+**30. Một cạnh được đếm mấy lần trong phân tích chi phí?** Cạnh vô hướng tạo hai mục kề, nên quét đếm phiếu một lần qua tất cả đỉnh đọc 2m mục. LPA đọc thêm khi xác nhận dừng. FLPA đọc thêm bậc của đỉnh vừa đổi nhãn để xét đưa lại. Trên star, tâm chỉ có thể gây đưa lại một lá khi xét thứ hai và đổi nhãn trong thế hoà. [Phương pháp](../report/sections/methods.tex)
+
+Đọc thêm [giao thức experiment](EXPERIMENT_PROTOCOL.md), [mã thuật toán](../src/flpa/algorithms.py) và [báo cáo IEEE](../Report.pdf).

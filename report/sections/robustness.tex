@@ -22,8 +22,12 @@ bình là 0,873 (Python) và 0,885 (C), mỗi backend có một lượt gộp
 toàn bộ các đỉnh bậc dương. Trên đồ thị seed 61007, Python đạt NMI
 xấp xỉ 0 ở một seed mới và 0,939 ở seed mới còn lại. Đồ thị seed
 61003 từng bị gộp ở lần đo E2, sau đó đạt 0,918 và 0,969 ở hai seed
-mới. Lấy trung bình cả ba seed Python trong từng đồ thị, rồi trung
-bình trên 10 đồ thị, cho NMI 0,825. Paper có điểm xấp xỉ 0,814.
+mới. NMI Python gốc là 0,730 trên 10 topology, một seed mỗi topology,
+với 2/10 lượt gộp. Figure~4 của paper cho khoảng 0,814. Hai seed mới
+cho 0,873 trên 20 lượt Python, trong đó 1/20 lượt gộp. Khi lấy trung
+bình ba seed Python trong từng đồ thị rồi trung bình trên 10 đồ thị,
+kết quả là 0,825 và có 3/30 lượt gộp. Gộp ở đây nghĩa là các đỉnh
+có cạnh nằm trong một cụm, với nhãn riêng cho đỉnh cô lập.
 Đây là bằng chứng về độ nhạy theo seed tại cùng topology, với số
 đồ thị cố định. Hai backend cũng dùng RNG và thứ tự duyệt khác
 nhau, vì vậy cùng seed số không đồng bộ quỹ đạo từng bước.
@@ -46,12 +50,12 @@ tương đương khoảng 4,43 lần công việc theo bộ đếm này. Sự ch
 tồn tại khi đã kiểm soát thứ tự ban đầu. Lịch lấy và nhánh phá hoà
 sau lần đưa lại đầu tiên vẫn liên hệ với nhau trong quá trình chạy.
 
-\begin{table*}[!t]
+\begin{table}[!t]
 \centering
-\caption{E4 đối chiếu biểu diễn cạnh. Mỗi ô là trung bình 10 lượt. Dấu sao chỉ điểm trên tập đỉnh chung có cạnh ở cả đồ thị tương hỗ và đồ thị hợp lấy mẫu trong từng cặp.}
+\caption{E4 đối chiếu hợp hai chiều, cạnh tương hỗ và hợp lấy mẫu cùng số cạnh. Mỗi số là trung bình 10 lượt. Sau dấu gạch chéo là điểm trên tập đỉnh chung có cạnh ở cả đồ thị tương hỗ và đồ thị hợp lấy mẫu trong từng cặp.}
 \label{tab:representation}
-\EfourSensitivityTable
-\end{table*}
+\resizebox{\columnwidth}{!}{\EfourSensitivityTable}
+\end{table}
 
 \paragraph{E4, tương hỗ, mật độ và đỉnh cô lập}
 Giữ đủ 1.005 đỉnh và nhãn phòng ban, chúng tôi giữ một cạnh nếu

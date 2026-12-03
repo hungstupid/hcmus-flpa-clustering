@@ -1,5 +1,7 @@
 # Nghiệm thu Track B · 02/12/2026
 
+Biên bản này ghi lần nghiệm thu Track B trước tích hợp. Kết quả đọc lại Figure 1 và nghiệm thu bản hiện tại nằm trong [NGHIỆM THU E1–E4](RUBRIC_AUDIT.md).
+
 Biên bản này ghi trạng thái Track B trước khi tích hợp. Đọc [nghiệm thu E1–E4](RUBRIC_AUDIT.md) để xem trạng thái hiện tại.
 
 **CONDITIONALLY READY FOR INTEGRATION.** Mã, dữ liệu E1/E3, notebook cục bộ

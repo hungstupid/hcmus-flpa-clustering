@@ -1,16 +1,56 @@
 \section{Phân tích phê bình}
 
-\subsection{Điểm mạnh}
-Thứ nhất, FLPA làm một thay đổi cục bộ dễ phân tích. Điều kiện chỉ đưa lại các láng giềng có nhãn khác xuất phát trực tiếp từ bất biến ở Mục~\ref{sec:methods}. Điều này cho phép lý giải phần nào của chi phí đã giảm, qua lượt lấy đỉnh và độ dài quét. Thứ hai, đầu vào chỉ cần topology, vì vậy cùng hiện thực có thể chạy từ mạng tổng hợp đến dữ liệu thực mà không biết trước số nhóm. Thứ ba, bài báo tách hai câu hỏi tốc độ và chất lượng, dùng cả đồ thị có nhãn cài sẵn và mạng có nhãn xã hội, đồng thời báo cáo số nhóm và độ ổn định. Điều này quan trọng vì thời gian thấp có thể đi chung với quá trình dừng sớm ở phân hoạch mịn hoặc với việc gộp cả khối.
+\subsection{Điểm mạnh của FLPA}
+Thứ nhất, FLPA giảm công việc bằng cách xét lại có chọn lọc. Bất biến
+ở Mục~\ref{sec:methods} giải thích vì sao đỉnh ngoài hàng đợi có nhãn
+trùng với nhãn mới của láng giềng có thể bỏ qua. Đối chứng E3 cố định
+FIFO rồi đưa lại mọi láng giềng chưa chờ. Số lượt đỉnh tăng ở cả ba mức
+$\mu$ trong Bảng~\ref{tab:e3}. Đây là tác động đo được của chính bộ lọc.
 
-Phân tích clique và star của tác giả còn cung cấp các ca kiểm thử có thể dự đoán trước kết quả. Trên star, láng giềng duy nhất của mỗi lá buộc lá cùng nhãn với tâm khi đã hội tụ. Trên clique, nhãn của một cộng đồng nhỏ gặp nhiều phiếu hộ cộng đồng lớn nhất hơn phiếu cho chính mình, trừ khi chúng đã ở một cụm duy nhất. Đồ thị vòng lại cho nhiều phân hoạch maximal vì đỉnh biên có thể thấy hai nhãn hoà nhau. Kiểm thử theo cấu trúc giúp phân biệt tính đúng của cài đặt với mức phù hợp của một phân hoạch cụ thể.
+Thứ hai, lịch FIFO khai thác cấu trúc thay đổi cục bộ ở các đỉnh bậc
+khác nhau. Star cần nhiều nhất $n+1$ lượt lấy theo~\eqref{eq:star-pops}.
+Ở E1, FLPA nhanh hơn LPA ở ba họ và năm kích thước theo tỷ lệ ghép cặp.
+Mục~\ref{sec:controls} cho thấy ngay cả khi đổi cạnh nhưng giữ bậc từng
+đỉnh, chi phí đếm phiếu vẫn tập trung tương tự vào nhóm bậc cao. Lượt
+đỉnh và số mục láng giềng đọc bổ sung cho nhau khi đọc mức tiết kiệm.
+
+Thứ ba, FLPA cho một tiêu chuẩn dừng cục bộ có thể hậu kiểm và chỉ cần
+topology. Kiểm tra nhãn cực đại dùng đúng quy tắc bỏ phiếu, kể cả trên
+đồ thị thiếu nhãn thật. Trên SBM với $\mu=0.3$, E2 còn cho NMI FLPA
+xấp xỉ 0,989 trên 10 đồ thị dù thuật toán chỉ nhận cạnh. Thiết kế đầu
+vào như vậy hỗ trợ khảo sát cả mạng có và thiếu nhãn.
 
 \subsection{Hạn chế và giả định}
-Maximality là yêu cầu ổn định một đỉnh. Phân hoạch một cụm thoả bất biến với mọi đồ thị liên thông và vẫn có thể che lấp nhiều nhóm thật. Nếu mạng có các hub làm cầu nối, phiếu phổ biến từ chúng có thể khuếch đại một nhãn. Retention chỉ tránh đổi trong thế hoà và vì thế có thể làm tăng số nhóm nhỏ. Nghiệm cụ thể nhạy với seed và bộ sinh số ngẫu nhiên. Những hạn chế này được quan sát lại trong E1 và E3 bằng số cụm, ARI và ACC.
+Tính cực đại xét một đỉnh mỗi bước. Một nhãn duy nhất thỏa điều kiện
+này trên mọi đồ thị liên thông, dù phân hoạch cài sẵn có nhiều nhóm.
+Ở vùng chuyển tiếp E2 ($\mu=0.4$), giữ nguyên topology vẫn có thể đổi
+kết quả từ gần 0 đến 0,939 chỉ qua seed. E3 cho thấy ở $\mu=0.60$,
+LIFO căn cùng thứ tự đỉnh ban đầu vẫn gộp 10/10 lượt, còn FIFO gộp
+9/10. Thay thứ tự lịch xử lý cũng đổi thời điểm lấy số ngẫu nhiên để
+phá hoà. Vì thế số đo phản ánh cả lịch lẫn quỹ đạo nhãn do lịch tạo ra.
+Lợi thế thời gian E1 cũng cần đọc cùng số cụm. Retention tiết kiệm
+thời gian ở mốc lớn nhưng có thể kết thúc với hàng chục nghìn cụm nhỏ.
 
-Phân tích chi phí của bài báo trên các đồ thị đặc biệt cung cấp trực giác về số lượt xử lý. Trên họ đồ thị có hub, một lần đổi nhãn ở hub có thể đưa nhiều đỉnh trở lại hàng đợi dù mỗi thao tác thêm hoặc lấy là $O(1)$. Phép đo theo bậc trong Mục~\ref{sec:controls} đối chiếu giả thuyết này bằng các đồ thị giữ nguyên bậc từng đỉnh. Tỷ lệ tăng tốc trên C và mạng thực của tác giả phụ thuộc vào cấu trúc đồ thị và cách cài đặt. Việc dùng các panel Figure~1 với kích thước và bậc đích trùng giúp so sánh xu hướng. Các cạnh thực tế, nền phần cứng và ngân sách lặp là ba nguồn sai lệch còn lại. Đo trên cùng topology bằng nhánh C của tác giả giữ cố định được yếu tố đồ thị.
-
-Quy tắc bỏ phiếu giả định cạnh là bằng chứng cộng đồng. Mạng có hướng có thể cần phân biệt gửi và nhận. Trọng số liên kết có thể đo cường độ hoặc độ tin cậy thay vì tần suất. Các đồ thị tổng hợp của chúng tôi là vô hướng, đơn và dùng nhiều nhất một nhãn mỗi đỉnh. Nhiều mạng thực có phân cấp hoặc thành viên tham gia nhiều nhóm. Nhãn phòng ban trong email-Eu-core~\cite{snap,yin} đo liên kết với tổ chức, nên phân chia hành chính và cấu trúc trao đổi có thể lệch nhau. Trong E4, FLPA gộp các đỉnh có cạnh ở cả 10 lượt, còn Leiden tìm được một phân hoạch có mức khớp phòng ban cao hơn theo cả ba độ đo có nhãn (Mục~\ref{sec:e4}).
+Phiếu trên cạnh gán cho mỗi liên kết vô hướng một vai trò như nhau.
+Giả định này ảnh hưởng E4 vì email có chiều, cường độ và mục đích.
+Cùng số cạnh, đồ thị tương hỗ và mẫu cạnh ngẫu nhiên cho mức cô lập
+khác nhau. Trên toàn bộ 1.005 đỉnh, FLPA ở bản tương hỗ đạt NMI 0,330.
+Khi chấm trên tập đỉnh có cạnh chung, NMI còn 0,084 và ARI gần 0,008.
+Sự thay đổi vì chọn tập đỉnh chấm cho thấy cần đặt NMI cạnh ARI và ACC.
+Ngoài ra, nhãn phòng ban đo liên hệ hành chính~\cite{snap,yin}, nên
+cụm liên lạc giữa phòng ban có thể hợp lý dù điểm ghép nhãn thấp.
+Các kết luận này giới hạn ở một mạng và ba biểu diễn cạnh đã thử.
 
 \subsection{Hướng nghiên cứu}
-Đầu tiên, có thể phân tầng độ nhạy theo degree và mu, đồng thời chạy nhiều algorithm seed trên từng topology cố định. Thiết kế lồng nhau ước lượng riêng biến thiên từ dữ liệu và từ lịch xử lý. Theo dõi phân phối requeue ở hub có thể giải thích vì sao hai đồ thị với cùng số cạnh lại có runtime khác nhau. Thứ hai, có thể dùng phân hoạch FLPA làm điểm khởi đầu của Leiden và đo cả chi phí tổng hợp lẫn ARI hoặc ACC. Khi thử trên dữ liệu có hướng, nên đối chiếu phép hợp cạnh vô hướng với mục tiêu dùng chiều gửi nhận và phân tích độ thay đổi cụm theo từng quy tắc biểu diễn.
+\emph{Bậc cao hay lịch phá hoà chi phối chi phí ở vùng chuyển tiếp?}
+Với mỗi topology SBM, giữ $n$, bậc và $\mu$, chạy nhiều seed lồng
+nhau cho mỗi lịch. Đối chiếu thêm đổi cạnh giữ bậc như E1. Đo số mục
+láng giềng được đọc theo phân vị bậc, số lần đưa lại, phương sai NMI
+trong từng topology và xác suất gộp cụm.
+
+\emph{Khởi tạo Leiden bằng FLPA có giảm tổng chi phí khi giữ chất lượng?}
+Traag và Šubelj đã đề xuất cơ chế khởi tạo này~\cite{flpa}. Nhóm có thể
+so singleton, FLPA và một phân hoạch ngẫu nhiên cùng kích thước cụm,
+trên cùng topology, seed, mục tiêu modularity và điều kiện dừng Leiden.
+Đo cả thời gian FLPA cộng Leiden, $Q$, ARI và ACC. Theo dõi riêng các
+seed FLPA gộp cụm để kiểm tra độ bền của khởi tạo khi cấu trúc yếu.

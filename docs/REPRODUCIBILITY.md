@@ -76,6 +76,7 @@ python scripts/e1_hub_work.py --output results/local/e1-hub-work
 python scripts/controlled_pairs.py configs/e1_paired_10k.json --author-reference "$reference_dir/cli/flpa-author-reference" --output results/local/e1-paired-10k
 python scripts/controlled_pairs.py configs/e2_leiden_iterations.json --output results/local/e2-leiden-iterations
 python scripts/controlled_pairs.py configs/e2_leiden_bounded.json --output results/local/e2-leiden-bounded
+python scripts/controlled_pairs.py configs/e2_leiden_single.json --output results/local/e2-leiden-single
 python scripts/verify_robustness.py
 python scripts/e2_seed_sensitivity.py --author-reference "$reference_dir/cli/flpa-author-reference" --output results/local/e2-seed-sensitivity
 python scripts/run_experiment.py configs/e3_order_control.json --profile main --output results/local/e3-order-control
@@ -83,7 +84,7 @@ python scripts/verify_results.py --config configs/e3_order_control.json --regene
 python scripts/e4_representation.py --output results/local/e4-representation
 ```
 
-E1 lấy cùng 10 topology BA lịch sử và giữ nguyên bậc từng đỉnh khi đổi cạnh. E2 dùng hai seed mới trên mỗi topology tại μ = 0,40, với Python và C. Hai cấu hình Leiden tại μ = 0,50 giữ singleton, modularity, topology và seed, chỉ thay số vòng. `-1` dừng ở vòng không cải thiện và vẫn chịu giới hạn 90 giây. Đối chứng năm vòng khóa cấu hình trước khi chạy, sau khi thấy nhánh `-1` tiến gần giới hạn. Hai bundle lưu cả lượt timeout và phép ghép cho các cặp hoàn thành. Thời gian Leiden của đối chứng dùng để theo dõi giới hạn, còn kết luận chính dùng NMI và các độ đo chất lượng. E3 giữ cùng thứ tự tương đối cho các đỉnh chờ từ đầu. Kết luận đối chứng dùng bộ đếm, do các lần đo bổ sung có thể chạy đồng thời. E4 so sánh đồ thị hợp, đồ thị tương hỗ và 10 đồ thị lấy mẫu có số cạnh bằng đồ thị tương hỗ. Cột `active_*` chấm trên cùng tập đỉnh bậc dương trong hai đối chứng của từng cặp.
+E1 lấy cùng 10 topology BA lịch sử và giữ nguyên bậc từng đỉnh khi đổi cạnh. E2 dùng hai seed mới trên mỗi topology tại μ = 0,40, với Python và C. Các cấu hình Leiden tại μ = 0,50 giữ singleton, modularity, topology và seed, chỉ thay số vòng. `-1` dừng ở vòng không cải thiện và vẫn chịu giới hạn 90 giây. Đối chứng năm vòng khóa cấu hình trước khi chạy, sau khi thấy nhánh `-1` tiến gần giới hạn. So sánh một vòng được khóa trước khi chạy do API C công bố thực hiện một vòng tối ưu mỗi lần gọi. Figure 4 chưa ghi số lần gọi. Các bundle lưu cả lượt timeout và phép ghép cho các cặp hoàn thành. Thời gian Leiden của đối chứng dùng để theo dõi giới hạn, còn kết luận chính dùng NMI và các độ đo chất lượng. E3 giữ cùng thứ tự tương đối cho các đỉnh chờ từ đầu. Kết luận đối chứng dùng bộ đếm, do các lần đo bổ sung có thể chạy đồng thời. E4 so sánh đồ thị hợp, đồ thị tương hỗ và 10 đồ thị lấy mẫu có số cạnh bằng đồ thị tương hỗ. Cột `active_*` chấm trên cùng tập đỉnh bậc dương trong hai đối chứng của từng cặp. [API Leiden của igraph C](https://github.com/vtraag/igraph/blob/b89649877e15a2a4d3ca199c9190fe3dc181c643/src/community/leiden.c#L986-L1050) · [leidenalg 0.10.2](https://github.com/vtraag/leidenalg/blob/0.10.2/src/leidenalg/functions.py)
 
 ## Notebook marimo và Molab
 
@@ -120,7 +121,7 @@ commit và digest trong các notebook trước khi xuất session snapshot. [Tà
 
 ## Weights & Biases
 
-Năm run cũ hiện có trên checkout gốc của TV1. Đã dựng thêm bốn run offline E2/E4 từ CSV đã kiểm để sync cùng project, gồm hai main và hai pilot. Bốn run đối chứng trước có staging ở `results/local/wandb-robustness`. Ba run của lần audit này có staging ở `results/local/wandb-final-audit`. Các run dựng lại có provenance `historical_csv_import`. Mỗi run có bảng `trials`, `summary`
+Năm run cũ hiện có trên checkout gốc của TV1. Đã dựng thêm bốn run offline E2/E4 từ CSV đã kiểm để sync cùng project, gồm hai main và hai pilot. Bốn run đối chứng trước có staging ở `results/local/wandb-robustness`. Bốn run của lần audit này có staging ở `results/local/wandb-final-audit`. Các run dựng lại có provenance `historical_csv_import`. Mỗi run có bảng `trials`, `summary`
 và `paired`. Bảng trial giữ runtime, metrics, trạng thái, seed, backend
 và SHA topology. Artifact giữ manifest, CSV và hình. Giữ nguyên các file
 trong `wandb/data/artifacts/staging/` khi đồng bộ.
@@ -164,7 +165,7 @@ Chạy thêm vòng lặp dưới đây cho các đối chứng nếu staging ch�
 
 ```bash
 python scripts/verify_robustness.py
-for exp in e1 e2 e3 e4 e1_10k_backend e2_leiden_iterations e2_leiden_bounded; do
+for exp in e1 e2 e3 e4 e1_10k_backend e2_leiden_iterations e2_leiden_bounded e2_leiden_single; do
   python -m flpa.tracking "results/robustness/$exp" --historical --mode online --entity "$WANDB_ENTITY" \
     --record "$tracking_dir/$exp-robustness.json" || break
 done
@@ -199,4 +200,4 @@ python scripts/report_tables.py
 cp report/build/main.pdf Report.pdf
 ```
 
-TeX Live cần `IEEEtran`, `vntex`, `algpseudocode`, TikZ và BibTeX. Báo cáo nhóm ở root có 11 trang nội dung và một trang tài liệu tham khảo. So sánh E2 theo giá trị số vì CSV lịch sử được sinh trên Windows và có sai khác ở chữ số cuối khi đọc và ghi số thực trên macOS.
+TeX Live cần `IEEEtran`, `vntex`, `algpseudocode`, TikZ và BibTeX. Báo cáo nhóm ở root có 12 trang nội dung và một trang tài liệu tham khảo. So sánh E2 theo giá trị số vì CSV lịch sử được sinh trên Windows và có sai khác ở chữ số cuối khi đọc và ghi số thực trên macOS.

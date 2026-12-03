@@ -77,25 +77,25 @@ def robustness_tables(root: Path) -> str:
 
     email = pd.read_csv(evidence / "e4/summary.csv")
     email = email[email.algorithm.isin(["flpa", "leiden"])]
-    names = {"union": "Hợp hai chiều", "reciprocal": "Cạnh tương hỗ", "matched_union": "Hợp lấy mẫu"}
+    names = {"union": "Hợp", "reciprocal": "Tương hỗ", "matched_union": "Lấy mẫu"}
     email_rows = [
-        [names[row.representation], labels[row.algorithm], *(
-            number(getattr(row, metric + "_mean"), 3)
-            for metric in ("nmi", "ari", "acc", "active_nmi", "active_ari", "active_acc")
+        [names[row.representation], "FLPA" if row.algorithm == "flpa" else "Leiden", *(
+            f"${getattr(row, metric + '_mean'):.3f}/{getattr(row, 'active_' + metric + '_mean'):.3f}$"
+            for metric in ("nmi", "ari", "acc")
         )]
         for row in email.sort_values("representation", ascending=False, kind="stable").itertuples()
     ]
     return (
         table("EthreeOrderTable", "rlrrr",
               [r"$\mu$", "Lịch", "Lượt đỉnh", "NMI", "Một cụm"], order_rows)
-        + table("EfourSensitivityTable", "llrrrrrr",
-                ["Biểu diễn", "Thuật toán", "NMI", "ARI", "ACC", r"NMI$^*$", r"ARI$^*$", r"ACC$^*$"],
+        + table("EfourSensitivityTable", "llrrr",
+                ["Cạnh", "Thuật toán", r"NMI/NMI$^*$", r"ARI/ARI$^*$", r"ACC/ACC$^*$"],
                 email_rows)
     )
 
 
 def controlled_pair_tables(root: Path) -> str:
-    """Render the same-session timing and the Leiden two-versus-five control."""
+    """Render the same-session timing and the bounded Leiden controls."""
     evidence = root / "results/robustness"
     e1 = pd.read_csv(evidence / "e1_10k_backend/summary.csv")
     backend = e1.pivot(index=["case_id", "algorithm"], columns="variant")
@@ -106,18 +106,23 @@ def controlled_pair_tables(root: Path) -> str:
                           for impl in ("author_c", "python")]])
 
     bounded = evidence / "e2_leiden_bounded"
-    summary = pd.read_csv(bounded / "summary.csv").set_index("variant")
-    pairs = pd.read_csv(bounded / "paired.csv")
+    single = evidence / "e2_leiden_single"
+    summary = pd.concat([
+        pd.read_csv(single / "summary.csv").query("variant == 1"),
+        pd.read_csv(bounded / "summary.csv"),
+    ]).set_index("variant")
     metrics = ("nmi", "ari", "acc", "modularity")
     e2_rows = [
         [f"{mode} vòng", f"{summary.at[mode, 'n_ok']}/{summary.at[mode, 'n_attempted']}",
          *[mean_sd(summary.at[mode, metric + "_mean"], summary.at[mode, metric + "_sd"], 4)
            for metric in metrics]]
-        for mode in (2, 5)
+        for mode in (1, 2, 5)
     ]
-    e2_rows.append(["5 trừ 2", str(len(pairs)), *[
-        mean_sd(pairs[f"{metric}_delta"].mean(), pairs[f"{metric}_delta"].std(), 4) for metric in metrics
-    ]])
+    for mode, directory in ((1, single), (5, bounded)):
+        pairs = pd.read_csv(directory / "paired.csv")
+        e2_rows.append([f"{mode} trừ 2", str(len(pairs)), *[
+            mean_sd(pairs[f"{metric}_delta"].mean(), pairs[f"{metric}_delta"].std(), 4) for metric in metrics
+        ]])
     return (table("EoneBackendTenKTable", "llrr", ["Họ", "Thuật toán", "C (s)", "Python (s)"], e1_rows)
             + table("LeidenIterationsTable", "lcrrrr", ["Số vòng", "Lượt", "NMI", "ARI", "ACC", "$Q$"], e2_rows))
 
