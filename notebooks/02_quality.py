@@ -10,7 +10,7 @@
 #   "matplotlib==3.9.4; sys_platform != 'emscripten'",
 #   "igraph==0.11.9; sys_platform != 'emscripten'",
 #   "leidenalg==0.10.2; sys_platform != 'emscripten'",
-#   "certifi==2026.11.20; sys_platform != 'emscripten'",
+#   "truststore==0.10.5; sys_platform != 'emscripten' and python_version >= '3.10'",
 #   "numpy; sys_platform == 'emscripten'",
 #   "scipy; sys_platform == 'emscripten'",
 #   "scikit-learn; sys_platform == 'emscripten'",
@@ -40,12 +40,20 @@ async def _():
     if not (root / "src/flpa/experiments.py").is_file():
         from hashlib import sha256
         from io import BytesIO
-        from tempfile import TemporaryDirectory
+        from tempfile import NamedTemporaryFile, TemporaryDirectory
         from zipfile import ZipFile
 
-        revision = "9d735d35869235564a1cacbc51bd9046fbae8597"
+        revision = "914235f3cd10295de69abea167ce84132a9b3558"
+        digest = "96955819174942bcd32c2059e38322aa6a71fadc7d9abce26e5e0f453f50fb85"
         url = f"https://raw.githubusercontent.com/hungstupid/hcmus-flpa-clustering/{revision}/data/notebook_bundle.zip"
-        if browser_runtime:
+        cache = None
+        if not browser_runtime:
+            default_cache = Path.home() / ".cache/flpa/notebooks"
+            cache = Path(os.environ.get("FLPA_NOTEBOOK_CACHE", default_cache)) / f"{digest}.zip"
+        cached = cache is not None and cache.is_file()
+        if cached:
+            payload = cache.read_bytes()
+        elif browser_runtime:
             from pyodide.http import pyfetch
 
             response = await pyfetch(url)
@@ -56,13 +64,27 @@ async def _():
             import ssl
             from urllib.request import urlopen
 
-            import certifi
+            if sys.version_info >= (3, 10):
+                from truststore import SSLContext
 
-            tls = ssl.create_default_context(cafile=certifi.where())
+                tls = SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            else:
+                tls = ssl.create_default_context()
+            if ca_bundle := os.environ.get("FLPA_CA_BUNDLE"):
+                tls.load_verify_locations(cafile=ca_bundle)
             with urlopen(url, timeout=30, context=tls) as response:
                 payload = response.read()
-        if sha256(payload).hexdigest() != "b5b31e0a4add0bfc7f1f633debc73b5ecb73c32160ad161b21245d3fc7171e1c":
+        if sha256(payload).hexdigest() != digest:
             raise RuntimeError("Notebook bundle checksum mismatch")
+        if cache is not None and not cached:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            with NamedTemporaryFile(dir=cache.parent, delete=False) as staging:
+                staging.write(payload)
+            temporary = Path(staging.name)
+            try:
+                temporary.replace(cache)
+            finally:
+                temporary.unlink(missing_ok=True)
         workspace = TemporaryDirectory(prefix="flpa-e2-")
         root = Path(workspace.name)
         with ZipFile(BytesIO(payload)) as archive:
@@ -170,9 +192,23 @@ def _(browser_runtime, mo, mode, pd, root):
     _extra = None
     if mode.value == "main":
         _summary = pd.read_csv(root / "results/robustness/e2/summary.csv")
+        _control = root / "results/robustness/e2_leiden_bounded"
+        _single = root / "results/robustness/e2_leiden_single"
+        _iterations = pd.concat([
+            pd.read_csv(_single / "summary.csv").query("variant == 1"),
+            pd.read_csv(_control / "summary.csv"),
+        ])
+        _paired = pd.concat([pd.read_csv(_single / "paired.csv").assign(iterations=1),
+                             pd.read_csv(_control / "paired.csv").assign(iterations=5)])
+        _convergence = pd.read_csv(root / "results/robustness/e2_leiden_iterations/summary.csv")
         _extra = mo.vstack([
             mo.md("## Độ nhạy theo seed tại μ = 0,40\n\nHai seed mới trên mỗi topology E2 cũ. Bản Python và C ghép theo topology và seed số, với bộ sinh ngẫu nhiên riêng."),
             mo.ui.table(_summary.round(5), page_size=12, selection=None, show_column_summaries=False),
+            mo.md("## Điều kiện dừng Leiden tại μ = 0,50\n\nCùng topology, seed và mục tiêu modularity. Delta là điểm ở số vòng trong cột `iterations` trừ điểm của hai vòng. Bảng cuối ghi riêng chế độ `-1` tới vòng không cải thiện, với giới hạn 90 giây."),
+            mo.ui.table(_iterations.round(5), selection=None, show_column_summaries=False),
+            mo.ui.table(_paired[["iterations", "graph_seed", "algorithm_seed", "nmi_control", "nmi_variant", "nmi_delta",
+                                 "modularity_delta"]].round(5), selection=None, show_column_summaries=False),
+            mo.ui.table(_convergence.round(5), selection=None, show_column_summaries=False),
         ])
         if browser_runtime:
             _extra = mo.vstack([_extra, mo.md("Bản trình duyệt tái tổng hợp CSV. Chạy smoke bằng CPython hoặc Molab Server.")])

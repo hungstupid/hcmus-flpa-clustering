@@ -8,7 +8,7 @@
 #   "networkx==3.2.1; sys_platform != 'emscripten'",
 #   "pandas==2.2.3; sys_platform != 'emscripten'",
 #   "matplotlib==3.9.4; sys_platform != 'emscripten'",
-#   "certifi==2026.11.20; sys_platform != 'emscripten'",
+#   "truststore==0.10.5; sys_platform != 'emscripten' and python_version >= '3.10'",
 #   "numpy; sys_platform == 'emscripten'",
 #   "scipy; sys_platform == 'emscripten'",
 #   "scikit-learn; sys_platform == 'emscripten'",
@@ -38,12 +38,20 @@ async def _():
     if not (root / "src/flpa/experiments.py").is_file():
         from hashlib import sha256
         from io import BytesIO
-        from tempfile import TemporaryDirectory
+        from tempfile import NamedTemporaryFile, TemporaryDirectory
         from zipfile import ZipFile
 
-        revision = "9d735d35869235564a1cacbc51bd9046fbae8597"
+        revision = "914235f3cd10295de69abea167ce84132a9b3558"
+        digest = "96955819174942bcd32c2059e38322aa6a71fadc7d9abce26e5e0f453f50fb85"
         url = f"https://raw.githubusercontent.com/hungstupid/hcmus-flpa-clustering/{revision}/data/notebook_bundle.zip"
-        if browser_runtime:
+        cache = None
+        if not browser_runtime:
+            default_cache = Path.home() / ".cache/flpa/notebooks"
+            cache = Path(os.environ.get("FLPA_NOTEBOOK_CACHE", default_cache)) / f"{digest}.zip"
+        cached = cache is not None and cache.is_file()
+        if cached:
+            payload = cache.read_bytes()
+        elif browser_runtime:
             from pyodide.http import pyfetch
 
             response = await pyfetch(url)
@@ -54,13 +62,27 @@ async def _():
             import ssl
             from urllib.request import urlopen
 
-            import certifi
+            if sys.version_info >= (3, 10):
+                from truststore import SSLContext
 
-            tls = ssl.create_default_context(cafile=certifi.where())
+                tls = SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            else:
+                tls = ssl.create_default_context()
+            if ca_bundle := os.environ.get("FLPA_CA_BUNDLE"):
+                tls.load_verify_locations(cafile=ca_bundle)
             with urlopen(url, timeout=30, context=tls) as response:
                 payload = response.read()
-        if sha256(payload).hexdigest() != "b5b31e0a4add0bfc7f1f633debc73b5ecb73c32160ad161b21245d3fc7171e1c":
+        if sha256(payload).hexdigest() != digest:
             raise RuntimeError("Notebook bundle checksum mismatch")
+        if cache is not None and not cached:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            with NamedTemporaryFile(dir=cache.parent, delete=False) as staging:
+                staging.write(payload)
+            temporary = Path(staging.name)
+            try:
+                temporary.replace(cache)
+            finally:
+                temporary.unlink(missing_ok=True)
         workspace = TemporaryDirectory(prefix="flpa-e3-")
         root = Path(workspace.name)
         with ZipFile(BytesIO(payload)) as archive:
