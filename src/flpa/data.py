@@ -1,7 +1,6 @@
 """Sparse synthetic and empirical graphs with separate evaluation labels."""
 
 import gzip
-import ssl
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
@@ -12,6 +11,7 @@ from urllib.request import urlopen
 import numpy as np
 
 from .graph import Graph
+from .https import download_context
 
 
 EMAIL_EU_CORE_URL = "https://snap.stanford.edu/data/"
@@ -36,10 +36,7 @@ def _snap_file(cache: Path, filename: str, expected: str) -> bytes:
         if sha256(content).hexdigest() == expected:
             return content
         raise ValueError(f"unexpected SHA-256 for cached SNAP file: {path}")
-    import certifi
-
-    context = ssl.create_default_context(cafile=certifi.where())
-    with urlopen(EMAIL_EU_CORE_URL + filename, timeout=30, context=context) as response:
+    with urlopen(EMAIL_EU_CORE_URL + filename, timeout=30, context=download_context()) as response:
         content = response.read()
     if sha256(content).hexdigest() != expected:
         raise ValueError(f"unexpected SHA-256 for SNAP download: {filename}")
