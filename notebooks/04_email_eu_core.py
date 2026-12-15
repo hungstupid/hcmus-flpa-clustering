@@ -6,6 +6,7 @@
 #   "scipy==1.13.1; sys_platform != 'emscripten'",
 #   "scikit-learn==1.6.1; sys_platform != 'emscripten'",
 #   "pandas==2.2.3; sys_platform != 'emscripten'",
+#   "pyparsing==3.2.5; sys_platform != 'emscripten'",
 #   "matplotlib==3.9.4; sys_platform != 'emscripten'",
 #   "igraph==0.11.9; sys_platform != 'emscripten'",
 #   "leidenalg==0.10.2; sys_platform != 'emscripten'",
@@ -43,8 +44,8 @@ async def _():
         from tempfile import NamedTemporaryFile, TemporaryDirectory
         from zipfile import ZipFile
 
-        revision = "914235f3cd10295de69abea167ce84132a9b3558"
-        digest = "96955819174942bcd32c2059e38322aa6a71fadc7d9abce26e5e0f453f50fb85"
+        revision = "16af0352d3b76153db92f87ea6e8f030b5eca26e"
+        digest = "da2667dc8b7ef8d40129178997ef74a1ef7eef17bc8f07667d3d7f53ccab4a43"
         url = f"https://raw.githubusercontent.com/hungstupid/hcmus-flpa-clustering/{revision}/data/notebook_bundle.zip"
         cache = None
         if not browser_runtime:
@@ -94,10 +95,10 @@ async def _():
                 target.write_bytes(archive.read(member))
     sys.path.insert(0, str(root / "src"))
     from flpa.data import load_email_eu_core
-    from flpa.experiments import iter_runs, load_plan, summarize
+    from flpa.experiments import iter_runs, load_plan, read_saved_trials, summarize
     from flpa.plotting import email_quality_figure
 
-    return email_quality_figure, iter_runs, json, load_email_eu_core, load_plan, mo, os, pd, root, summarize, workspace, browser_runtime
+    return email_quality_figure, iter_runs, json, load_email_eu_core, load_plan, read_saved_trials, mo, os, pd, root, summarize, workspace, browser_runtime
 
 
 @app.cell
@@ -106,13 +107,13 @@ def _(browser_runtime, mo, os, root, workspace):
     bundles = {"main": data_root / "results" / "e4", "pilot": data_root / "results" / "pilot" / "e4"}
     choices = [profile for profile, directory in bundles.items() if (directory / "manifest.json").is_file()]
     if not browser_runtime:
-        choices.append("smoke")
+        choices.extend(["smoke", "full"])
     default = os.environ.get("FLPA_NOTEBOOK_MODE", choices[0])
     mode = mo.ui.dropdown(choices, value=default if default in choices else choices[0], label="Chế độ")
     mo.vstack([mo.md("""
     # E4 · Phát hiện cộng đồng trên mạng email
 
-    Một cạnh vô hướng biểu thị có email theo ít nhất một chiều. Bỏ self-loop,
+    Các nhóm liên lạc có khớp với phòng ban không? Một cạnh vô hướng biểu thị có email theo ít nhất một chiều. Bỏ self-loop,
     gộp các bản ghi liên hệ trùng cặp và giữ đầy đủ người có nhãn phòng ban,
     kể cả người cô lập. Các thuật toán chỉ nhận topology. Mạng này khác các
     mạng thực nghiệm ở Table 2 và các mạng xã hội nhỏ ở Figure 4 của bài báo.
@@ -122,15 +123,30 @@ def _(browser_runtime, mo, os, root, workspace):
 
 
 @app.cell
-def _(bundles, iter_runs, json, load_email_eu_core, load_plan, mode, pd, root, summarize):
-    plan = load_plan(root / "configs" / "e4_email_eu_core.json", mode.value)
-    if mode.value == "smoke":
+def _(browser_runtime, mo, mode, plan):
+    _run = ("WebAssembly chỉ đọc dữ liệu đã lưu." if browser_runtime else
+            "Trên CPython, chọn `full` để đo lại 40 lượt trong bộ nhớ. Có thể mất nhiều thời gian. CSV gốc được giữ nguyên.")
+    _seeds = plan["seed_pairs"]
+    mo.md(f"""
+    **{mode.value}** · {_run}
+
+    Có {len(_seeds)} cặp (seed đồ thị, seed thuật toán), từ `{_seeds[0]}` đến `{_seeds[-1]}`.
+    Giới hạn {plan['timeout_seconds']} giây mỗi lượt. igraph chuyển định dạng và leidenalg chỉ chạy Leiden.
+    Các lượt hết hạn vẫn được đếm và không có điểm chất lượng.
+    """)
+    return
+
+
+@app.cell
+def _(bundles, iter_runs, json, load_email_eu_core, load_plan, read_saved_trials, mode, pd, root, summarize):
+    plan = load_plan(root / "configs" / "e4_email_eu_core.json", "main" if mode.value == "full" else mode.value)
+    if mode.value in ("smoke", "full"):
         dataset, audit = load_email_eu_core(root / "data" / "cache" / "email-eu-core")
         raw = pd.DataFrame(iter_runs(plan, email_dataset=dataset))
     else:
         bundle = bundles[mode.value]
         audit = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))["dataset_audit"]
-        raw = pd.read_csv(bundle / "raw.csv")
+        raw = read_saved_trials(bundle, plan)
     summary = summarize(raw)
     return audit, plan, raw, summary
 
@@ -151,11 +167,11 @@ def _(audit, mo):
 
 
 @app.cell
-def _(email_quality_figure, mo, plan, raw, summary):
+def _(email_quality_figure, mo, mode, raw, summary):
     columns = ["algorithm", "n_ok", "n_timeout", "n_other_failure", "nmi_mean", "nmi_sd", "ari_mean", "ari_sd",
                "acc_mean", "modularity_mean", "runtime_seconds_mean", "runtime_seconds_sd", "n_predicted_clusters_mean"]
     mo.vstack([
-        mo.md(f"## Kết quả {plan['profile']}\n\n**{(raw.status == 'ok').sum()}/{len(raw)}** lượt hoàn thành. "
+        mo.md(f"## Kết quả {mode.value}\n\n**{(raw.status == 'ok').sum()}/{len(raw)}** lượt hoàn thành. "
               "Mọi seed dùng cùng đồ thị, nên SD chỉ phản ánh biến thiên theo seed thuật toán."),
         email_quality_figure(summary),
         mo.ui.table(summary[columns].round(4), selection=None, show_column_summaries=False),
@@ -176,11 +192,11 @@ def _(browser_runtime, mo, mode, pd, root):
     if mode.value == "main":
         _summary = pd.read_csv(root / "results/robustness/e4/summary.csv")
         _extra = mo.vstack([
-            mo.md("## Độ nhạy với cách chọn cạnh\n\nĐồ thị hai chiều và mẫu ngẫu nhiên của đồ thị hợp có cùng số cạnh. Các cột active chấm trên cùng tập đỉnh có cạnh ở cả hai đối chứng."),
+            mo.md("## Độ nhạy với cách chọn cạnh\n\nĐồ thị hai chiều và mẫu ngẫu nhiên của đồ thị hợp có cùng số cạnh. Các cột active chấm trên cùng tập đỉnh có cạnh ở cả hai đối chứng. NMI FLPA trên đồ thị tương hỗ giảm từ 0,330 xuống 0,084 khi giới hạn tập chấm. Trên đồ thị hợp, mọi đỉnh có cạnh cùng nhãn nên đều cực đại, dù phân hoạch này không tách được phòng ban."),
             mo.ui.table(_summary.round(5), page_size=12, selection=None, show_column_summaries=False),
         ])
         if browser_runtime:
-            _extra = mo.vstack([_extra, mo.md("Bản trình duyệt tái tổng hợp CSV. Chạy smoke bằng CPython hoặc Molab Server.")])
+            _extra = mo.vstack([_extra, mo.md("Để chạy lại thuật toán, mở notebook bằng CPython với các thư viện trong requirements.txt.")])
     _extra
     return
 

@@ -7,6 +7,7 @@
 #   "scikit-learn==1.6.1; sys_platform != 'emscripten'",
 #   "networkx==3.2.1; sys_platform != 'emscripten'",
 #   "pandas==2.2.3; sys_platform != 'emscripten'",
+#   "pyparsing==3.2.5; sys_platform != 'emscripten'",
 #   "matplotlib==3.9.4; sys_platform != 'emscripten'",
 #   "truststore==0.10.5; sys_platform != 'emscripten' and python_version >= '3.10'",
 #   "numpy; sys_platform == 'emscripten'",
@@ -41,8 +42,8 @@ async def _():
         from tempfile import NamedTemporaryFile, TemporaryDirectory
         from zipfile import ZipFile
 
-        revision = "914235f3cd10295de69abea167ce84132a9b3558"
-        digest = "96955819174942bcd32c2059e38322aa6a71fadc7d9abce26e5e0f453f50fb85"
+        revision = "16af0352d3b76153db92f87ea6e8f030b5eca26e"
+        digest = "da2667dc8b7ef8d40129178997ef74a1ef7eef17bc8f07667d3d7f53ccab4a43"
         url = f"https://raw.githubusercontent.com/hungstupid/hcmus-flpa-clustering/{revision}/data/notebook_bundle.zip"
         cache = None
         if not browser_runtime:
@@ -91,10 +92,10 @@ async def _():
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(archive.read(member))
     sys.path.insert(0, str(root / "src"))
-    from flpa.experiments import iter_runs, load_plan, paired_summary, summarize
+    from flpa.experiments import iter_runs, load_plan, read_saved_trials, paired_summary, summarize
     from flpa.plotting import ablation_figure
 
-    return ablation_figure, iter_runs, load_plan, mo, os, paired_summary, pd, root, summarize, workspace, browser_runtime
+    return ablation_figure, iter_runs, load_plan, read_saved_trials, mo, os, paired_summary, pd, root, summarize, workspace, browser_runtime
 
 
 @app.cell
@@ -119,15 +120,30 @@ def _(browser_runtime, mo, os, root, workspace):
     # Keep downloaded dependencies available during reactive execution.
     bundle = (type(root)(workspace.name) if workspace else root) / "results" / "e3"
     default = os.environ.get("FLPA_NOTEBOOK_MODE", "main" if (bundle / "raw.csv").is_file() else "smoke")
-    choices = ["main"] if browser_runtime else ["main", "smoke"]
+    choices = ["main"] if browser_runtime else ["main", "smoke", "full"]
     mode = mo.ui.dropdown(choices, value=default if default in choices else choices[0], label="Chế độ")
     mo.vstack([mode, mo.md("`main` đọc 90 lượt đã đo. `smoke` chạy ba biến thể trên một đồ thị 1.000 đỉnh.")])
     return bundle, mode
 
 
 @app.cell
+def _(browser_runtime, mo, mode, plan):
+    _run = ("WebAssembly chỉ đọc dữ liệu đã lưu." if browser_runtime else
+            "Trên CPython, chọn `full` để đo lại 90 lượt trong bộ nhớ. Có thể mất nhiều thời gian. CSV gốc được giữ nguyên.")
+    _seeds = plan["seed_pairs"]
+    mo.md(f"""
+    **{mode.value}** · {_run}
+
+    Có {len(_seeds)} cặp (seed đồ thị, seed thuật toán), từ `{_seeds[0]}` đến `{_seeds[-1]}`.
+    Giới hạn {plan['timeout_seconds']} giây mỗi lượt. Ba lịch đều dùng mã lan truyền nhãn của nhóm.
+    Các lượt hết hạn vẫn được đếm và không có điểm chất lượng.
+    """)
+    return
+
+
+@app.cell
 def _(load_plan, mo, mode, pd, root):
-    plan = load_plan(root / "configs" / "e3_ablation.json", mode.value)
+    plan = load_plan(root / "configs" / "e3_ablation.json", "main" if mode.value == "full" else mode.value)
     mo.vstack([
         mo.md(f"## Cấu hình\n\n**{len(plan['cases'])}** case, **{len(plan['seed_pairs'])}** cặp seed/case, "
               f"**{plan['timeout_seconds']} giây/lượt**. So sánh kết quả theo đúng từng cặp seed."),
@@ -137,9 +153,9 @@ def _(load_plan, mo, mode, pd, root):
 
 
 @app.cell
-def _(bundle, iter_runs, paired_summary, pd, plan, summarize):
-    if plan["profile"] == "main":
-        raw = pd.read_csv(bundle / "raw.csv")
+def _(bundle, iter_runs, mode, paired_summary, pd, plan, read_saved_trials, summarize):
+    if mode.value == "main":
+        raw = read_saved_trials(bundle, plan)
     else:
         raw = pd.DataFrame(iter_runs(plan))
     summary = summarize(raw)
@@ -173,9 +189,9 @@ def _(mo, pairs):
 
 
 @app.cell
-def _(mo, pd, plan, root):
+def _(mo, mode, pd, root):
     view = None
-    if plan["profile"] == "main":
+    if mode.value == "main":
         ci = pd.read_csv(root / "results/comparison/e3_paired_ci.csv")
         view = mo.vstack([
             mo.md("## Khoảng tin cậy ghép cặp 95%\n\nKhoảng Student t theo từng chỉ số, "
@@ -237,7 +253,7 @@ def _(browser_runtime, mo, mode, pd, root):
             mo.ui.table(_summary.round(5), page_size=12, selection=None, show_column_summaries=False),
         ])
         if browser_runtime:
-            _extra = mo.vstack([_extra, mo.md("Bản trình duyệt tái tổng hợp CSV. Chạy smoke bằng CPython hoặc Molab Server.")])
+            _extra = mo.vstack([_extra, mo.md("Để chạy lại thuật toán, mở notebook bằng CPython với các thư viện trong requirements.txt.")])
     _extra
     return
 
