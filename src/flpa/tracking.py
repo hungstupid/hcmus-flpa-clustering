@@ -26,7 +26,12 @@ def track_bundle(
     plan = manifest["plan"]
     name = f"{plan['experiment_id']}-{plan['profile']}"
     provenance = "historical_csv_import" if historical else "benchmark_bundle"
+    required = {"raw.csv", "summary.csv", "paired.csv"}
+    if not required.issubset(manifest["sha256"]):
+        raise ValueError("missing CSV checksums")
     for filename, expected in manifest["sha256"].items():
+        if directory.resolve() not in (directory / filename).resolve().parents:
+            raise ValueError(f"invalid artifact path: {filename}")
         if sha256((directory / filename).read_bytes()).hexdigest() != expected:
             raise ValueError(f"bundle checksum mismatch: {filename}")
     digest = manifest["sha256"]["raw.csv"]
@@ -37,11 +42,17 @@ def track_bundle(
             raise ValueError("online tracking requires the confirmed W&B entity")
         api = wandb.Api()
         if any(candidate.name == project for candidate in api.projects(entity)):
-            existing = iter(api.runs(f"{entity}/{project}", filters={"config.raw_csv_sha256": digest}))
+            # Early offline runs predate raw_csv_sha256. Never publish a second
+            # run for the same experiment until its original artifact is checked.
+            filters = {"$or": [{"config.raw_csv_sha256": digest}, {"displayName": name},
+                               {"name": digest[:16]}]}
+            existing = iter(api.runs(f"{entity}/{project}", filters=filters))
             prior = next(existing, None)
             if prior is not None:
                 if next(existing, None) is not None:
                     raise ValueError(f"multiple runs already track {name} ({digest[:12]})")
+                if prior.config.get("raw_csv_sha256") != digest:
+                    raise ValueError(f"verify existing run {prior.id} before importing {name}")
                 record = {**identity, "id": prior.id, "name": prior.name, "url": prior.url,
                           "provenance": prior.config.get("provenance"), "reused": True}
                 print(json.dumps(record, ensure_ascii=False))
@@ -49,7 +60,7 @@ def track_bundle(
     with wandb.init(
         project=project, entity=entity, group=plan["experiment_id"], name=name,
         job_type=plan["experiment_type"], mode=mode, save_code=False, id=digest[:16],
-        resume="allow" if mode == "online" else None,
+        resume="never" if mode == "online" else None,
         config={"plan": plan, "environment": manifest["environment"], "provenance": provenance,
                 "raw_csv_sha256": digest},
         settings=wandb.Settings(disable_git=True, console="off"),
