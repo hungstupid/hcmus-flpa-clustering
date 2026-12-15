@@ -30,6 +30,11 @@ class Dataset:
 
 
 def _snap_file(cache: Path, filename: str, expected: str) -> bytes:
+    """Read filename from cache or SNAP and return the compressed bytes.
+
+    Reject a SHA-256 mismatch against expected with ValueError. Only
+    verified downloads are atomically installed in cache.
+    """
     path = cache / filename
     if path.is_file():
         content = path.read_bytes()

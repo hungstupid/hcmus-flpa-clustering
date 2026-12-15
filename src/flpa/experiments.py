@@ -87,6 +87,11 @@ def run_id(plan: dict, case: dict, algorithm: str, graph_seed: int, algorithm_se
 
 
 def _leiden_worker(graph, seed, pipe, n_iterations):
+    """Prepare graph, then send readiness and a seeded Leiden result via pipe.
+
+    Pass n_iterations to the optimiser. Report exceptions through the pipe,
+    close it and return None in the child process.
+    """
     with pipe:
         try:
             prepared = to_igraph(graph)
@@ -97,6 +102,12 @@ def _leiden_worker(graph, seed, pipe, n_iterations):
 
 
 def _run_leiden_with_timeout(graph, seed, timeout, n_iterations):
+    """Run seeded Leiden for n_iterations in a disposable process.
+
+    Return a DetectionResult, with empty labels on timeout (seconds after
+    readiness). Raise RuntimeError on setup or reported worker failure.
+    Always reap the started process.
+    """
     import multiprocessing as mp
 
     context = mp.get_context("spawn")
@@ -282,3 +293,17 @@ def environment(root: Path) -> dict:
             "pyproject.toml", "requirements.txt",
         ]),
     }
+
+
+def read_saved_trials(directory: Path, plan: dict) -> pd.DataFrame:
+    """Load notebook trials only when the saved plan and raw CSV digest match."""
+    from hashlib import sha256
+    from io import BytesIO
+
+    manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    if manifest["plan"] != plan:
+        raise ValueError("saved notebook plan differs from configuration")
+    data = (directory / "raw.csv").read_bytes()
+    if sha256(data).hexdigest() != manifest["sha256"]["raw.csv"]:
+        raise ValueError("saved notebook trials failed SHA-256 verification")
+    return pd.read_csv(BytesIO(data))

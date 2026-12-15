@@ -91,3 +91,11 @@ def test_ground_truth_alignment_including_empty_partitions():
     assert evaluate_partition(Graph.from_edges([], []), [], []) == {
         "n_predicted_clusters": 0, "modularity": None, "nmi": None, "ari": None, "acc": None,
     }
+
+
+def test_fingerprint_uses_canonical_edges_and_includes_isolates():
+    graph = Graph.from_edges(range(3), [(1, 0), (0, 1)])
+    assert graph.topology_sha256() == Graph.from_edges("abc", [("a", "b")]).topology_sha256()
+    assert graph.topology_sha256() != Graph.from_edges(range(2), [(0, 1)]).topology_sha256()
+    with pytest.raises(ValueError, match="simple undirected"):
+        Graph.from_networkx(nx.MultiGraph([(0, 1), (0, 1)]))

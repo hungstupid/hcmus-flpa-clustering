@@ -128,3 +128,26 @@ def test_trial_retains_membership_only_when_requested():
     result = run_trial(graph, None, "flpa", 123, 5, include_labels=True)
     assert result["status"] == "ok"
     assert len(set(result["labels"])) == 1
+
+
+def test_scoring_truth_does_not_change_propagation():
+    graph = Graph.from_edges(range(5), [(0, 1), (2, 3)])
+    first = run_trial(graph, [0, 0, 1, 1, 2], "flpa", 7, 5, include_labels=True)
+    second = run_trial(graph, [0, 1, 0, 1, 2], "flpa", 7, 5, include_labels=True)
+    assert first["labels"] == second["labels"]
+    assert first["ari"] == 1 and second["ari"] < 1
+
+
+def test_notebook_rejects_stale_plan_and_modified_raw(tmp_path):
+    from shutil import copy
+    from flpa.experiments import read_saved_trials
+
+    for name in ("raw.csv", "manifest.json"):
+        copy(CONFIG.parents[1] / "results/e3" / name, tmp_path)
+    plan = load_plan(CONFIG, "main")
+    assert len(read_saved_trials(tmp_path, plan)) == 90
+    with pytest.raises(ValueError, match="plan"):
+        read_saved_trials(tmp_path, load_plan(CONFIG, "pilot"))
+    (tmp_path / "raw.csv").write_bytes(b"truncated")
+    with pytest.raises(ValueError, match="SHA-256"):
+        read_saved_trials(tmp_path, plan)

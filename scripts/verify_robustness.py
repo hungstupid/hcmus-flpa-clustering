@@ -48,7 +48,7 @@ def verify_registered(directory, config_name, raw, manifest):
             raise ValueError(f"{directory}: incorrect complete pair count")
         for filename in ("summary.csv", "paired.csv"):
             pd.testing.assert_frame_equal(pd.read_csv(directory / filename), pd.read_csv(regen / filename),
-                                          check_exact=False, check_dtype=False, rtol=1e-10, atol=1e-12)
+                                          check_exact=False, check_dtype=False, rtol=1e-12, atol=1e-14)
 
 
 def main():

@@ -80,6 +80,8 @@ def verify(directory: Path, *, config=None, regenerate_graphs=False, replay=Fals
             email_dataset, actual_audit = load_email_eu_core(cache)
             require(actual_audit == audit, "regenerated email-Eu-core audit differs")
 
+    require(raw.status.isin(["ok", "timeout", "visit_limit", "invariant_failed", "error"]).all(),
+            "unknown trial status")
     successful = raw[raw.status == "ok"]
     failed = raw[raw.status != "ok"]
     supervised = successful[successful.n_communities_true.notna()]
@@ -117,7 +119,8 @@ def verify(directory: Path, *, config=None, regenerate_graphs=False, replay=Fals
     require(raw.status.value_counts().to_dict() == manifest["counts"], "count mismatch")
     for filename, calculated in [("summary.csv", summarize(raw)), ("paired.csv", paired_summary(raw))]:
         saved = pd.read_csv(directory / filename)
-        pd.testing.assert_frame_equal(saved, calculated, check_dtype=False, check_exact=False)
+        pd.testing.assert_frame_equal(saved, calculated, check_dtype=False, check_exact=False,
+                                      rtol=1e-12, atol=1e-14)
 
     evidence = dict(manifest["counts"])
     if regenerate_graphs:
@@ -140,7 +143,7 @@ def verify(directory: Path, *, config=None, regenerate_graphs=False, replay=Fals
         columns = raw.columns.difference(["run_id", "runtime_seconds", "graph_preparation_seconds"])
         pd.testing.assert_frame_equal(
             raw.set_index("run_id").sort_index()[columns], rerun[columns],
-            check_dtype=False, check_exact=False, rtol=1e-10, atol=1e-12,
+            check_dtype=False, check_exact=False, rtol=1e-12, atol=1e-14,
         )
         evidence["replayed_trials"] = len(rerun)
     return evidence
