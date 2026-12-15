@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Render the report's numeric tables from the verified CSV bundles."""
 
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -29,6 +30,7 @@ def mean_sd(mean, sd, digits=3):
 def table(name, spec, headings, rows):
     """Return a LaTeX command wrapping a formatted table."""
     body = "\n".join(" & ".join(row) + r" \\" for row in [headings, *rows])
+    body = re.sub(r"(?<=\d)\.(?=\d)", "{,}", body)
     header, lines = body.split("\n", 1)
     return (
         f"\\newcommand{{\\{name}}}{{%\n\\begin{{tabular}}{{{spec}}}\n\\toprule\n"

@@ -1,14 +1,14 @@
 \section{Kết luận}
 
 Tự cài đặt ba cơ chế dừng giúp tách số lượt đỉnh khỏi số mục láng
-giềng đã đọc. E1 cho thấy FIFO giảm thời gian so với LPA, trong
+giềng đã đọc. E1 cho thấy FIFO nhanh hơn LPA ở 135/150 cặp, trong
 khi kết quả ghép Python/C cho thấy mức tăng tốc còn phụ thuộc backend.
 E3 xác nhận bộ lọc đưa lại giảm công việc. E2 tái hiện vùng suy giảm
-của FLPA và cho thấy cùng topology có thể dẫn tới hai mức khôi phục
-rất khác nhau khi đổi seed. Sai lệch Leiden còn phụ thuộc điều kiện
-chạy mà paper chưa mô tả hết.
+của FLPA. Tại $\mu=0{,}4$, NMI trung bình đạt 0,730 ở lượt chính
+và 0,873 với hai seed bổ sung trên từng đồ thị. Sai lệch Leiden còn phụ thuộc điều kiện
+chạy mà bài báo chưa mô tả hết.
 
 Trên mạng email, FLPA gộp các đỉnh có cạnh trong cả 10 lượt.
-NMI nhạy với đỉnh cô lập, nên cần đọc cùng ARI và ACC. Hai bước
+NMI chỉ đạt 0,033 so với 0,586 của Leiden. NMI nhạy với đỉnh cô lập, nên cần đọc cùng ARI và ACC. Hai bước
 tiếp theo là tách ảnh hưởng topology và seed, và đo chi phí tổng
 khi khởi tạo Leiden bằng FLPA.
