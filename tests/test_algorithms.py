@@ -133,3 +133,49 @@ def test_lifo_alignment_preserves_fifo_initial_visit_order(last_tie_rng):
     assert original.labels == (1, 1, 1)
     assert labels_are_maximal(graph, aligned.labels)
     assert aligned.update_visits == graph.n_nodes + aligned.requeues
+
+
+def test_three_vertex_star_can_require_a_third_lpa_sweep():
+    graph = Graph.from_edges(range(3), [(0, 1), (0, 2)])
+    result = detect_communities(graph, "lpa", 74)
+    assert result.sweeps == 3 and result.labels == (0, 0, 0)
+    assert (result.update_visits, result.check_visits, result.neighbor_examinations) == (9, 8, 23)
+
+
+def test_star_bounds_and_adjacency_work():
+    for n in range(2, 10):
+        graph = Graph.from_networkx(nx.star_graph(n - 1))
+        for seed in range(80):
+            fifo = detect_communities(graph, "flpa", seed)
+            assert n <= fifo.node_visits <= n + 1
+            m = n - 1
+            if fifo.requeues:
+                assert fifo.neighbor_examinations == 4 * m + 1
+            else:
+                expected = 3 * m if fifo.labels[0] == 0 else 4 * m - 1
+                assert fifo.neighbor_examinations == expected
+            if n >= 4:
+                assert detect_communities(graph, "lpa", seed).sweeps <= 2
+
+
+def test_clique_exception_and_cycle_local_condition():
+    clique = Graph.from_networkx(nx.complete_graph(3))
+    runs = [detect_communities(clique, "flpa", seed) for seed in range(20)]
+    assert any(run.requeues for run in runs)
+    assert all(len(set(run.labels)) == 1 for run in runs)
+    cycle = Graph.from_networkx(nx.cycle_graph(6))
+    assert labels_are_maximal(cycle, [0, 0, 1, 1, 2, 2])
+    assert not labels_are_maximal(cycle, [0, 1, 0, 1, 0, 1])
+
+
+def test_all_simple_graphs_through_four_vertices():
+    for n in range(1, 5):
+        edges = list(combinations(range(n), 2))
+        for mask in range(1 << len(edges)):
+            graph = Graph.from_edges(range(n), (edge for i, edge in enumerate(edges) if mask & (1 << i)))
+            for algorithm in PYTHON_ALGORITHMS:
+                result = detect_communities(graph, algorithm, mask, max_visits=1000)
+                assert result.status == "ok"
+                assert labels_are_maximal(graph, result.labels)
+                if algorithm.startswith("flpa"):
+                    assert result.node_visits == n + result.requeues

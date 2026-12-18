@@ -35,7 +35,13 @@ MEASURES = [
 
 
 def load_plan(path: Path, profile: str) -> dict:
-    """Expand a JSON configuration into cases and independent seed pairs."""
+    """Expand ``profile`` in the JSON at ``path`` into a benchmark plan.
+
+    Return the experiment identifiers, canonical case IDs, allowed algorithms,
+    timeout in seconds and ordered pairs of graph and algorithm seeds. Email
+    cases share one topology. Missing profiles raise ``KeyError`` and invalid
+    settings raise ``ValueError``.
+    """
     config = json.loads(path.read_text(encoding="utf-8"))
     settings = config["profiles"][profile]
     cases = []
@@ -80,22 +86,33 @@ def run_id(plan: dict, case: dict, algorithm: str, graph_seed: int, algorithm_se
     return f"{plan['experiment_id']}-{plan['profile']}-{case['case_id']}-{algorithm}-g{graph_seed}-a{algorithm_seed}"
 
 
-def _leiden_worker(graph, seed, pipe):
+def _leiden_worker(graph, seed, pipe, n_iterations):
+    """Prepare graph, then send readiness and a seeded Leiden result via pipe.
+
+    Pass n_iterations to the optimiser. Report exceptions through the pipe,
+    close it and return None in the child process.
+    """
     with pipe:
         try:
             prepared = to_igraph(graph)
             pipe.send(("ready", None))
-            pipe.send(("result", run_leiden(prepared, seed)))
+            pipe.send(("result", run_leiden(prepared, seed, n_iterations=n_iterations)))
         except Exception as exc:
             pipe.send(("error", f"{type(exc).__name__}: {exc}"))
 
 
-def _run_leiden_with_timeout(graph, seed, timeout):
+def _run_leiden_with_timeout(graph, seed, timeout, n_iterations):
+    """Run seeded Leiden for n_iterations in a disposable process.
+
+    Return a DetectionResult, with empty labels on timeout (seconds after
+    readiness). Raise RuntimeError on setup or reported worker failure.
+    Always reap the started process.
+    """
     import multiprocessing as mp
 
     context = mp.get_context("spawn")
     receiver, sender = context.Pipe(duplex=False)
-    process = context.Process(target=_leiden_worker, args=(graph, seed, sender))
+    process = context.Process(target=_leiden_worker, args=(graph, seed, sender, n_iterations))
     with receiver, sender:
         process.start()
         sender.close()
@@ -124,13 +141,22 @@ def _run_leiden_with_timeout(graph, seed, timeout):
             process.close()
 
 
-def run_trial(graph, truth, algorithm, algorithm_seed, timeout, *, reference=None, include_labels=False) -> dict:
-    """Run one algorithm and optionally retain membership for further evaluation."""
+def run_trial(graph, truth, algorithm, algorithm_seed, timeout, *, reference=None,
+              include_labels=False, leiden_iterations=2) -> dict:
+    """Evaluate a seeded ``algorithm`` on ``graph`` with a timeout in seconds.
+
+    ``truth`` supplies evaluation labels in node order, or ``None`` for an
+    unlabeled graph. ``reference`` optionally selects the external C binary.
+    ``leiden_iterations`` controls the library Leiden iteration budget.
+    Return status, runtime and counters when available, with metrics on
+    successful runs and membership only when ``include_labels`` is true.
+    A timeout, visit limit, invariant failure or execution error omits metrics.
+    """
     try:
         if reference is not None:
             result = run_author_reference(reference, graph, algorithm, algorithm_seed, timeout)
         elif algorithm == "leiden":
-            result = _run_leiden_with_timeout(graph, algorithm_seed, timeout)
+            result = _run_leiden_with_timeout(graph, algorithm_seed, timeout, leiden_iterations)
         else:
             result = detect_communities(graph, algorithm, algorithm_seed, timeout=timeout)
         scores = {key: getattr(result, key) for key in (
@@ -267,3 +293,17 @@ def environment(root: Path) -> dict:
             "pyproject.toml", "requirements.txt",
         ]),
     }
+
+
+def read_saved_trials(directory: Path, plan: dict) -> pd.DataFrame:
+    """Load notebook trials only when the saved plan and raw CSV digest match."""
+    from hashlib import sha256
+    from io import BytesIO
+
+    manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    if manifest["plan"] != plan:
+        raise ValueError("saved notebook plan differs from configuration")
+    data = (directory / "raw.csv").read_bytes()
+    if sha256(data).hexdigest() != manifest["sha256"]["raw.csv"]:
+        raise ValueError("saved notebook trials failed SHA-256 verification")
+    return pd.read_csv(BytesIO(data))

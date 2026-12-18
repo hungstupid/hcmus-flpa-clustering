@@ -1,0 +1,14 @@
+{
+  "experiment_id": "e1",
+  "experiment_type": "runtime",
+  "profile": "same_session_10k",
+  "base_config": "configs/e1_runtime.json",
+  "historical_bundle": "results/e1",
+  "case_ids": ["er-10000-d10", "ba-10000-d10", "sbm-10000-d10-mu0.6"],
+  "seed_pairs": [[31001, 21001], [31002, 21002], [31003, 21003], [31004, 21004], [31005, 21005], [31006, 21006], [31007, 21007], [31008, 21008], [31009, 21009], [31010, 21010]],
+  "algorithms": ["lpa", "retention_lpa", "flpa"],
+  "implementations": ["python", "author_c"],
+  "author_commit": "b89649877e15a2a4d3ca199c9190fe3dc181c643",
+  "timeout_seconds": 90,
+  "thread_count": 1
+}

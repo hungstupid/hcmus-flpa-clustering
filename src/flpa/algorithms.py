@@ -54,6 +54,7 @@ class _Work:
         self.requeues = 0
 
     def visit(self, degree: int, *, check: bool = False) -> None:
+        """Charge one check or update and degree reads, raising _Stopped before exceeding the visit budget."""
         visits = self.update_visits + self.check_visits
         if self.max_visits is not None and visits >= self.max_visits:
             raise _Stopped("visit_limit")
@@ -68,6 +69,7 @@ class _Work:
 
 
 def _counts(neighbors, labels):
+    """Return votes per label by reading current labels at the given neighbor indices."""
     counts = {}
     for neighbor in neighbors:
         label = labels[neighbor]
@@ -76,6 +78,7 @@ def _counts(neighbors, labels):
 
 
 def _pick_label(counts, best_count, rng):
+    """Sample uniformly among labels with best_count votes, using rng only for ties."""
     best = [label for label, count in counts.items() if count == best_count]
     return best[0] if len(best) == 1 else rng.choice(best)
 
@@ -93,6 +96,10 @@ def labels_are_maximal(graph: Graph, labels: Sequence[int]) -> bool:
 
 
 def _maximal_after_sweep(graph, labels, work):
+    """Check labels in graph order, charging work up to the first violation.
+
+    Return True if all non-isolates are maximal. A budget hit raises _Stopped.
+    """
     for node, neighbors in enumerate(graph.neighbors):
         work.visit(len(neighbors), check=True)
         if neighbors:
@@ -103,6 +110,12 @@ def _maximal_after_sweep(graph, labels, work):
 
 
 def _run_sweeps(graph, labels, rng, work, *, retain):
+    """Shuffle vertices with rng and update labels and work in place.
+
+    With retain, keep maximal labels and stop after a change-free pass.
+    Otherwise verify maximality after each pass. Return None on completion
+    or propagate _Stopped if the work budget is exhausted.
+    """
     if not retain and graph.n_edges == 0:
         return
     order = list(range(graph.n_nodes))
@@ -133,6 +146,12 @@ def _run_sweeps(graph, labels, rng, work, *, retain):
 
 
 def _run_queue(graph, labels, rng, work, *, lifo, enqueue_all, align_initial_order=False):
+    """Process a shuffled queue, modifying labels and work in place.
+
+    Use rng for order and ties. lifo pops the tail, align_initial_order
+    reverses the starting stack, and enqueue_all bypasses the label filter.
+    Return None on exhaustion or raise _Stopped on a budget hit.
+    """
     order = list(range(graph.n_nodes))
     rng.shuffle(order)
     if align_initial_order:
@@ -174,11 +193,14 @@ def detect_communities(
     timeout: Optional[float] = None,
     max_visits: Optional[int] = None,
 ) -> DetectionResult:
-    """Cluster a graph with a private RNG and optional cooperative budgets.
+    """Cluster ``graph`` using a private random generator initialized by ``seed``.
 
-    Select ``lpa``, ``retention_lpa``, ``flpa``, ``flpa_lifo``, ``flpa_all``,
-    ``flpa_lifo_aligned`` or ``leiden``. The Python time budget is checked every 256 visits. The Leiden
-    adapter needs the experiment runner if a hard wall-clock timeout is required.
+    ``algorithm`` selects a Python LPA/FLPA variant or the library ``leiden``.
+    ``timeout`` is in seconds and ``max_visits`` caps Python traversal work,
+    including visits to check labels. The runner provides Leiden's hard timeout.
+    Return membership in node order with elapsed time, backend and work counters.
+    A Python ``timeout`` or ``visit_limit`` result can contain partial labels.
+    The maximality guarantee applies to normal termination.
     """
     if timeout is not None and (not isfinite(timeout) or timeout <= 0):
         raise ValueError("timeout must be a finite positive number of seconds")

@@ -8,7 +8,7 @@ hai lần đổi thành công cho mỗi cạnh của đồ thị. Nhóm bậc ca
 10\% đỉnh có bậc lớn nhất cùng các đỉnh đồng bậc ở ngưỡng. Nhóm này
 chiếm trung bình 10,7\% số đỉnh và 34,6\% tổng bậc. Trên BA, nó
 chiếm 37,5\% số mục láng giềng đọc để đếm phiếu của FLPA. Sau đổi
-cạnh, tỷ trọng là 36,7\%, chênh trung bình $-0.8\pm1.7$ điểm phần trăm
+cạnh, tỷ trọng là 36,7\%, chênh trung bình $-0{,}8\pm1{,}7$ điểm phần trăm
 qua 10 cặp. Phép đo chỉ tính các lượt đọc để đếm phiếu. Kết quả cho
 thấy phần lớn mức tập trung công việc đã xuất hiện trong phân phối
 bậc. Các cạnh cụ thể và số lần xét lại vẫn ảnh hưởng đến chi phí.
@@ -16,21 +16,25 @@ bậc. Các cạnh cụ thể và số lần xét lại vẫn ảnh hưởng đ�
 chưa xác định được tác động riêng của một kiểu liên kết.
 
 \paragraph{E2, seed và sai lệch tại vùng chuyển tiếp}
-Giữ 10 topology E2 tại $\mu=0.40$, chúng tôi chạy hai seed mới
+Giữ 10 topology E2 tại $\mu=0{,}40$, chúng tôi chạy hai seed mới
 trên mỗi topology cho cả bản Python và bản C của tác giả. NMI trung
 bình là 0,873 (Python) và 0,885 (C), mỗi backend có một lượt gộp
 toàn bộ các đỉnh bậc dương. Trên đồ thị seed 61007, Python đạt NMI
 xấp xỉ 0 ở một seed mới và 0,939 ở seed mới còn lại. Đồ thị seed
 61003 từng bị gộp ở lần đo E2, sau đó đạt 0,918 và 0,969 ở hai seed
-mới. Lấy trung bình cả ba seed Python trong từng đồ thị, rồi trung
-bình trên 10 đồ thị, cho NMI 0,825. Paper có điểm xấp xỉ 0,814.
+mới. NMI Python gốc là 0,730 trên 10 topology, một seed mỗi topology,
+với 2/10 lượt gộp. Figure~4 của bài báo cho khoảng 0,814. Hai seed mới
+cho 0,873 trên 20 lượt Python, trong đó 1/20 lượt gộp. Khi lấy trung
+bình ba seed Python trong từng đồ thị rồi trung bình trên 10 đồ thị,
+kết quả là 0,825 và có 3/30 lượt gộp. Gộp ở đây nghĩa là các đỉnh
+có cạnh nằm trong một cụm, với nhãn riêng cho đỉnh cô lập.
 Đây là bằng chứng về độ nhạy theo seed tại cùng topology, với số
 đồ thị cố định. Hai backend cũng dùng RNG và thứ tự duyệt khác
 nhau, vì vậy cùng seed số không đồng bộ quỹ đạo từng bước.
 
 \begin{table}[!t]
 \centering
-\caption{E3 với thứ tự đỉnh đầu được kiểm soát. Số lượt đỉnh và NMI là mean của 10 lượt. Cột cuối đếm lượt trả đúng một cụm.}
+\caption{E3 với thứ tự đỉnh đầu được kiểm soát. Số lượt đỉnh và NMI là trung bình của 10 lượt. Cột cuối đếm lượt trả đúng một cụm.}
 \label{tab:order-control}
 \resizebox{\columnwidth}{!}{\EthreeOrderTable}
 \end{table}
@@ -39,19 +43,19 @@ nhau, vì vậy cùng seed số không đồng bộ quỹ đạo từng bước.
 Khi khởi tạo biến thể LIFO căn thứ tự, đảo deque chứa hoán vị đầu
 rồi lấy từ cuối. Như vậy, các đỉnh đang chờ từ đầu có cùng thứ tự
 tương đối với FIFO. Đỉnh được đưa lại vẫn được ưu tiên theo LIFO.
-Bảng~\ref{tab:order-control} cho thấy ở $\mu=0.60$, cả hai biến
+Bảng~\ref{tab:order-control} cho thấy ở $\mu=0{,}60$, cả hai biến
 thể LIFO vẫn trả một cụm trong 10/10 lượt, còn FIFO có 9/10. LIFO
 căn thứ tự xử lý trung bình 237.139 lượt đỉnh so với 53.535 của FIFO,
 tương đương khoảng 4,43 lần công việc theo bộ đếm này. Sự chênh lệch
 tồn tại khi đã kiểm soát thứ tự ban đầu. Lịch lấy và nhánh phá hoà
 sau lần đưa lại đầu tiên vẫn liên hệ với nhau trong quá trình chạy.
 
-\begin{table*}[!t]
+\begin{table}[!t]
 \centering
-\caption{E4 đối chiếu biểu diễn cạnh. Mỗi ô là trung bình 10 lượt. Dấu sao chỉ điểm trên tập đỉnh chung có cạnh ở cả đồ thị tương hỗ và đồ thị hợp lấy mẫu trong từng cặp.}
+\caption{E4 đối chiếu hợp hai chiều, cạnh tương hỗ và hợp lấy mẫu cùng số cạnh. Mỗi số là trung bình 10 lượt. Sau dấu gạch chéo là điểm trên tập đỉnh chung có cạnh ở cả đồ thị tương hỗ và đồ thị hợp lấy mẫu trong từng cặp.}
 \label{tab:representation}
-\EfourSensitivityTable
-\end{table*}
+\resizebox{\columnwidth}{!}{\EfourSensitivityTable}
+\end{table}
 
 \paragraph{E4, tương hỗ, mật độ và đỉnh cô lập}
 Giữ đủ 1.005 đỉnh và nhãn phòng ban, chúng tôi giữ một cạnh nếu

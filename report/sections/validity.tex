@@ -12,21 +12,18 @@ liệu Figure~1 và phép đối chiếu C cung cấp mốc riêng cho từng ba
 phần cứng.
 
 \paragraph{Ảnh hưởng của cách lấy mẫu}
-Ở E2, vùng $\mu=0.4$ có cả lượt phục hồi cấu trúc lẫn lượt gộp phần
-lớn đồ thị. Một trung bình NMI mất thông tin về tần suất hai kiểu kết
-quả. E3 cũng có phân phối lệch ở $\mu=0.60$, nơi kết quả một cụm chiếm
-ưu thế. Chúng tôi đọc số cụm và độ phân tán cùng trung bình để phân biệt
-những trường hợp này. Các lần đo chính dùng một seed thuật toán trên mỗi topology và phương pháp. Đối chứng E2 dùng thêm hai seed trên cùng topology để kiểm trực tiếp độ nhạy theo seed. Cần một thiết kế lồng với nhiều lần lặp hơn để ước lượng riêng phương sai do topology và do phá hoà.
+Mười cặp chính ở mỗi cấu hình E2 chỉ dùng một seed thuật toán
+trên mỗi đồ thị. Hai seed bổ sung giúp phát hiện biến thiên trong
+cùng đồ thị, nhưng chưa đủ để ước lượng chính xác từng nguồn
+phương sai. Tại $\mu=0{,}4$ của E2 và $\mu=0{,}60$ của E3,
+cần đọc trung bình NMI cùng tần suất gộp cụm.
 
 \paragraph{Giá trị của nhãn đánh giá}
-SBM đặt khối trước khi sinh cạnh. Trong email-Eu-core, nhãn phòng ban
-đến từ cơ cấu tổ chức, còn topology đến từ hành vi liên lạc. Một
-thuật toán có thể phát hiện nhóm liên phòng ban và nhận NMI thấp vì
-hai cách phân chia dựa trên thông tin khác nhau. Các phép đối chiếu
-ARI, ACC, modularity và số cụm giúp kiểm tra phân mảnh và gộp cụm
-trong phạm vi mỗi tập dữ liệu. Kết quả E4 chỉ mô tả một đồ thị và một
-quy tắc biểu diễn cạnh. Kiểm tra thêm chiều gửi và nhận hoặc cường
-độ trao đổi có thể xác định liệu kết luận còn giữ với biểu diễn khác.
+Khối SBM được ấn định trước khi sinh cạnh. Trên mạng email, các
+nhóm liên phòng ban vẫn có thể có ý nghĩa dù điểm ghép thấp.
+Cả ba biểu diễn đều bỏ chiều và tần suất trao đổi. Kết quả trên
+một mạng chưa cho biết FLPA sẽ hoạt động ra sao khi giữ các
+thông tin đó.
 
 \paragraph{Đối chiếu số liệu}
 Mỗi lượt lưu trạng thái, seed, SHA-256 topology và backend. Cấu hình

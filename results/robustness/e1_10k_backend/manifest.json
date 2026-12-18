@@ -1,0 +1,105 @@
+{
+  "plan": {
+    "experiment_id": "e1",
+    "experiment_type": "runtime",
+    "profile": "same_session_10k",
+    "base_config": "configs/e1_runtime.json",
+    "historical_bundle": "results/e1",
+    "case_ids": [
+      "er-10000-d10",
+      "ba-10000-d10",
+      "sbm-10000-d10-mu0.6"
+    ],
+    "seed_pairs": [
+      [
+        31001,
+        21001
+      ],
+      [
+        31002,
+        21002
+      ],
+      [
+        31003,
+        21003
+      ],
+      [
+        31004,
+        21004
+      ],
+      [
+        31005,
+        21005
+      ],
+      [
+        31006,
+        21006
+      ],
+      [
+        31007,
+        21007
+      ],
+      [
+        31008,
+        21008
+      ],
+      [
+        31009,
+        21009
+      ],
+      [
+        31010,
+        21010
+      ]
+    ],
+    "algorithms": [
+      "lpa",
+      "retention_lpa",
+      "flpa"
+    ],
+    "implementations": [
+      "python",
+      "author_c"
+    ],
+    "author_commit": "b89649877e15a2a4d3ca199c9190fe3dc181c643",
+    "timeout_seconds": 90,
+    "thread_count": 1
+  },
+  "config_sha256": "0f3b774f6378972f1712b30720c0ecf832ceef11d2911e0b2146b7d56ac641be",
+  "environment": {
+    "utc_time": "2026-12-03T04:33:31.922362+00:00",
+    "os": "macOS-14.6.1-arm64-arm-64bit",
+    "arch": "arm64",
+    "logical_cpus": 8,
+    "cpu_model": "Apple M1",
+    "memory_bytes": "8589934592",
+    "thread_environment": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    },
+    "python": "3.12.15",
+    "packages": {
+      "numpy": "2.0.2",
+      "scipy": "1.13.1",
+      "scikit-learn": "1.6.1",
+      "networkx": "3.2.1",
+      "pandas": "2.2.3",
+      "igraph": "0.11.9",
+      "leidenalg": "0.10.2",
+      "matplotlib": "3.9.4",
+      "marimo": "0.13.15",
+      "wandb": "0.19.11"
+    },
+    "source_commit": "b7b18ce50c6e353875de91e8df0c6524de07e2ee",
+    "source_changes": "M scripts/package_notebooks.py\n M scripts/report_tables.py\n M scripts/verify_robustness.py"
+  },
+  "counts": {
+    "ok": 180
+  },
+  "n_paired_ok": 90,
+  "sha256": {
+    "paired.csv": "a37c4292e8616730b7d8b9c4400f50430b75c79d719f0cbef09e6f962c4bf76c",
+    "raw.csv": "466c196d6a91b50f97e405cb7431c66cbfad2188f5be8a37c02c010de635c6ea",
+    "summary.csv": "ee623fdecffedd5f52401415019b5a12650542ac734adf4acc24f1afe26deaad"
+  }
+}

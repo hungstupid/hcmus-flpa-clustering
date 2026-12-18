@@ -2,7 +2,9 @@
 
 Đồ án Khai thác dữ liệu, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM. Nhóm tái hiện nghiên cứu của Vincent A. Traag và Lovro Šubelj về phát hiện cộng đồng trên đồ thị. [Đề bài và rubric HCMUS](https://hcmus-cs-ta.github.io/lab-book/data-mining/projects/clustering-paper/)
 
-Bài báo *Large network community detection by fast label propagation*, *Scientific Reports*, 13, 2701 (2023), DOI `10.1038/s41598-023-29610-z`. Repo lưu bản PDF nguyên vẹn từ trang của đồng tác giả. Giấy phép CC BY 4.0, © các tác giả 2023. [PDF trong repo](paper/paper.pdf) · [Nguồn PDF](https://lovro.fri.uni-lj.si/papers/flpa.pdf) · [Giấy phép](https://creativecommons.org/licenses/by/4.0/)
+Bài báo *Large network community detection by fast label propagation*, *Scientific Reports*, 13, 2701 (2023), [DOI 10.1038/s41598-023-29610-z](https://doi.org/10.1038/s41598-023-29610-z). Repo lưu bản PDF nguyên vẹn từ trang của đồng tác giả. Giấy phép CC BY 4.0, © các tác giả 2023. [PDF trong repo](paper/paper.pdf) · [Nguồn PDF](https://lovro.fri.uni-lj.si/papers/flpa.pdf) · [Giấy phép](https://creativecommons.org/licenses/by/4.0/)
+
+[Báo cáo IEEE](Report.pdf) · [Mã LaTeX](report/main.tex) · [Notebook và Molab](#notebook-và-molab) · [Giao thức](docs/EXPERIMENT_PROTOCOL.md) · [Tái lập](docs/REPRODUCIBILITY.md)
 
 ## Phân công
 
@@ -11,13 +13,21 @@ Bài báo *Large network community detection by fast label propagation*, *Scient
 | Nguyễn Đức Hưng | 24127174 | **TV1 · Track B** | Tự cài LPA, Retention-LPA và FLPA. Kiểm thử điều kiện dừng và maximality, đo E1, làm ablation E3 và viết phương pháp. |
 | Trần Thiên Phúc | 24127506 | **TV2 · Track A** | Tái hiện Figure 4 qua E2, kiểm tra dữ liệu email-Eu-core ở E4 và viết phân tích chất lượng. |
 
-Repo gồm hai thực nghiệm tái hiện E1/E2, ablation E3 và đánh giá trên dữ liệu mới E4. [Phân công và tích hợp](docs/CONTRIBUTIONS.md) · [Pilot D11 của TV2](docs/TV2_D11.md)
+Repo gồm hai thực nghiệm tái hiện E1/E2, ablation E3 và đánh giá trên dữ liệu mới E4. [Phân công và tích hợp](docs/CONTRIBUTIONS.md)
+
+## Dữ liệu và mã nguồn
+
+- [Mã Python](src/flpa/) tự cài ba thuật toán lan truyền nhãn. [Kiểm thử](tests/) và [runner](scripts/run_experiment.py) dùng chung [cấu hình](configs/). igraph và leidenalg phục vụ đối chứng Leiden. Bản C tác giả chỉ dùng để đối chiếu.
+- E1–E3 sinh dữ liệu từ seed. E4 tự tải [email-Eu-core từ SNAP](https://snap.stanford.edu/data/email-Eu-core.html), xác minh [SHA-256 của hai file gốc](data/README.md#email-eu-core) rồi tạo đồ thị đơn vô hướng. Nhãn phòng ban chỉ dùng để đánh giá.
+- [Kết quả](results/) gồm CSV từng lượt, thống kê, hình và manifest. [Pilot](results/pilot/) và [đối chứng](results/robustness/) được lưu riêng.
 
 ## Chạy nhanh
 
 ```bash
 git clone https://github.com/hungstupid/hcmus-flpa-clustering.git
 cd hcmus-flpa-clustering
+# Khi kiểm tra PR 3 trước khi hợp nhất
+git fetch origin pull/3/head && git switch --detach FETCH_HEAD
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -32,7 +42,14 @@ python scripts/verify_results.py results/local/e1-smoke results/local/e2-smoke r
 
 Dùng các phiên bản thư viện trong `requirements.txt`. `--profile main` dùng 10 lượt mỗi cấu hình, với seed đồ thị cố định ở E4. [Giao thức và định nghĩa metric](docs/EXPERIMENT_PROTOCOL.md) · [Lệnh tái lập, bản C và report](docs/REPRODUCIBILITY.md)
 
-## Kết quả và notebook
+Để đo lại toàn bộ một thực nghiệm, chọn tệp cấu hình tương ứng và thư mục mới. Ví dụ với E3, chạy lệnh sau.
+
+```bash
+python scripts/run_experiment.py configs/e3_ablation.json --profile main --output results/local/e3-main
+python scripts/verify_results.py --config configs/e3_ablation.json results/local/e3-main
+```
+
+## Kết quả
 
 | Thực nghiệm | Phạm vi | Bằng chứng |
 |---|---|---|
@@ -42,7 +59,7 @@ Dùng các phiên bản thư viện trong `requirements.txt`. `--profile main` d
 | E4 | email-Eu-core, 1.005 đỉnh, 42 phòng ban, 10 seed thuật toán | [Kiểm tra dữ liệu](results/e4/manifest.json) · [Raw CSV](results/e4/raw.csv) · [Mean và SD](results/e4/summary.csv) · [Biểu đồ](results/e4/figures/email_quality.pdf) |
 | Đối chiếu E1 | Đọc xấp xỉ Figure 1 và chạy nhánh C gốc trên cùng các đồ thị | [Bảng Figure 1](results/comparison/e1_figure1.csv) · [Bảng C/Python](results/comparison/e1_author_same_graph.csv) · [Raw C](results/author/e1/raw.csv) |
 
-E1 tái hiện một phần Figure 1 và có 600/600 lượt hoàn thành. Đối chiếu C trên cùng topology có 54/54 lượt hoàn thành. Ở 100.000 đỉnh, trung bình tỷ lệ LPA/FLPA trên cùng cặp seed lần lượt là 1,58× trên ER, 1,30× trên BA và 1,40× trên SBM. Retention-LPA chạy nhanh hơn ở kích thước này, đồng thời tạo khoảng 27.000–31.000 cụm.
+E1 tái hiện một phần Figure 1 và có 600/600 lượt hoàn thành. FLPA nhanh hơn LPA ở 135/150 cặp. Trung bình tỷ lệ LPA/FLPA vượt 1 ở cả 15 cấu hình. Đối chiếu C có 54/54 lượt hoàn thành. Ở 100.000 đỉnh, trung bình tỷ lệ LPA/FLPA trên cùng cặp seed lần lượt là 1,58× trên ER, 1,30× trên BA và 1,40× trên SBM. Retention-LPA chạy nhanh hơn ở kích thước này, đồng thời tạo khoảng 27.000–31.000 cụm.
 
 E2 hoàn thành 320/320 lượt. NMI trung bình của FLPA là 0,989 tại μ = 0,3, 0,730 tại μ = 0,4 và gần 0 tại μ = 0,5. Bảng đối chiếu Figure 4 lưu 32 điểm NMI và sai lệch.
 
@@ -54,25 +71,24 @@ E4 hoàn thành 40/40 lượt. FLPA gộp các đỉnh có cạnh ở cả 10 l�
 
 | Đối chứng | Kết quả | Chi tiết |
 |---|---|---|
+| E1 · Python và C cùng phiên ở 10.000 đỉnh | Ba họ đồ thị, 10 topology mỗi họ và ba thuật toán, ghép theo SHA topology và seed. | [90 cặp](results/robustness/e1_10k_backend/) · [Figure 1](results/comparison/e1_figure1.csv) |
 | E1 · Giữ bậc từng đỉnh khi đổi cạnh | Đỉnh bậc cao chiếm 34,6% tổng bậc, 37,5% lượt đọc phiếu trên BA và 36,7% sau đổi cạnh. | [20 phép đo](results/robustness/e1/) |
 | E2 · Cùng 10 topology tại μ = 0,40, hai seed mới | NMI 0,873 với Python và 0,885 với C. Một topology có thể đổi từ gộp cụm sang phục hồi tốt chỉ khi đổi seed. | [40 lượt](results/robustness/e2/) |
+| E2 · Điều kiện dừng Leiden tại μ = 0,50 | Cố định modularity, 10 topology và seed. So hai vòng với một và năm vòng, rồi ghi riêng lượt chạy đến vòng không cải thiện. | [Một và hai vòng](results/robustness/e2_leiden_single/) · [Hai và năm vòng](results/robustness/e2_leiden_bounded/) · [Điều kiện dừng âm](results/robustness/e2_leiden_iterations/) |
 | E3 · Căn cùng thứ tự đỉnh chờ ban đầu | LIFO căn thứ tự vẫn cho một cụm ở 10/10 lượt tại μ = 0,60 và xử lý 4,43 lần số lượt đỉnh của FIFO. | [90 lượt](results/robustness/e3/) |
 | E4 · Cạnh tương hỗ và đối chứng cùng số cạnh | NMI FLPA trên đồ thị tương hỗ là 0,330 trên toàn mạng và 0,084 trên tập đỉnh có cạnh chung. | [120 lượt](results/robustness/e4/) · [Thành phần cụm](results/robustness/e4/composition.csv) |
 
-Chế độ notebook `main` tái tổng hợp từ CSV. Chế độ `smoke` chạy lại thuật toán trên cấu hình nhỏ hoặc một seed trên mạng email. Để đo lại toàn bộ, chạy runner với `--profile main` và thư mục đầu ra mới. W&B lưu bảng trials, summary, paired và artifact trong run offline. Công bố W&B cần đăng nhập và sync vào entity của nhóm. [Hướng dẫn sync](docs/REPRODUCIBILITY.md#weights--biases)
+## Notebook và Molab
 
-| Experiment | Notebook | Molab công khai | W&B URL |
+Mở `marimo edit notebooks/01_runtime.py` hoặc chọn liên kết dưới đây. `main` kiểm tra và tái tổng hợp CSV lịch sử. Trên CPython, `smoke` chạy cấu hình nhỏ và `full` chạy toàn bộ cấu hình chính trong bộ nhớ. Dùng runner để lưu kết quả mới. WebAssembly hỗ trợ xem và tái tổng hợp dữ liệu đã lưu.
+
+| Thực nghiệm | Notebook | Molab công khai | W&B |
 |---|---|---|---|
-| E1 | [01_runtime.py](notebooks/01_runtime.py) | [Preview E1 với kết quả](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cd456e465a3e41f2529d19090dede83dab88f490/notebooks/01_runtime.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cd456e465a3e41f2529d19090dede83dab88f490/notebooks/01_runtime.py/wasm) | [Record offline](results/e1/tracking.json) |
-| E2 | [02_quality.py](notebooks/02_quality.py) | [Preview E2](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cd456e465a3e41f2529d19090dede83dab88f490/notebooks/02_quality.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cd456e465a3e41f2529d19090dede83dab88f490/notebooks/02_quality.py/wasm) | [Record offline](results/e2/tracking.json) |
-| E3 | [03_ablation.py](notebooks/03_ablation.py) | [Preview E3 với kết quả](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cd456e465a3e41f2529d19090dede83dab88f490/notebooks/03_ablation.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cd456e465a3e41f2529d19090dede83dab88f490/notebooks/03_ablation.py/wasm) | [Record offline](results/e3/tracking.json) |
-| E4 | [04_email_eu_core.py](notebooks/04_email_eu_core.py) | [Preview E4](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cd456e465a3e41f2529d19090dede83dab88f490/notebooks/04_email_eu_core.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cd456e465a3e41f2529d19090dede83dab88f490/notebooks/04_email_eu_core.py/wasm) | [Record offline](results/e4/tracking.json) |
+| E1 | [01_runtime.py](notebooks/01_runtime.py) | [Xem E1](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/44b9f3c1a4cd7f7e86229253b4509ced651b2dab/notebooks/01_runtime.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/44b9f3c1a4cd7f7e86229253b4509ced651b2dab/notebooks/01_runtime.py/wasm) | Chưa công khai |
+| E2 | [02_quality.py](notebooks/02_quality.py) | [Xem E2](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/44b9f3c1a4cd7f7e86229253b4509ced651b2dab/notebooks/02_quality.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/44b9f3c1a4cd7f7e86229253b4509ced651b2dab/notebooks/02_quality.py/wasm) | Chưa công khai |
+| E3 | [03_ablation.py](notebooks/03_ablation.py) | [Xem E3](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/44b9f3c1a4cd7f7e86229253b4509ced651b2dab/notebooks/03_ablation.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/44b9f3c1a4cd7f7e86229253b4509ced651b2dab/notebooks/03_ablation.py/wasm) | Chưa công khai |
+| E4 | [04_email_eu_core.py](notebooks/04_email_eu_core.py) | [Xem E4](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/44b9f3c1a4cd7f7e86229253b4509ced651b2dab/notebooks/04_email_eu_core.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/44b9f3c1a4cd7f7e86229253b4509ced651b2dab/notebooks/04_email_eu_core.py/wasm) | Chưa công khai |
 
-Molab có preview công khai và chế độ WebAssembly chạy `main` để tái tổng hợp trực tiếp từ CSV. Chế độ `smoke` chạy với CPython và các thư viện ghim trong `requirements.txt`. Project W&B dự kiến `hcmus-flpa-clustering`. Chín bundle chính và bốn bundle đối chứng đã sẵn sàng đồng bộ. URL public chờ thông tin entity và xác thực W&B.
+### Weights & Biases
 
-## Báo cáo và nghiệm thu
-
-- [Báo cáo IEEE E1–E4](Report.pdf) có 11 trang nội dung và một trang tài liệu tham khảo. [Mã LaTeX](report/main.tex).
-- [Biên bản nghiệm thu Track B](docs/TRACK_B_FINAL_AUDIT.md).
-- [Ma trận 100 điểm](docs/RUBRIC_MATRIX.md) và [nghiệm thu bản tích hợp](docs/RUBRIC_AUDIT.md).
-- [Câu hỏi và đáp án vấn đáp](docs/VIVA_PREPARATION.md).
+Project `hcmus-flpa-clustering` chưa có URL công khai được xác minh. [Hướng dẫn đồng bộ](docs/REPRODUCIBILITY.md#weights--biases) mô tả 17 run gồm 4 bộ chính, 4 pilot, 1 bộ tham chiếu C và 8 đối chứng. Các tệp `tracking.json` ghi nhận nguồn gốc ngoại tuyến.

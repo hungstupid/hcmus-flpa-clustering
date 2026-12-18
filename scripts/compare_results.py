@@ -10,19 +10,22 @@ import pandas as pd
 def compare(python_results: Path, author_results: Path, paper_values: Path, output: Path) -> None:
     """Write an approximate paper comparison and measured same-graph backend comparison."""
     output.mkdir(parents=True, exist_ok=True)
-    python_summary = pd.read_csv(python_results / "summary.csv")
     keys = ["dataset", "n_nodes", "algorithm"]
-    aggregate = python_summary[keys + ["n_ok", "runtime_seconds_mean", "runtime_seconds_sd"]]
-    digitized = pd.read_csv(paper_values).merge(aggregate, on=keys, how="left", validate="one_to_one")
-    if not (digitized.mean_seconds_approx.gt(0) & digitized.n_ok.gt(0)).all():
-        raise ValueError("each digitized point needs a positive reference and completed Python trials")
+    ours = pd.read_csv(python_results / "raw.csv")
+    aggregate = ours[ours.status.eq("ok")].groupby(keys, as_index=False).agg(
+        n_ok=("runtime_seconds", "count"), runtime_seconds_mean=("runtime_seconds", "mean"),
+        runtime_seconds_sd=("runtime_seconds", "std"),
+    )
+    digitized = pd.read_csv(paper_values).merge(aggregate, on=keys, how="left", validate="many_to_one")
+    usable = digitized.mean_seconds_approx.where(digitized.read_status.eq("readable"))
+    if not usable.dropna().gt(0).all() or not digitized.n_ok.gt(0).all():
+        raise ValueError("each readable point needs a positive reference and completed Python trials")
     digitized["relative_deviation_pct"] = 100 * (
-        digitized.runtime_seconds_mean / digitized.mean_seconds_approx - 1
+        digitized.runtime_seconds_mean / usable - 1
     )
     digitized.to_csv(output / "e1_figure1.csv", index=False)
 
     reference = pd.read_csv(author_results / "raw.csv")
-    ours = pd.read_csv(python_results / "raw.csv")
     pairing = keys + ["case_id", "graph_seed", "algorithm_seed", "graph_sha256"]
     paired = reference.merge(ours, on=pairing, suffixes=("_author", "_python"), validate="one_to_one")
     if len(paired) != len(reference):

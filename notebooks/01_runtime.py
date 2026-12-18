@@ -7,10 +7,11 @@
 #   "scikit-learn==1.6.1; sys_platform != 'emscripten'",
 #   "networkx==3.2.1; sys_platform != 'emscripten'",
 #   "pandas==2.2.3; sys_platform != 'emscripten'",
+#   "pyparsing==3.2.5; sys_platform != 'emscripten'",
 #   "matplotlib==3.9.4; sys_platform != 'emscripten'",
 #   "igraph==0.11.9; sys_platform != 'emscripten'",
 #   "leidenalg==0.10.2; sys_platform != 'emscripten'",
-#   "certifi==2026.11.20; sys_platform != 'emscripten'",
+#   "truststore==0.10.5; sys_platform != 'emscripten' and python_version >= '3.10'",
 #   "numpy; sys_platform == 'emscripten'",
 #   "scipy; sys_platform == 'emscripten'",
 #   "scikit-learn; sys_platform == 'emscripten'",
@@ -40,12 +41,20 @@ async def _():
     if not (root / "src/flpa/experiments.py").is_file():
         from hashlib import sha256
         from io import BytesIO
-        from tempfile import TemporaryDirectory
+        from tempfile import NamedTemporaryFile, TemporaryDirectory
         from zipfile import ZipFile
 
-        revision = "9d735d35869235564a1cacbc51bd9046fbae8597"
+        revision = "16af0352d3b76153db92f87ea6e8f030b5eca26e"
+        digest = "da2667dc8b7ef8d40129178997ef74a1ef7eef17bc8f07667d3d7f53ccab4a43"
         url = f"https://raw.githubusercontent.com/hungstupid/hcmus-flpa-clustering/{revision}/data/notebook_bundle.zip"
-        if browser_runtime:
+        cache = None
+        if not browser_runtime:
+            default_cache = Path.home() / ".cache/flpa/notebooks"
+            cache = Path(os.environ.get("FLPA_NOTEBOOK_CACHE", default_cache)) / f"{digest}.zip"
+        cached = cache is not None and cache.is_file()
+        if cached:
+            payload = cache.read_bytes()
+        elif browser_runtime:
             from pyodide.http import pyfetch
 
             response = await pyfetch(url)
@@ -56,13 +65,27 @@ async def _():
             import ssl
             from urllib.request import urlopen
 
-            import certifi
+            if sys.version_info >= (3, 10):
+                from truststore import SSLContext
 
-            tls = ssl.create_default_context(cafile=certifi.where())
+                tls = SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            else:
+                tls = ssl.create_default_context()
+            if ca_bundle := os.environ.get("FLPA_CA_BUNDLE"):
+                tls.load_verify_locations(cafile=ca_bundle)
             with urlopen(url, timeout=30, context=tls) as response:
                 payload = response.read()
-        if sha256(payload).hexdigest() != "b5b31e0a4add0bfc7f1f633debc73b5ecb73c32160ad161b21245d3fc7171e1c":
+        if sha256(payload).hexdigest() != digest:
             raise RuntimeError("Notebook bundle checksum mismatch")
+        if cache is not None and not cached:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            with NamedTemporaryFile(dir=cache.parent, delete=False) as staging:
+                staging.write(payload)
+            temporary = Path(staging.name)
+            try:
+                temporary.replace(cache)
+            finally:
+                temporary.unlink(missing_ok=True)
         workspace = TemporaryDirectory(prefix="flpa-e1-")
         root = Path(workspace.name)
         with ZipFile(BytesIO(payload)) as archive:
@@ -71,10 +94,10 @@ async def _():
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(archive.read(member))
     sys.path.insert(0, str(root / "src"))
-    from flpa.experiments import iter_runs, load_plan, paired_summary, summarize
+    from flpa.experiments import iter_runs, load_plan, read_saved_trials, paired_summary, summarize
     from flpa.plotting import runtime_figure
 
-    return iter_runs, load_plan, mo, os, paired_summary, pd, root, runtime_figure, summarize, workspace, browser_runtime
+    return iter_runs, load_plan, read_saved_trials, mo, os, paired_summary, pd, root, runtime_figure, summarize, workspace, browser_runtime
 
 
 @app.cell
@@ -100,15 +123,30 @@ def _(browser_runtime, mo, os, root, workspace):
     # Keep downloaded dependencies available during reactive execution.
     bundle = (type(root)(workspace.name) if workspace else root) / "results" / "e1"
     default = os.environ.get("FLPA_NOTEBOOK_MODE", "main" if (bundle / "raw.csv").is_file() else "smoke")
-    choices = ["main"] if browser_runtime else ["main", "smoke"]
+    choices = ["main"] if browser_runtime else ["main", "smoke", "full"]
     mode = mo.ui.dropdown(choices, value=default if default in choices else choices[0], label="Chế độ")
     mo.vstack([mode, mo.md("`main` đọc 600 lượt đã đo. `smoke` sinh lại ba đồ thị 1.000 đỉnh và chạy thật bốn thuật toán.")])
     return bundle, mode
 
 
 @app.cell
+def _(browser_runtime, mo, mode, plan):
+    _run = ("WebAssembly chỉ đọc dữ liệu đã lưu." if browser_runtime else
+            "Trên CPython, chọn `full` để đo lại 600 lượt trong bộ nhớ. Có thể mất nhiều thời gian. CSV gốc được giữ nguyên.")
+    _seeds = plan["seed_pairs"]
+    mo.md(f"""
+    **{mode.value}** · {_run}
+
+    Có {len(_seeds)} cặp (seed đồ thị, seed thuật toán), từ `{_seeds[0]}` đến `{_seeds[-1]}`.
+    Giới hạn {plan['timeout_seconds']} giây mỗi lượt. igraph chuyển định dạng và leidenalg chỉ chạy Leiden.
+    Các lượt hết hạn vẫn được đếm và không có điểm chất lượng.
+    """)
+    return
+
+
+@app.cell
 def _(load_plan, mo, mode, pd, root):
-    plan = load_plan(root / "configs" / "e1_runtime.json", mode.value)
+    plan = load_plan(root / "configs" / "e1_runtime.json", "main" if mode.value == "full" else mode.value)
     mo.vstack([
         mo.md(f"## Cấu hình\n\n**{len(plan['cases'])}** case, **{len(plan['seed_pairs'])}** cặp seed/case. "
               f"Giới hạn **{plan['timeout_seconds']} giây/lượt**. Thời gian tạo đồ thị và chấm điểm được đo ngoài timer thuật toán."),
@@ -118,9 +156,9 @@ def _(load_plan, mo, mode, pd, root):
 
 
 @app.cell
-def _(bundle, iter_runs, paired_summary, pd, plan, summarize):
-    if plan["profile"] == "main":
-        raw = pd.read_csv(bundle / "raw.csv")
+def _(bundle, iter_runs, mode, paired_summary, pd, plan, read_saved_trials, summarize):
+    if mode.value == "main":
+        raw = read_saved_trials(bundle, plan)
     else:
         raw = pd.DataFrame(iter_runs(plan))
     summary = summarize(raw)
@@ -159,17 +197,22 @@ def _(mo, ratios):
 
 
 @app.cell
-def _(mo, pd, plan, root):
+def _(mo, mode, pd, root):
     comparison = root / "results" / "comparison"
     paper_path = comparison / "e1_figure1.csv"
     author_path = comparison / "e1_author_same_graph.csv"
-    if plan["profile"] == "main" and paper_path.exists() and author_path.exists():
+    if mode.value == "main" and paper_path.exists() and author_path.exists():
         paper = pd.read_csv(paper_path)
+        paper = paper.loc[paper.n_nodes.ge(10_000), [
+            "dataset", "n_nodes", "algorithm", "panel", "mean_seconds_approx", "read_status",
+            "runtime_seconds_mean", "runtime_seconds_sd", "relative_deviation_pct",
+        ]]
         same_graph = pd.read_csv(author_path)
         view = mo.vstack([
-            mo.md("## Đối chiếu với Figure 1 và mã C gốc\n\nĐiểm paper được đọc từ hình và làm tròn 0,05 giây. "
-                  "Đối chiếu C ghép đúng cạnh và seed số. Mỗi backend có RNG riêng."),
-            mo.ui.table(paper.round(4), page_size=6, selection=None, show_column_summaries=False),
+            mo.md("## Đối chiếu với Figure 1 và mã C gốc\n\nĐọc đường vector ở 10.000, 50.000 và 100.000 đỉnh, làm tròn 0,01 giây. "
+                  "FLPA nhanh hơn LPA ở 135/150 cặp. Trung bình tỷ lệ vượt 1 ở cả 15 cấu hình. Cột trạng thái đánh dấu điểm bị cắt và điểm dưới 0,05 giây có sai lệch phần trăm quá nhạy."),
+            mo.ui.table(paper.sort_values('n_nodes', kind='stable').round(4), page_size=12,
+                        selection=None, show_column_summaries=False),
             mo.ui.table(same_graph[["dataset", "n_nodes", "algorithm", "n_paired_ok", "runtime_seconds_author_mean",
                                     "runtime_seconds_python_mean", "runtime_relative_deviation_pct"]].round(4),
                         page_size=6, selection=None, show_column_summaries=False),
@@ -216,12 +259,15 @@ def _(browser_runtime, mo, mode, pd, root):
     _extra = None
     if mode.value == "main":
         _summary = pd.read_csv(root / "results/robustness/e1/summary.csv")
+        _backend = pd.read_csv(root / "results/robustness/e1_10k_backend/summary.csv")
         _extra = mo.vstack([
             mo.md("## Chi phí tại các đỉnh bậc cao\n\nGiữ bậc của từng đỉnh trong đối chứng đổi cạnh. Tỷ trọng quét phiếu đo công việc, còn tỷ trọng tổng bậc là mốc nếu mỗi đỉnh được ghé ngang nhau."),
             mo.ui.table(_summary.round(5), page_size=12, selection=None, show_column_summaries=False),
+            mo.md("## Đối chiếu Python và C tại 10.000 đỉnh\n\nHai backend chạy trong cùng phiên, ghép cạnh và seed số. Mỗi backend có RNG riêng."),
+            mo.ui.table(_backend.round(5), page_size=12, selection=None, show_column_summaries=False),
         ])
         if browser_runtime:
-            _extra = mo.vstack([_extra, mo.md("Bản trình duyệt tái tổng hợp CSV. Chạy smoke bằng CPython hoặc Molab Server.")])
+            _extra = mo.vstack([_extra, mo.md("Để chạy lại thuật toán, mở notebook bằng CPython với các thư viện trong requirements.txt.")])
     _extra
     return
 

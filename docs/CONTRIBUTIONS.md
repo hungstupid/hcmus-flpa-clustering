@@ -5,7 +5,7 @@ Phân vai theo các phần việc đã bàn giao trên Git. Hưng phụ trách T
 | Thành viên | Phạm vi | Bằng chứng |
 |---|---|---|
 | TV1 · Track B | LPA, Retention-LPA, FLPA và kiểm thử. E1 về thời gian, E3 về hàng đợi. Phương pháp, độ phức tạp và thảo luận E1/E3. | `src/flpa/`, `tests/`, `configs/e1_runtime.json`, `configs/e3_ablation.json`, `results/`, `report/` |
-| TV2 · Track A | E2 tái hiện Figure 4 trái. E4 phân tích dữ liệu mới email-Eu-core. | [E2](../results/e2/) · [E4](../results/e4/) · [Pilot D11](TV2_D11.md) |
+| TV2 · Track A | E2 tái hiện Figure 4 trái. E4 phân tích dữ liệu mới email-Eu-core. | [E2](../results/e2/) · [E4](../results/e4/) · [Pilot E2](../results/pilot/e2/) · [Pilot E4](../results/pilot/e4/) |
 | Cả nhóm | Hợp nhất báo cáo, đối chiếu README với Molab và W&B, kiểm tra bản nộp và chuẩn bị vấn đáp. | [Đề bài](https://hcmus-cs-ta.github.io/lab-book/data-mining/projects/clustering-paper/) |
 
 ## API sử dụng trực tiếp
@@ -38,5 +38,3 @@ python scripts/ablation_intervals.py --output results/local/comparison/e3_paired
 python scripts/report_tables.py
 (cd report && latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex)
 ```
-
-Bản tích hợp đã kiểm hai Track. Các đối chứng bổ sung và link Molab chạy main nằm trong README. W&B public cần xác thực. [Nghiệm thu bản tích hợp](RUBRIC_AUDIT.md) · [Biên bản TV1 trước tích hợp](TRACK_B_FINAL_AUDIT.md)
