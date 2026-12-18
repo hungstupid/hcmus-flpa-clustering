@@ -44,8 +44,8 @@ async def _():
         from tempfile import NamedTemporaryFile, TemporaryDirectory
         from zipfile import ZipFile
 
-        revision = "16af0352d3b76153db92f87ea6e8f030b5eca26e"
-        digest = "da2667dc8b7ef8d40129178997ef74a1ef7eef17bc8f07667d3d7f53ccab4a43"
+        revision = "f5bd973ce69a2362d58667383d29f9bc33d1e48d"
+        digest = "bff35dbc9b78e503fc98baaff8856bf2b60294ceee01aaaa077292c4b134c667"
         url = f"https://raw.githubusercontent.com/hungstupid/hcmus-flpa-clustering/{revision}/data/notebook_bundle.zip"
         cache = None
         if not browser_runtime:
@@ -210,7 +210,7 @@ def _(mo, mode, pd, root):
         same_graph = pd.read_csv(author_path)
         view = mo.vstack([
             mo.md("## Đối chiếu với Figure 1 và mã C gốc\n\nĐọc đường vector ở 10.000, 50.000 và 100.000 đỉnh, làm tròn 0,01 giây. "
-                  "FLPA nhanh hơn LPA ở 135/150 cặp. Trung bình tỷ lệ vượt 1 ở cả 15 cấu hình. Cột trạng thái đánh dấu điểm bị cắt và điểm dưới 0,05 giây có sai lệch phần trăm quá nhạy."),
+                  "FLPA nhanh hơn LPA ở 135/150 cặp. Trung bình tỷ lệ vượt 1 ở cả 15 cấu hình. Với `low_resolution`, mốc gốc dưới 0,05 giây nên tỷ lệ phần trăm rất nhạy với sai số làm tròn. Điểm bị cắt (`clipped`) được để trống."),
             mo.ui.table(paper.sort_values('n_nodes', kind='stable').round(4), page_size=12,
                         selection=None, show_column_summaries=False),
             mo.ui.table(same_graph[["dataset", "n_nodes", "algorithm", "n_paired_ok", "runtime_seconds_author_mean",
