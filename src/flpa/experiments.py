@@ -183,7 +183,13 @@ def run_trial(graph, truth, algorithm, algorithm_seed, timeout, *, reference=Non
 
 
 def iter_runs(plan: dict, *, reference=None, email_dataset=None) -> Iterator[dict]:
-    """Yield paired trials, reusing an explicit email graph across all seeds."""
+    """Yield one raw result dictionary per case, seed pair and algorithm.
+
+    ``plan`` supplies the cases, paired seeds, algorithms and time budget.
+    ``reference`` optionally selects the external C executable. E4 requires
+    a prepared ``email_dataset``, reused across seeds. Synthetic graphs are
+    generated once per case and seed pair and shared by all algorithms.
+    """
     algorithms = plan["algorithms"]
     timeout = plan["timeout_seconds"]
     for case in plan["cases"]:
@@ -220,7 +226,12 @@ def iter_runs(plan: dict, *, reference=None, email_dataset=None) -> Iterator[dic
 
 
 def summarize(raw: pd.DataFrame) -> pd.DataFrame:
-    """Summarise successful outcomes with sample SD and retain every attempt."""
+    """Summarise the trial DataFrame ``raw`` by configuration and algorithm.
+
+    Return a DataFrame with counts for all attempts, including timeouts.
+    Performance means and sample standard deviations use successful trials
+    only. Graph statistics use all attempts.
+    """
     rows = []
     for keys, group in raw.groupby(GROUP + ["algorithm"], dropna=False):
         row = dict(zip(GROUP + ["algorithm"], keys))
@@ -243,7 +254,13 @@ def summarize(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 def paired_summary(raw: pd.DataFrame) -> pd.DataFrame:
-    """Pair every comparator with FIFO FLPA on the same graph and seed."""
+    """Compare each alternative in trial DataFrame ``raw`` against FIFO FLPA.
+
+    Match within each configuration on graph seed, algorithm seed and graph
+    SHA-256. Return a DataFrame with total and successful pair counts. Use
+    jointly successful pairs for differences (alternative minus FIFO) and
+    require positive FIFO time for runtime ratios (alternative over FIFO).
+    """
     rows = []
     pairing = ["graph_seed", "algorithm_seed", "graph_sha256"]
     for keys, group in raw.groupby(GROUP, dropna=False):

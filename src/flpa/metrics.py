@@ -11,7 +11,12 @@ from .graph import Graph
 
 
 def clustering_accuracy(truth: Sequence[int], labels: Sequence[int]) -> float:
-    """Return Hungarian-matched ACC, including rectangular contingency tables."""
+    """Return the fraction of vertices matched by optimal one-to-one assignment.
+
+    ``truth`` and ``labels`` are nonempty sequences of reference and predicted
+    labels in the same vertex order. If the numbers of groups differ, vertices
+    in unmatched groups still count in the denominator.
+    """
     if not len(truth) or len(truth) != len(labels):
         raise ValueError("accuracy requires nonempty aligned label arrays")
     counts = contingency_matrix(truth, labels)
@@ -20,7 +25,11 @@ def clustering_accuracy(truth: Sequence[int], labels: Sequence[int]) -> float:
 
 
 def modularity(graph: Graph, labels: Sequence[int]):
-    """Return unweighted Newman–Girvan Q at resolution 1, or None for m=0."""
+    """Compute Newman–Girvan modularity at resolution 1.
+
+    ``graph`` is a simple unweighted graph and ``labels`` assigns one community
+    per vertex in graph order. Return Q, or None when the graph has no edges.
+    """
     if len(labels) != graph.n_nodes:
         raise ValueError("expected one label per vertex")
     if not graph.n_edges:
@@ -35,7 +44,12 @@ def modularity(graph: Graph, labels: Sequence[int]):
 
 
 def evaluate_partition(graph: Graph, labels: Sequence[int], truth=None) -> dict:
-    """Return topology scores and, if truth is known, NMI, ARI and ACC."""
+    """Score predicted ``labels`` and optional reference ``truth`` in ``graph`` order.
+
+    Return a dictionary with the predicted cluster count, modularity (None
+    without edges), NMI, ARI and matched ACC. The last three entries are
+    None when truth is absent or the graph has no vertices.
+    """
     scores = {
         "n_predicted_clusters": len(set(labels)),
         "modularity": modularity(graph, labels),

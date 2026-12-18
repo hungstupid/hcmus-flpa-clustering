@@ -17,9 +17,12 @@ def compare(python_results: Path, author_results: Path, paper_values: Path, outp
         runtime_seconds_sd=("runtime_seconds", "std"),
     )
     digitized = pd.read_csv(paper_values).merge(aggregate, on=keys, how="left", validate="many_to_one")
-    usable = digitized.mean_seconds_approx.where(digitized.read_status.eq("readable"))
-    if not usable.dropna().gt(0).all() or not digitized.n_ok.gt(0).all():
+    reference = digitized.mean_seconds_approx
+    readable = digitized.read_status.eq("readable")
+    if not reference[readable].gt(0).all() or not digitized.n_ok.gt(0).all():
         raise ValueError("each readable point needs a positive reference and completed Python trials")
+    # Preserve the resolution flag so readers can identify sensitive percentages.
+    usable = reference.where(readable | (digitized.read_status.eq("low_resolution") & reference.gt(0)))
     digitized["relative_deviation_pct"] = 100 * (
         digitized.runtime_seconds_mean / usable - 1
     )

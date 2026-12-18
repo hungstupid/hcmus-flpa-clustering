@@ -7,8 +7,6 @@ Dùng các phiên bản thư viện trong `requirements.txt`. Benchmark TV1 dùn
 ```bash
 git clone https://github.com/hungstupid/hcmus-flpa-clustering.git
 cd hcmus-flpa-clustering
-# Khi kiểm tra PR 3 trước khi hợp nhất
-git fetch origin pull/3/head && git switch --detach FETCH_HEAD
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt

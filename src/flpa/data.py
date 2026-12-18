@@ -91,6 +91,11 @@ def load_email_eu_core(cache: Path) -> Tuple[Dataset, dict]:
 def sbm(n_nodes: int, degree: float, blocks: int, mu: float, seed: int) -> Dataset:
     """Sample an exact Bernoulli SBM with equal-size blocks and no self-loops.
 
+    Split ``n_nodes`` evenly across ``blocks``. Each vertex has expected degree
+    ``degree``, of which a fraction ``mu`` is expected outside its own block.
+    ``seed`` controls the edge draws. Return a Dataset with the undirected
+    graph and the planted block label for each vertex in graph order.
+
     For each block pair draw a binomial edge count, then uniformly sample
     distinct edge ranks conditional on that count. This avoids a dense matrix.
     """
