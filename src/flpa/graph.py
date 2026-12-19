@@ -26,7 +26,12 @@ class Graph:
         node_ids: Iterable[Hashable],
         edges: Iterable[Tuple[Hashable, Hashable]],
     ) -> "Graph":
-        """Index explicit vertices and unique undirected edges; reject loops."""
+        """Build a simple undirected graph in the order given by ``node_ids``.
+
+        Each pair in ``edges`` references two distinct identifiers in that
+        sequence. Return a Graph with sorted neighbour indices, preserving
+        isolates and merging duplicate edges. Reject duplicate IDs and loops.
+        """
         ids = tuple(node_ids)
         indices = {node: index for index, node in enumerate(ids)}
         if len(indices) != len(ids):
@@ -44,7 +49,11 @@ class Graph:
 
     @classmethod
     def from_networkx(cls, graph) -> "Graph":
-        """Adapt a simple undirected NetworkX graph using topology only."""
+        """Convert a simple undirected NetworkX ``graph`` to a Graph.
+
+        Return the topology in NetworkX vertex order, discarding attributes.
+        Reject directed graphs, multigraphs and self-loops.
+        """
         if graph.is_directed() or graph.is_multigraph():
             raise ValueError("expected a simple undirected graph")
         return cls.from_edges(graph.nodes, graph.edges)

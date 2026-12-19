@@ -17,9 +17,24 @@ Repo gồm hai thực nghiệm tái hiện E1/E2, ablation E3 và đánh giá tr
 
 ## Dữ liệu và mã nguồn
 
-- [Mã Python](src/flpa/) tự cài ba thuật toán lan truyền nhãn. [Kiểm thử](tests/) và [runner](scripts/run_experiment.py) dùng chung [cấu hình](configs/). igraph và leidenalg phục vụ đối chứng Leiden. Bản C tác giả chỉ dùng để đối chiếu.
+- [Mã Python](src/flpa/) tự cài ba thuật toán lan truyền nhãn. [Kiểm thử](tests/) và [runner](scripts/run_experiment.py) dùng chung [cấu hình](configs/).
 - E1–E3 sinh dữ liệu từ seed. E4 tự tải [email-Eu-core từ SNAP](https://snap.stanford.edu/data/email-Eu-core.html), xác minh [SHA-256 của hai file gốc](data/README.md#email-eu-core) rồi tạo đồ thị đơn vô hướng. Nhãn phòng ban chỉ dùng để đánh giá.
 - [Kết quả](results/) gồm CSV từng lượt, thống kê, hình và manifest. [Pilot](results/pilot/) và [đối chứng](results/robustness/) được lưu riêng.
+
+### Vai trò của các thư viện
+
+Nhóm cài đặt LPA, Retention-LPA và FLPA trong [algorithms.py](src/flpa/algorithms.py). Ba thuật toán dùng chung biểu diễn đồ thị của nhóm. Với FLPA, mã Python trực tiếp đếm phiếu, xử lý hòa và quản lý hàng đợi.
+
+| Thư viện | Bước sử dụng | Phạm vi |
+|---|---|---|
+| NumPy, NetworkX | [Sinh đồ thị](src/flpa/data.py) | NumPy dùng để lấy mẫu cạnh SBM. NetworkX sinh đồ thị ER và BA. |
+| pandas | [Tổng hợp kết quả](src/flpa/experiments.py) và [notebook](notebooks/) | Đọc CSV, lập bảng từng lượt, ghép cặp theo seed và tính thống kê sau khi chạy. |
+| igraph | [Chuẩn bị đối chứng Leiden](src/flpa/baselines.py) | Chuyển đồ thị sang định dạng của Leiden trước khi đo thời gian, giữ nguyên chỉ số đỉnh và đỉnh cô lập. |
+| leidenalg | [Chạy đối chứng Leiden](src/flpa/baselines.py) | Tối ưu modularity cho Leiden và khảo sát ảnh hưởng của số vòng lặp. |
+| scikit-learn, SciPy | [Đánh giá phân hoạch](src/flpa/metrics.py) và [phân tích E3](scripts/ablation_intervals.py) | scikit-learn tính NMI và ARI. SciPy giải bài toán ghép nhãn cho ACC và cung cấp phân vị Student để tính khoảng tin cậy. |
+| Matplotlib, marimo, W&B | [Vẽ hình](src/flpa/plotting.py), [trình bày](notebooks/) và [ghi kết quả](src/flpa/tracking.py) | Matplotlib tạo biểu đồ, marimo hiển thị từng bước thực nghiệm và W&B lưu cấu hình cùng các bảng kết quả. |
+
+Nhóm chỉ dùng [bản C của tác giả](scripts/author_reference/) để đối chiếu trên cùng tập cạnh. Các lượt này được ghi riêng với mã backend tương ứng.
 
 ## Chạy nhanh
 

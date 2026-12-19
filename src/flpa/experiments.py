@@ -82,7 +82,11 @@ def load_plan(path: Path, profile: str) -> dict:
 
 
 def run_id(plan: dict, case: dict, algorithm: str, graph_seed: int, algorithm_seed: int) -> str:
-    """Use a stable trial name across CSV, tracking and verification."""
+    """Return a stable trial identifier for CSV, tracking and verification.
+
+    Combine the experiment and profile in ``plan``, the scenario in ``case``,
+    the ``algorithm`` name and both ``graph_seed`` and ``algorithm_seed``.
+    """
     return f"{plan['experiment_id']}-{plan['profile']}-{case['case_id']}-{algorithm}-g{graph_seed}-a{algorithm_seed}"
 
 
@@ -286,7 +290,12 @@ def paired_summary(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 def environment(root: Path) -> dict:
-    """Capture the benchmark environment and source identity without credentials."""
+    """Collect metadata for a benchmark manifest.
+
+    Use ``root`` as the working directory for Git and system queries. Return
+    a dictionary with the UTC timestamp, platform, hardware, thread settings,
+    Python and package versions, Git revision and source changes.
+    """
     def command(args):
         try:
             return subprocess.check_output(args, cwd=root, stderr=subprocess.DEVNULL, text=True).strip()
@@ -313,7 +322,12 @@ def environment(root: Path) -> dict:
 
 
 def read_saved_trials(directory: Path, plan: dict) -> pd.DataFrame:
-    """Load notebook trials only when the saved plan and raw CSV digest match."""
+    """Validate a saved experiment before displaying its trials.
+
+    Read manifest.json and raw.csv from ``directory``. Return a DataFrame
+    of trials only if the recorded configuration matches ``plan`` and the
+    CSV bytes match the recorded SHA-256. Raise ValueError on either mismatch.
+    """
     from hashlib import sha256
     from io import BytesIO
 
