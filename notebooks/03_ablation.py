@@ -42,8 +42,8 @@ async def _():
         from tempfile import NamedTemporaryFile, TemporaryDirectory
         from zipfile import ZipFile
 
-        revision = "f5bd973ce69a2362d58667383d29f9bc33d1e48d"
-        digest = "bff35dbc9b78e503fc98baaff8856bf2b60294ceee01aaaa077292c4b134c667"
+        revision = "16ea45a15ce220ed6e77ea1583f0273afa67125b"
+        digest = "7a850e22ea4d7172ba1cf95ff031f418a6cf7f4405d914ab46fbffb426b29068"
         url = f"https://raw.githubusercontent.com/hungstupid/hcmus-flpa-clustering/{revision}/data/notebook_bundle.zip"
         cache = None
         if not browser_runtime:
