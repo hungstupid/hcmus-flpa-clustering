@@ -12,7 +12,11 @@ AUTHOR_COMMIT = "b89649877e15a2a4d3ca199c9190fe3dc181c643"
 
 
 def to_igraph(graph: Graph):
-    """Create an igraph with the common indices and isolates intact."""
+    """Convert the project Graph ``graph`` for the Leiden comparison.
+
+    Return an undirected igraph.Graph with the same vertex indices, edges
+    and isolates. Conversion happens before the optimiser is timed.
+    """
     import igraph
 
     return igraph.Graph(n=graph.n_nodes, edges=list(graph.edges()), directed=False)
@@ -40,7 +44,13 @@ def run_leiden(graph, seed: int, *, n_iterations: int = 2) -> DetectionResult:
 
 
 def run_author_reference(binary, graph: Graph, algorithm: str, seed: int, timeout: float) -> DetectionResult:
-    """Execute the pinned external C backend for comparison on identical edges."""
+    """Run the reference C executable ``binary`` on the edges of ``graph``.
+
+    Pass the requested ``algorithm`` and random ``seed`` to the executable.
+    Return a DetectionResult with its reported runtime and labels in vertex
+    order. If the process exceeds ``timeout`` seconds, return timeout status
+    with empty labels and the time limit as the recorded duration.
+    """
     edge_list = f"{graph.n_nodes} {graph.n_edges}\n" + "".join(f"{u} {v}\n" for u, v in graph.edges())
     backend = f"igraph-author/{AUTHOR_COMMIT[:10]}"
     try:

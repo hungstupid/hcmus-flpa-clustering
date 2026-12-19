@@ -29,7 +29,11 @@ def _series(ax, data, x, metric, algorithm, *, per_node=False):
 
 
 def runtime_figure(summary, *, metric="runtime_seconds") -> Figure:
-    """Plot mean and sample SD against graph size for each synthetic family."""
+    """Return an E1 Figure of means and sample SD by graph size and family.
+
+    Use the aggregate DataFrame ``summary`` and select ``metric`` as
+    ``runtime_seconds`` or ``node_visits``. Visits are shown per vertex.
+    """
     fig = Figure(figsize=(10, 3.5), layout="constrained")
     ylabel = "Thời gian (giây)" if metric == "runtime_seconds" else "Lượt xử lý / đỉnh"
     for ax, (dataset, name) in zip(fig.subplots(1, 3), [("er", "ER"), ("ba", "BA"), ("sbm", "SBM, μ = 0,6")]):
@@ -47,7 +51,11 @@ def runtime_figure(summary, *, metric="runtime_seconds") -> Figure:
 
 
 def ablation_figure(summary) -> Figure:
-    """Plot time, work per vertex, and NMI for index-paired ablation variants."""
+    """Return an E3 Figure comparing queue variants across mixing levels.
+
+    Use the grouped DataFrame ``summary`` for runtime, visits per vertex
+    and NMI, with sample standard deviations as error bars.
+    """
     fig = Figure(figsize=(10, 3.5), layout="constrained")
     for ax, (metric, ylabel) in zip(fig.subplots(1, 3), [
         ("runtime_seconds", "Thời gian (giây)"), ("node_visits", "Lượt xử lý / đỉnh"), ("nmi", "NMI"),
@@ -63,7 +71,10 @@ def ablation_figure(summary) -> Figure:
 
 
 def quality_figure(summary) -> Figure:
-    """Plot recovery and modularity against the target SBM mixing parameter."""
+    """Return an E2 Figure of NMI, ARI and modularity by target mixing.
+
+    Read per-algorithm means and sample SD from the DataFrame ``summary``.
+    """
     fig = Figure(figsize=(10, 3.5), layout="constrained")
     for ax, (metric, label) in zip(fig.subplots(1, 3), [("nmi", "NMI"), ("ari", "ARI"), ("modularity", "Q")]):
         for algorithm in ("leiden", "lpa", "retention_lpa", "flpa"):
@@ -77,7 +88,11 @@ def quality_figure(summary) -> Figure:
 
 
 def email_quality_figure(summary) -> Figure:
-    """Compare department agreement and topology scores on the same email graph."""
+    """Return an E4 Figure comparing algorithms on the email network.
+
+    Read means and sample SD for NMI, ARI, matched accuracy and modularity
+    from the per-algorithm DataFrame ``summary``.
+    """
     fig = Figure(figsize=(9, 4.4), layout="constrained")
     algorithms = [name for name in ("lpa", "retention_lpa", "flpa", "leiden") if name in summary.algorithm.values]
     ordered = summary.set_index("algorithm").loc[algorithms]
@@ -94,7 +109,11 @@ def email_quality_figure(summary) -> Figure:
 
 
 def save_figures(experiment_type: str, summary, destination: Path) -> None:
-    """Write separate vector PDF and PNG copies of applicable figures."""
+    """Write the plots for ``experiment_type`` using the DataFrame ``summary``.
+
+    Create ``destination`` if needed and save PDF and PNG files there.
+    Return None. Raise ValueError for an unknown experiment type.
+    """
     destination.mkdir(parents=True, exist_ok=True)
     if experiment_type == "runtime":
         figures = {"runtime": runtime_figure(summary)}

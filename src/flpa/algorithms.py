@@ -84,7 +84,12 @@ def _pick_label(counts, best_count, rng):
 
 
 def labels_are_maximal(graph: Graph, labels: Sequence[int]) -> bool:
-    """Test the final-label invariant on all non-isolates in graph order."""
+    """Check the stopping condition for a partition of ``graph``.
+
+    Supply one entry in ``labels`` per vertex in graph order. Return True
+    if every non-isolate holds a label tied for or attaining the most votes
+    among its neighbours. Raise ValueError for a length mismatch.
+    """
     if len(labels) != graph.n_nodes:
         raise ValueError("expected one label for each vertex")
     for node, neighbors in enumerate(graph.neighbors):

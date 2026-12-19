@@ -91,6 +91,11 @@ def load_email_eu_core(cache: Path) -> Tuple[Dataset, dict]:
 def sbm(n_nodes: int, degree: float, blocks: int, mu: float, seed: int) -> Dataset:
     """Sample an exact Bernoulli SBM with equal-size blocks and no self-loops.
 
+    Split ``n_nodes`` evenly across ``blocks``. Each vertex has expected degree
+    ``degree``, of which a fraction ``mu`` is expected outside its own block.
+    ``seed`` controls the edge draws. Return a Dataset with the undirected
+    graph and the planted block label for each vertex in graph order.
+
     For each block pair draw a binomial edge count, then uniformly sample
     distinct edge ranks conditional on that count. This avoids a dense matrix.
     """
@@ -131,7 +136,13 @@ def sbm(n_nodes: int, degree: float, blocks: int, mu: float, seed: int) -> Datas
 
 
 def generate_graph(config: dict, seed: int) -> Dataset:
-    """Create ER, BA or equal-size SBM using the given graph seed."""
+    """Generate a synthetic graph with topology controlled by ``seed``.
+
+    Read ``dataset`` (er, ba or sbm), ``n_nodes`` and target ``average_degree``
+    from ``config``. SBM also requires ``n_communities`` and ``mixing_mu``.
+    Return a Dataset with the graph and, for SBM only, planted block labels
+    in vertex order. The clustering algorithm uses a separate seed.
+    """
     name = config["dataset"]
     size = config["n_nodes"]
     degree = config["average_degree"]
@@ -155,7 +166,13 @@ def generate_graph(config: dict, seed: int) -> Dataset:
 
 
 def graph_statistics(dataset: Dataset) -> dict:
-    """Measure realised mean degree, mixing, isolates and topology fingerprint."""
+    """Summarise the graph and optional reference labels in ``dataset``.
+
+    Return vertex, edge, isolate and reference group counts, mean degree,
+    the fraction of edges crossing reference groups and the topology SHA-256.
+    Group count and mixing are None without labels. Mixing is also undefined
+    without edges, as is mean degree without vertices.
+    """
     graph, truth = dataset.graph, dataset.truth
     mu = None
     if truth is not None and graph.n_edges:

@@ -111,15 +111,15 @@ ghé), trạng thái nhãn có thể còn dang dở và runner bỏ điểm ch�
 \begin{algorithmic}[1]
   \Require Đồ thị $G$ và seed
   \State $c_v\gets v$ với mọi $v\in V$
-  \State $Q\gets$ hoán vị ngẫu nhiên của $V$
-  \While{$Q\ne\varnothing$}
-    \State Lấy $v$ từ đầu $Q$ và xoá cờ chờ của $v$
+  \State $\mathcal{Q}\gets$ hoán vị ngẫu nhiên của $V$
+  \While{$\mathcal{Q}\ne\varnothing$}
+    \State Lấy $v$ từ đầu $\mathcal{Q}$ và xoá cờ chờ của $v$
     \If{$d_v>0$}
       \State Bốc đều $b\in M_v$
       \If{$c_v\ne b$}
         \State $c_v\gets b$
-        \For{$u\in N(v)$, $u\notin Q$ và $c_u\ne b$}
-          \State Thêm $u$ vào cuối $Q$ và đặt cờ chờ
+        \For{$u\in N(v)$, $u\notin \mathcal{Q}$ và $c_u\ne b$}
+          \State Thêm $u$ vào cuối $\mathcal{Q}$ và đặt cờ chờ
         \EndFor
       \EndIf
     \EndIf

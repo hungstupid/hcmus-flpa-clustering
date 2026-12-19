@@ -25,14 +25,14 @@ và truy xuất nhãn. Tạo đồ thị, chuyển định dạng, maximality h�
 viện sau khi nạp đồ thị và đặt seed. Giao thức dùng đồng hồ đơn điệu \texttt{perf\_counter} cho Python và \texttt{CLOCK\_MONOTONIC} cho trình đối chiếu C.
 
 \subsection{Độ đo và cách tổng hợp}
-Gọi $T$ là nhãn thật và $C$ là phân hoạch dự đoán, xét khi chọn đều một trong $n$ đỉnh. Độ tương hỗ chuẩn hoá (normalized mutual information, NMI) dùng entropy $H(T),H(C)$ và thông tin tương hỗ $I(T;C)$ theo chuẩn hoá số học~\cite{danon}.
+Gọi $T$ là nhãn thật và $C$ là phân hoạch dự đoán, xét khi chọn đều một trong $n$ đỉnh. Độ tương hỗ chuẩn hoá (normalized mutual information, NMI) dùng entropy $\mathcal{H}(T),\mathcal{H}(C)$ và thông tin tương hỗ $I(T;C)$ theo chuẩn hoá số học~\cite{danon}.
 \begin{equation}
- \NMI = \frac{2I(T;C)}{H(T)+H(C)}.
+ \NMI = \frac{2I(T;C)}{\mathcal{H}(T)+\mathcal{H}(C)}.
  \label{eq:nmi}
 \end{equation}
-Một phân hoạch chia rất mịn vẫn có thể cho NMI đáng kể, vì nhãn mịn mang thông tin về nhóm thật. NMI được đọc bên cạnh ARI và ACC. Đặt $n_{ij}$ là số đỉnh thuộc nhóm thật $i$ và nhóm dự đoán $j$. Các tổng hàng và cột là $n_{i\cdot}$ và $n_{\cdot j}$. Đặt $U=\sum_i\binom{n_{i\cdot}}{2}$, $V'=\sum_j\binom{n_{\cdot j}}{2}$, $W'=\sum_{ij}\binom{n_{ij}}{2}$ và $P=\binom{n}{2}$. Adjusted Rand Index (ARI) hiệu chỉnh đồng thuận cặp đỉnh bằng kỳ vọng $UV'/P$ với kích thước nhóm cố định~\cite{hubert}.
+Một phân hoạch chia rất mịn vẫn có thể cho NMI đáng kể, vì nhãn mịn mang thông tin về nhóm thật. NMI được đọc bên cạnh ARI và ACC. Đặt $n_{ij}$ là số đỉnh thuộc nhóm thật $i$ và nhóm dự đoán $j$. Các tổng hàng và cột là $n_{i\cdot}$ và $n_{\cdot j}$. Đặt $U'=\sum_i\binom{n_{i\cdot}}{2}$, $V'=\sum_j\binom{n_{\cdot j}}{2}$, $W'=\sum_{ij}\binom{n_{ij}}{2}$ và $P'=\binom{n}{2}$. Adjusted Rand Index (ARI) hiệu chỉnh đồng thuận cặp đỉnh bằng kỳ vọng $U'V'/P'$ với kích thước nhóm cố định~\cite{hubert}.
 \begin{equation}
- \ARI=\frac{W'-UV'/P}{(U+V')/2-UV'/P}.
+ \ARI=\frac{W'-U'V'/P'}{(U'+V')/2-U'V'/P'}.
  \label{eq:ari}
 \end{equation}
 Điểm ARI bằng 1 khi hai phân hoạch trùng nhau đến hoán vị nhãn và có thể âm khi đồng thuận thấp hơn ngẫu nhiên. Clustering accuracy (ACC) dùng tập ghép một-một $\mathcal M$ giữa nhãn thật và nhãn dự đoán, giải bài toán gán kiểu Hungarian bằng
@@ -85,7 +85,7 @@ cho thấy hai lượt ghé có thể có chi phí rất khác nếu bậc khác
 
 \begin{table*}[t]
 \centering
-\caption{E1 ở 10.000 và 50.000 đỉnh, thời gian tính bằng giây. Python trình bày trung bình $\pm$ SD. Điểm Figure~1 làm tròn đến 0,01 giây. Dấu sao đánh dấu giá trị dưới 0,05 giây, nơi phần trăm bị bỏ vì nhạy với sai số đọc.}
+\caption{E1 ở 10.000 và 50.000 đỉnh, thời gian tính bằng giây. Python trình bày trung bình $\pm$ SD. Điểm Figure~1 làm tròn đến 0,01 giây. Dấu sao chỉ tỷ lệ ước tính rất nhạy với sai số đọc vì mốc tham chiếu dưới 0,05 giây.}
 \label{tab:paper}
 \PaperTable
 \end{table*}

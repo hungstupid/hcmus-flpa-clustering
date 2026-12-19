@@ -17,17 +17,30 @@ Repo gồm hai thực nghiệm tái hiện E1/E2, ablation E3 và đánh giá tr
 
 ## Dữ liệu và mã nguồn
 
-- [Mã Python](src/flpa/) tự cài ba thuật toán lan truyền nhãn. [Kiểm thử](tests/) và [runner](scripts/run_experiment.py) dùng chung [cấu hình](configs/). igraph và leidenalg phục vụ đối chứng Leiden. Bản C tác giả chỉ dùng để đối chiếu.
+- [Mã Python](src/flpa/) tự cài ba thuật toán lan truyền nhãn. [Kiểm thử](tests/) và [runner](scripts/run_experiment.py) dùng chung [cấu hình](configs/).
 - E1–E3 sinh dữ liệu từ seed. E4 tự tải [email-Eu-core từ SNAP](https://snap.stanford.edu/data/email-Eu-core.html), xác minh [SHA-256 của hai file gốc](data/README.md#email-eu-core) rồi tạo đồ thị đơn vô hướng. Nhãn phòng ban chỉ dùng để đánh giá.
 - [Kết quả](results/) gồm CSV từng lượt, thống kê, hình và manifest. [Pilot](results/pilot/) và [đối chứng](results/robustness/) được lưu riêng.
+
+### Vai trò của các thư viện
+
+Nhóm cài đặt LPA, Retention-LPA và FLPA trong [algorithms.py](src/flpa/algorithms.py). Ba thuật toán dùng chung biểu diễn đồ thị của nhóm. Với FLPA, mã Python trực tiếp đếm phiếu, xử lý hòa và quản lý hàng đợi.
+
+| Thư viện | Bước sử dụng | Phạm vi |
+|---|---|---|
+| NumPy, NetworkX | [Sinh đồ thị](src/flpa/data.py) | NumPy dùng để lấy mẫu cạnh SBM. NetworkX sinh đồ thị ER và BA. |
+| pandas | [Tổng hợp kết quả](src/flpa/experiments.py) và [notebook](notebooks/) | Đọc CSV, lập bảng từng lượt, ghép cặp theo seed và tính thống kê sau khi chạy. |
+| igraph | [Chuẩn bị đối chứng Leiden](src/flpa/baselines.py) | Chuyển đồ thị sang định dạng của Leiden trước khi đo thời gian, giữ nguyên chỉ số đỉnh và đỉnh cô lập. |
+| leidenalg | [Chạy đối chứng Leiden](src/flpa/baselines.py) | Tối ưu modularity cho Leiden và khảo sát ảnh hưởng của số vòng lặp. |
+| scikit-learn, SciPy | [Đánh giá phân hoạch](src/flpa/metrics.py) và [phân tích E3](scripts/ablation_intervals.py) | scikit-learn tính NMI và ARI. SciPy giải bài toán ghép nhãn cho ACC và cung cấp phân vị Student để tính khoảng tin cậy. |
+| Matplotlib, marimo, W&B | [Vẽ hình](src/flpa/plotting.py), [trình bày](notebooks/) và [ghi kết quả](src/flpa/tracking.py) | Matplotlib tạo biểu đồ, marimo hiển thị từng bước thực nghiệm và W&B lưu cấu hình cùng các bảng kết quả. |
+
+Nhóm chỉ dùng [bản C của tác giả](scripts/author_reference/) để đối chiếu trên cùng tập cạnh. Các lượt này được ghi riêng với mã backend tương ứng.
 
 ## Chạy nhanh
 
 ```bash
 git clone https://github.com/hungstupid/hcmus-flpa-clustering.git
 cd hcmus-flpa-clustering
-# Khi kiểm tra PR 3 trước khi hợp nhất
-git fetch origin pull/3/head && git switch --detach FETCH_HEAD
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -84,11 +97,16 @@ Mở `marimo edit notebooks/01_runtime.py` hoặc chọn liên kết dưới đ�
 
 | Thực nghiệm | Notebook | Molab công khai | W&B |
 |---|---|---|---|
-| E1 | [01_runtime.py](notebooks/01_runtime.py) | [Xem E1](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/44b9f3c1a4cd7f7e86229253b4509ced651b2dab/notebooks/01_runtime.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/44b9f3c1a4cd7f7e86229253b4509ced651b2dab/notebooks/01_runtime.py/wasm) | Chưa công khai |
-| E2 | [02_quality.py](notebooks/02_quality.py) | [Xem E2](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/44b9f3c1a4cd7f7e86229253b4509ced651b2dab/notebooks/02_quality.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/44b9f3c1a4cd7f7e86229253b4509ced651b2dab/notebooks/02_quality.py/wasm) | Chưa công khai |
-| E3 | [03_ablation.py](notebooks/03_ablation.py) | [Xem E3](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/44b9f3c1a4cd7f7e86229253b4509ced651b2dab/notebooks/03_ablation.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/44b9f3c1a4cd7f7e86229253b4509ced651b2dab/notebooks/03_ablation.py/wasm) | Chưa công khai |
-| E4 | [04_email_eu_core.py](notebooks/04_email_eu_core.py) | [Xem E4](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/44b9f3c1a4cd7f7e86229253b4509ced651b2dab/notebooks/04_email_eu_core.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/44b9f3c1a4cd7f7e86229253b4509ced651b2dab/notebooks/04_email_eu_core.py/wasm) | Chưa công khai |
+| E1 | [01_runtime.py](notebooks/01_runtime.py) | [Xem E1](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cdc138006fedf34056fd90b3868949e4b778b358/notebooks/01_runtime.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cdc138006fedf34056fd90b3868949e4b778b358/notebooks/01_runtime.py/wasm) | [e1-main](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/fecc1ae6733b7c99) |
+| E2 | [02_quality.py](notebooks/02_quality.py) | [Xem E2](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cdc138006fedf34056fd90b3868949e4b778b358/notebooks/02_quality.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cdc138006fedf34056fd90b3868949e4b778b358/notebooks/02_quality.py/wasm) | [e2-main](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/a89f2938200e611e) |
+| E3 | [03_ablation.py](notebooks/03_ablation.py) | [Xem E3](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cdc138006fedf34056fd90b3868949e4b778b358/notebooks/03_ablation.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cdc138006fedf34056fd90b3868949e4b778b358/notebooks/03_ablation.py/wasm) | [e3-main](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/6544cc8094f1e038) |
+| E4 | [04_email_eu_core.py](notebooks/04_email_eu_core.py) | [Xem E4](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cdc138006fedf34056fd90b3868949e4b778b358/notebooks/04_email_eu_core.py) · [Chạy main](https://molab.marimo.io/github/hungstupid/hcmus-flpa-clustering/blob/cdc138006fedf34056fd90b3868949e4b778b358/notebooks/04_email_eu_core.py/wasm) | [e4-main](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/9c34e4fb0c568e7d) |
 
 ### Weights & Biases
 
-Project `hcmus-flpa-clustering` chưa có URL công khai được xác minh. [Hướng dẫn đồng bộ](docs/REPRODUCIBILITY.md#weights--biases) mô tả 17 run gồm 4 bộ chính, 4 pilot, 1 bộ tham chiếu C và 8 đối chứng. Các tệp `tracking.json` ghi nhận nguồn gốc ngoại tuyến.
+[Project chung của nhóm](https://wandb.ai/tranthienphuc3306-other/hcmus-flpa-clustering) chứa 17 run nhập từ 1.785 dòng kết quả đã đo. Các run giữ cấu hình, seed, độ đo và trạng thái của từng lượt, gồm 6 lần hết giờ trong đối chứng Leiden.
+
+- E1 · [e1-reference](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/bc310b1f35db0b43) · [e1-main](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/fecc1ae6733b7c99) · [e1-pilot](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/b338276b03a5502c) · [e1-hub_work](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/da5ad9087a83d6f0) · [e1-same_session_10k](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/466c196d6a91b50f)
+- E2 · [e2-main](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/a89f2938200e611e) · [e2-pilot](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/ff261a4c39b4efe3) · [e2-seed_sensitivity](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/7342230234950454) · [e2-leiden_bounded](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/52dbc22835491745) · [e2-leiden_iterations](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/6af9db47be11111f) · [e2-leiden_single](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/9173f29345b6c45f)
+- E3 · [e3-main](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/6544cc8094f1e038) · [e3-pilot](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/67540bec538d32d5) · [e3_order_control-main](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/6aebe18cea979d61)
+- E4 · [e4-main](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/9c34e4fb0c568e7d) · [e4-pilot](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/2d232f87f71e19d7) · [e4-representation](https://forge.coreweave.com/wandb/tranthienphuc3306-other/hcmus-flpa-clustering/runs/e52fc0c37b64d08d)

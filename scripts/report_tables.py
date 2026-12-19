@@ -15,7 +15,12 @@ NAMES = {
 
 def number(value, digits):
     """Round displayed values without changing the source CSV precision."""
-    return "--" if pd.isna(value) else f"${value:.{digits}f}$"
+    if pd.isna(value):
+        return "--"
+    rounded = f"{value:.{digits}f}"
+    if value != 0 and float(rounded) == 0:
+        return r"$\approx 0$"
+    return f"${rounded}$"
 
 
 def mean_sd(mean, sd, digits=3):
@@ -44,8 +49,8 @@ def tv2_tables(root: Path) -> str:
     email = pd.read_csv(root / "results/e4/summary.csv")
     e2_rows = [
         [number(row.mixing_mu, 1), NAMES[row.algorithm], number(row.paper_nmi_approx, 3),
-         mean_sd(row.nmi_mean, row.nmi_sd), number(row.nmi_delta, 3),
-         number(row.relative_deviation_pct, 1), f"{row.n_ok}/{row.n_attempted}"]
+         mean_sd(row.nmi_mean, row.nmi_sd, 4), number(row.nmi_delta, 4),
+         number(row.relative_deviation_pct, 2), f"{row.n_ok}/{row.n_attempted}"]
         for row in figure4[figure4.mixing_mu.isin([0.3, 0.4, 0.5])].itertuples()
     ]
     e4_rows = [
@@ -72,7 +77,7 @@ def robustness_tables(root: Path) -> str:
     )
     labels = {**NAMES, "flpa_lifo_aligned": "LIFO cùng thứ tự"}
     order_rows = [
-        [number(row.mixing_mu, 2), labels[row.algorithm], number(row.node_visits, 0),
+        [number(row.mixing_mu, 2), labels[row.algorithm], number(row.node_visits, 1),
          number(row.nmi, 3), str(row.collapsed)]
         for row in order.itertuples()
     ]
@@ -82,8 +87,8 @@ def robustness_tables(root: Path) -> str:
     names = {"union": "Hợp", "reciprocal": "Tương hỗ", "matched_union": "Lấy mẫu"}
     email_rows = [
         [names[row.representation], "FLPA" if row.algorithm == "flpa" else "Leiden", *(
-            f"${getattr(row, metric + '_mean'):.3f}/{getattr(row, 'active_' + metric + '_mean'):.3f}$"
-            for metric in ("nmi", "ari", "acc")
+            f"${getattr(row, metric + '_mean'):.{digits}f}/{getattr(row, 'active_' + metric + '_mean'):.{digits}f}$"
+            for metric, digits in (("nmi", 3), ("ari", 4), ("acc", 3))
         )]
         for row in email.sort_values("representation", ascending=False, kind="stable").itertuples()
     ]
@@ -142,7 +147,7 @@ def main():
     ]
     e3_rows = [
         [number(row.mixing_mu, 2), NAMES[row.algorithm],
-         mean_sd(row.runtime_seconds_mean, row.runtime_seconds_sd), number(row.node_visits_mean, 0),
+         mean_sd(row.runtime_seconds_mean, row.runtime_seconds_sd), number(row.node_visits_mean, 1),
          number(row.label_updates_mean, 0), mean_sd(row.nmi_mean, row.nmi_sd),
          mean_sd(row.ari_mean, row.ari_sd), mean_sd(row.acc_mean, row.acc_sd),
          number(row.n_predicted_clusters_mean, 1)]
@@ -155,10 +160,10 @@ def main():
         cells = [dataset.upper(), NAMES[algorithm]]
         for row in rows.sort_values("n_nodes").itertuples():
             reference = number(row.mean_seconds_approx, 2)
-            if row.read_status == "low_resolution":
-                reference += r"$^*$"
-            cells += [reference, mean_sd(row.runtime_seconds_mean, row.runtime_seconds_sd),
-                      number(row.relative_deviation_pct, 0)]
+            deviation = number(row.relative_deviation_pct, 0)
+            if row.read_status == "low_resolution" and pd.notna(row.relative_deviation_pct):
+                deviation = rf"$\approx {row.relative_deviation_pct:.0f}^{{*}}$"
+            cells += [reference, mean_sd(row.runtime_seconds_mean, row.runtime_seconds_sd), deviation]
         paper_rows.append(cells)
     same_graph_rows = [
         [row.dataset.upper(), NAMES[row.algorithm], str(row.n_paired_ok),

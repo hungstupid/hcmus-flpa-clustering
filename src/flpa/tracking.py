@@ -83,6 +83,11 @@ def track_bundle(
 
 
 def main():
+    """Read the bundle path and W&B options from the command line.
+
+    Track the bundle offline by default, optionally write the tracking
+    record to a new JSON file and return None.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--mode", choices=("offline", "online"), default="offline")
